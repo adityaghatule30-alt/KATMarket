@@ -62,3 +62,7 @@ via compensating ledger, ECONOMY_MANAGE shop admin.
 Home dashboard /home, /daily, /achievements, /staff-center,
 RPG XP (idempotent xp_events, anti-farm), 10 seeded achievements,
 personality greetings/empty states, DESIGN_SYSTEM.md.
+
+## V19 Notifications (2026-12-20)
+Central notification service + DM worker, preferences/history/admin,
+giveaway create/enter/end/claim with winner DM + coin prize.
