@@ -72,3 +72,10 @@ giveaway create/enter/end/claim with winner DM + coin prize.
 with Discord channel selects; one central Admin Server (global
 owner only); vehicle review routing to central when configured,
 publication stays local; config audit log.
+
+## V21 Catalogue image (2026-12-20)
+/catalogue add requires image attachment; validated (MIME/ext/
+magic/size), stored in Neon Object Storage at
+catalogue/vehicles/{id}/reference-image.*, metadata + history,
+/catalogue view + replace-image. Reference image != ownership
+proof; seller licence stays private on listings.

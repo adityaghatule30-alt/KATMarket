@@ -18,6 +18,7 @@ from kat_market.services.catalogue import (
     remove_wishlist,
     renew_wishlist,
     search_catalogue,
+    set_reference_image,
     staff_correct_catalogue,
 )
 from kat_market.services.staff_permissions import has_permission
@@ -108,7 +109,9 @@ class Catalogue(commands.Cog):
             lines.append(
                 f"**#{row['id']} {row['name']}** — state price "
                 f"{money(row.get('state_price'))}"
-                + (f" · aka {aliases}" if aliases else ""))
+                + (f" · aka {aliases}" if aliases else "")
+                + (" · 🖼️ image" if row.get("reference_image_key")
+                   else " · No Image Available"))
         embed = discord.Embed(
             title="🚗 Vehicle Catalogue",
             description="\n".join(lines) or "No catalogue entries found.",
@@ -116,11 +119,17 @@ class Catalogue(commands.Cog):
         await interaction.followup.send(embed=embed, ephemeral=True)
 
     @catalogue_group.command(
-        name="add", description="Staff: add/correct a catalogue vehicle.")
+        name="add",
+        description="Staff: add catalogue vehicle with reference image.")
     @app_commands.guild_only()
+    @app_commands.describe(
+        name="Vehicle name", state_price="State price",
+        image="Reference car image (required)",
+        alias="Optional alias")
     async def catalogue_add(
         self, interaction: discord.Interaction, name: str,
-        state_price: int, alias: Optional[str] = None,
+        state_price: int, image: discord.Attachment,
+        alias: Optional[str] = None,
     ):
         await interaction.response.defer(ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
@@ -143,13 +152,87 @@ class Catalogue(commands.Cog):
                     get_pool(), guild_id=interaction.guild_id,
                     catalogue_id=entry["id"], alias=alias,
                     actor_discord_id=interaction.user.id)
+            data = await image.read()
+            entry = await set_reference_image(
+                get_pool(), catalogue_id=entry["id"],
+                guild_id=interaction.guild_id,
+                filename=image.filename,
+                content_type=image.content_type, data=data,
+                actor_discord_id=interaction.user.id)
         except ValueError as error:
             await interaction.followup.send(
                 f"⚠️ {error}", ephemeral=True)
             return
         await interaction.followup.send(
             f"✅ Catalogue **#{entry['id']} {entry['name']}** — "
-            f"state price {money(entry.get('state_price'))}.",
+            f"state price {money(entry.get('state_price'))} · "
+            f"reference image saved permanently.",
+            ephemeral=True)
+
+    @catalogue_group.command(
+        name="view", description="View a catalogue vehicle + image.")
+    @app_commands.guild_only()
+    async def catalogue_view(
+        self, interaction: discord.Interaction, query: str):
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        rows = await search_catalogue(
+            get_pool(), guild_id=interaction.guild_id,
+            query=query, limit=1)
+        if not rows:
+            await interaction.followup.send(
+                "No catalogue entry found.", ephemeral=True)
+            return
+        row = rows[0]
+        embed = discord.Embed(
+            title=f"🚗 #{row['id']} {row['name']}",
+            description=f"State price: {money(row.get('state_price'))}",
+            color=discord.Color.violet())
+        file = None
+        if row.get("reference_image_key"):
+            try:
+                from kat_market.services.object_storage import (
+                    download_object)
+                import io as _io
+                data = await download_object(
+                    row["reference_image_key"])
+                ext = row["reference_image_key"].rsplit(".", 1)[-1]
+                file = discord.File(
+                    _io.BytesIO(data), filename=f"vehicle.{ext}")
+                embed.set_image(url=f"attachment://vehicle.{ext}")
+            except Exception:
+                embed.description += "\n🖼️ Image unavailable."
+        else:
+            embed.description += "\n🖼️ No Image Available"
+        await interaction.followup.send(
+            embed=embed, file=file, ephemeral=True)
+
+    @catalogue_group.command(
+        name="replace-image",
+        description="Staff: replace catalogue reference image.")
+    @app_commands.guild_only()
+    async def catalogue_replace_image(
+        self, interaction: discord.Interaction, catalogue_id: int,
+        image: discord.Attachment):
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        if not await self._is_staff(interaction):
+            await interaction.followup.send(
+                "⛔ Staff only.", ephemeral=True)
+            return
+        try:
+            entry = await set_reference_image(
+                get_pool(), catalogue_id=catalogue_id,
+                guild_id=interaction.guild_id,
+                filename=image.filename,
+                content_type=image.content_type,
+                data=await image.read(),
+                actor_discord_id=interaction.user.id)
+        except ValueError as error:
+            await interaction.followup.send(
+                f"⚠️ {error}", ephemeral=True)
+            return
+        await interaction.followup.send(
+            f"✅ Reference image updated for "
+            f"**#{entry['id']} {entry['name']}**.",
             ephemeral=True)
 
     @wishlist_group.command(

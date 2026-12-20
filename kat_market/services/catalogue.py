@@ -345,3 +345,101 @@ async def match_wishlist_for_listing(
             if inserted is not None:
                 matched.append(dict(row))
     return matched
+
+
+# --- Reference image (V21) -------------------------------------------
+# Shared catalogue reference image only. NOT ownership proof;
+# seller car + licence screenshots stay on individual listings,
+# licence always private.
+
+MAX_IMAGE_BYTES = 8 * 1024 * 1024
+_IMAGE_TYPES = {
+    "image/png": (".png", lambda d: d.startswith(b"\x89PNG\r\n\x1a\n")),
+    "image/jpeg": (".jpg", lambda d: d.startswith(b"\xff\xd8\xff")),
+    "image/webp": (".webp",
+                   lambda d: d[:4] == b"RIFF" and d[8:12] == b"WEBP"),
+    "image/gif": (".gif", lambda d: d[:6] in (b"GIF87a", b"GIF89a")),
+}
+
+
+def validate_image(*, filename, content_type, data):
+    """Return (mime, extension) or raise ValueError."""
+    if not data:
+        raise ValueError("Image attachment is empty.")
+    if len(data) > MAX_IMAGE_BYTES:
+        raise ValueError(
+            f"Image too large (max {MAX_IMAGE_BYTES // 1024 // 1024} MB).")
+    mime = (content_type or "").split(";")[0].strip().lower()
+    if mime == "image/jpg":
+        mime = "image/jpeg"
+    if mime not in _IMAGE_TYPES:
+        raise ValueError(
+            "Only PNG, JPEG, WEBP or GIF images are accepted.")
+    extension, magic = _IMAGE_TYPES[mime]
+    name = (filename or "").lower()
+    allowed_exts = {extension, ".jpeg"} if mime == "image/jpeg" \
+        else {extension}
+    if not any(name.endswith(ext) for ext in allowed_exts):
+        raise ValueError(
+            f"File extension does not match {mime}.")
+    if not magic(data):
+        raise ValueError(
+            "File content is not a genuine image of that type.")
+    return mime, extension
+
+
+async def set_reference_image(pool, *, catalogue_id, guild_id,
+                              filename, content_type, data,
+                              actor_discord_id, upload=None,
+                              delete=None, bucket=None):
+    """Validate, upload to Neon Object Storage, persist metadata.
+    On DB failure the uploaded object is cleaned up."""
+    mime, extension = validate_image(
+        filename=filename, content_type=content_type, data=data)
+    if upload is None:
+        from kat_market.services.object_storage import (
+            get_bucket_name, upload_object)
+        upload = upload_object
+        bucket = bucket or get_bucket_name()
+    if delete is None:
+        from kat_market.services.object_storage import delete_object
+        delete = delete_object
+    object_key = (f"catalogue/vehicles/{catalogue_id}/"
+                  f"reference-image{extension}")
+    await upload(object_key, data, mime)
+    try:
+        async with pool.acquire() as connection:
+            async with connection.transaction():
+                old = await connection.fetchrow(
+                    "SELECT reference_image_key FROM "
+                    "vehicle_catalogue WHERE id=$1 AND guild_id=$2 "
+                    "FOR UPDATE", catalogue_id, str(guild_id))
+                if old is None:
+                    raise ValueError("Catalogue entry not found.")
+                if old["reference_image_key"] and \
+                        old["reference_image_key"] != object_key:
+                    await connection.execute(
+                        "INSERT INTO catalogue_image_history "
+                        "(catalogue_id, object_key, "
+                        "replaced_by_discord_id) VALUES ($1,$2,$3)",
+                        catalogue_id, old["reference_image_key"],
+                        str(actor_discord_id))
+                row = await connection.fetchrow(
+                    """
+                    UPDATE vehicle_catalogue SET
+                        reference_image_key=$3,
+                        reference_image_bucket=$4,
+                        reference_image_mime=$5,
+                        reference_image_size=$6,
+                        reference_image_updated_at=NOW(),
+                        updated_by_discord_id=$7, updated_at=NOW()
+                    WHERE id=$1 AND guild_id=$2 RETURNING *
+                    """, catalogue_id, str(guild_id), object_key,
+                    bucket, mime, len(data), str(actor_discord_id))
+    except Exception:
+        try:
+            await delete(object_key)
+        except Exception:
+            pass
+        raise
+    return dict(row)
