@@ -9,6 +9,27 @@ GREEN = discord.Colour.from_rgb(46, 204, 113)
 RED = discord.Colour.from_rgb(231, 76, 60)
 GREY = discord.Colour.from_rgb(99, 110, 114)
 FOOTER = "🐱 KAT Market • Premium Gaming Marketplace"
+ROYAL_VIOLET = discord.Colour.from_rgb(124, 58, 237)
+SOFT_LAVENDER = discord.Colour.from_rgb(196, 181, 253)
+CHARCOAL = discord.Colour.from_rgb(31, 27, 46)
+AMBER = discord.Colour.from_rgb(245, 158, 11)
+BLUE = discord.Colour.from_rgb(59, 130, 246)
+RARITY = {"COMMON": GREY, "UNCOMMON": GREEN, "RARE": BLUE,
+          "EPIC": VIOLET, "LEGENDARY": GOLD}
+
+
+def warning(title, description=None):
+    return embed(f"⚠️ {title}", description, AMBER)
+
+
+def listing_card(title, listing_id, price, category,
+                 image=None, status="Available"):
+    result = embed(
+        f"🏷️ {title}",
+        f"`{listing_id}` • {category}\n"
+        f"**{int(price):,}** • {status}", ROYAL_VIOLET,
+        image=image)
+    return result
 
 THEMES = {
     "violet": VIOLET, "neon": discord.Colour.from_rgb(0, 255, 200),

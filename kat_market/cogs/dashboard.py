@@ -15,11 +15,21 @@ from kat_market.utils.interactions import (
 
 
 def main_embed(user):
-    return ui.embed(
-        "🐱 Welcome to KAT Market!",
-        f"{ui.greeting()}\nTap a button — no commands to memorise.",
+    result = ui.embed(
+        "🐱 KAT MARKET",
+        f"**Welcome back, {user.display_name}!** Meow!\n"
+        f"{ui.greeting()}\n"
+        "Your marketplace community is ready. "
+        "What are we doing today?",
         thumbnail=user.display_avatar.url if user.display_avatar
         else None)
+    result.add_field(name="🛒 Trade", value="Marketplace • Shop",
+                     inline=True)
+    result.add_field(name="🎮 Play", value="Events • Network",
+                     inline=True)
+    result.add_field(name="💜 Community",
+                     value="Support • Security", inline=True)
+    return result
 
 
 class BackView(KATView):

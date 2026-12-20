@@ -131,3 +131,7 @@ KAT-EVENT ID + Discord timestamp, PENDING_REVIEW approval.
 Verified-deal reviews (no duplicates/fabrication), reputation,
 price intelligence (verified only + sample/confidence),
 emergency controls (creator-only, pause never deletes).
+
+## V34 Visual Identity (2026-12-21)
+Extended palette + rarity colours, warning/listing_card
+builders, personalised RPG dashboard home.
