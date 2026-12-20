@@ -92,3 +92,7 @@ Welcome DM on join, /setup wizard enhanced: create recommended
 channels (preview+confirm, no duplicates), quick test with
 friendly permission errors + central review status, publish
 welcome guide. Progress persists in Neon per step; resumable.
+
+## V26 Central Registry (2026-12-20)
+central_records + deal_registry + central_outbox (migration 0022),
+permanent public IDs, /find with visibility rules, /hq dashboard.
