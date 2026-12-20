@@ -163,3 +163,8 @@ game-rule confirmation.
 ## V40 Contribution Rewards (2026-12-21)
 100 KAT catalogue contribution, 50 KAT approved car listing
 (auto on approval), idempotent ledger keys, no double-pay.
+
+## V41 Dual Donations (2026-12-21)
+Dynamic UPI QR (10/50/100, min 10, env-configured UPI),
+game-cash donations table, separate INR/GC leaderboards
+(confirmed only). Staff verification required.

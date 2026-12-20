@@ -198,6 +198,7 @@ class MainView(KATView):
             "Need a hand? We got you.",
             [("Community Hub", "🏠", "Open `/community hub`."),
              ("Support Ticket", "🎫", "Use `/community ticket`."),
+             ("Donate", "💜", "Use `/kat` Community donate buttons."),
              ("Guide", "📚", "Open `/guide`."),
              ("Help", "❓", "Open `/help`.")])
 
@@ -464,6 +465,66 @@ class SecurityAlertsView(BackView):
             embed=ui.info("Unsubscribed",
                           "Scammer alert DMs off."),
             view=SecurityAlertsView())
+
+
+class DonateView(BackView):
+    async def _qr(self, interaction, amount):
+        await safe_defer(interaction, ephemeral=False)
+        from kat_market.services import donations as don
+        import io as _io
+        try:
+            png = don.upi_qr_png(amount)
+            uri = don.upi_uri(amount)
+        except Exception as exc:
+            return await safe_edit_original(
+                interaction, embed=ui.error(
+                    "Donations unavailable", str(exc)),
+                view=DonateView())
+        embed = ui.embed(
+            f"💜 Donate ₹{amount} to KAT Market",
+            f"Scan with any UPI app, or pay to "
+            f"`{don.upi_id()}`.\n"
+            "After paying, submit your UTR via Community → "
+            "Donate so staff can verify. Screenshot alone "
+            "does not confirm payment.",
+            image="attachment://kat-upi-qr.png")
+        await interaction.edit_original_response(
+            embed=embed, view=DonateView(),
+            attachments=[discord.File(
+                _io.BytesIO(png), filename="kat-upi-qr.png")])
+
+    @discord.ui.button(label="Donate ₹10", emoji="💜")
+    async def d10(self, interaction, button):
+        await self._qr(interaction, 10)
+
+    @discord.ui.button(label="Donate ₹50", emoji="💜")
+    async def d50(self, interaction, button):
+        await self._qr(interaction, 50)
+
+    @discord.ui.button(label="Donate ₹100", emoji="💜",
+                       style=discord.ButtonStyle.success)
+    async def d100(self, interaction, button):
+        await self._qr(interaction, 100)
+
+    @discord.ui.button(label="Leaderboards", emoji="🏆")
+    async def boards(self, interaction, button):
+        await safe_defer(interaction, ephemeral=False)
+        from kat_market.services import donations as don
+        inr = await don.leaderboard(get_pool(), kind="INR")
+        gc = await don.leaderboard(get_pool(), kind="GC")
+        def fmt(rows, unit):
+            return "\n".join(
+                f"{i+1}. <@{r['donor_discord_id']}> — "
+                f"{int(r['total']):,} {unit}"
+                for i, r in enumerate(rows)) or "No confirmed donations yet."
+        embed = ui.embed("🏆 Donation Leaderboards",
+                         "Confirmed donations only.")
+        embed.add_field(name="💜 Real Cash (INR)",
+                        value=fmt(inr, "INR"), inline=False)
+        embed.add_field(name="🎮 Game Cash (GC)",
+                        value=fmt(gc, "GC"), inline=False)
+        await safe_edit_original(
+            interaction, embed=embed, view=DonateView())
 
 
 class Dashboard(commands.Cog):

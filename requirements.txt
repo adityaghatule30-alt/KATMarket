@@ -19,3 +19,4 @@ s3transfer==0.19.4
 tzdata==2026.6
 urllib3==2.8.1
 yarl==1.25.1
+qrcode[pil]==8.2
