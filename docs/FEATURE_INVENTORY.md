@@ -121,3 +121,8 @@ Hidden .owner/.status/.servers/.audit/.sync prefix commands,
 root-guild + Global Creator only, silent denial, DM panel
 with per-callback re-check + 15-min session, audit logged.
 Requires Message Content Intent in Developer Portal.
+
+## V32 Event Poster Builder (2026-12-21)
+/kat Events -> Host an Event modal (title/type/date IST/
+location/description/banner upload), poster preview with
+KAT-EVENT ID + Discord timestamp, PENDING_REVIEW approval.

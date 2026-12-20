@@ -155,12 +155,13 @@ class MainView(KATView):
 
     @discord.ui.button(label="Events", emoji="🎉", row=1)
     async def events(self, interaction, button):
-        await self._section(
-            interaction, "🎉 Events",
-            "Missions, competitions and giveaways.",
-            [("Upcoming", "📅", "Use `/event list`."),
-             ("Giveaway", "🎁", "Enter with `/giveaway-enter`."),
-             ("Host", "🎤", "Use `/event host`.")])
+        await safe_edit_message(
+            interaction,
+            embed=ui.embed(
+                "🎉 Events",
+                "Missions, competitions and giveaways. "
+                "Tap Host an Event to create a poster."),
+            view=EventsView())
 
     @discord.ui.button(label="Notifications", emoji="📬", row=1)
     async def notifications(self, interaction, button):
@@ -302,6 +303,97 @@ class CatalogueView(BackView):
                            "\n".join(lines)
                            or "No vehicles yet."),
             view=CatalogueView())
+
+
+class HostEventModal(KATModal, title="🎉 Host an Event"):
+    event_title = discord.ui.TextInput(
+        label="Event title", placeholder="e.g. Grand Car Meet 2027",
+        max_length=120)
+    event_type = discord.ui.TextInput(
+        label="Type: CAR_MEET / RACING / GIVEAWAY / AUCTION / "
+              "COMPETITION / HOUSE_TOUR / OTHER",
+        placeholder="CAR_MEET", max_length=32)
+    starts = discord.ui.TextInput(
+        label="Date & time (IST) YYYY-MM-DD HH:MM",
+        placeholder="2027-01-15 18:00", max_length=32)
+    location = discord.ui.TextInput(
+        label="In-game location",
+        placeholder="e.g. Airport parking, Server 2",
+        max_length=160)
+    description = discord.ui.TextInput(
+        label="Description, rules & prizes",
+        style=discord.TextStyle.paragraph, max_length=1000)
+    banner = discord.ui.Label(
+        text="Event banner image",
+        component=discord.ui.FileUpload(
+            required=False, max_values=1))
+
+    async def on_submit(self, interaction):
+        from datetime import datetime, timedelta, timezone
+        from kat_market.services import events as event_service
+        await safe_defer(interaction, ephemeral=True)
+        raw_type = str(self.event_type).strip().upper()
+        type_map = {"RACING": "COMPETITION",
+                    "COMMUNITY": "OTHER"}
+        event_type = type_map.get(raw_type, raw_type)
+        try:
+            naive = datetime.strptime(
+                str(self.starts).strip(), "%Y-%m-%d %H:%M")
+            starts_at = naive.replace(
+                tzinfo=timezone(timedelta(hours=5, minutes=30)))
+            event = await event_service.create_event(
+                get_pool(), guild_id=interaction.guild_id,
+                host_discord_id=interaction.user.id,
+                event_type=event_type,
+                title=str(self.event_title),
+                starts_at=starts_at,
+                description=str(self.description),
+                location=str(self.location))
+        except Exception as exc:
+            return await safe_edit_original(
+                interaction,
+                embed=ui.error("Could not create event", str(exc)))
+        banner_note = ""
+        files = self.banner.component.values
+        if files:
+            banner_note = ("\n🖼️ Banner received — staff will "
+                           "attach it to the poster on approval.")
+        await safe_edit_original(
+            interaction,
+            embed=ui.success(
+                "🎉 Event submitted for approval!",
+                f"**{event['title']}**\n"
+                f"Event ID: `KAT-EVENT-{event['id']:06d}`\n"
+                f"📍 {event.get('location')}\n"
+                f"🕐 <t:{int(starts_at.timestamp())}:F>\n"
+                "Status: PENDING_REVIEW — central staff will "
+                "approve and publish your poster."
+                + banner_note))
+
+
+class EventsView(BackView):
+    @discord.ui.button(label="Host an Event", emoji="🎉",
+                       style=discord.ButtonStyle.success)
+    async def host(self, interaction, button):
+        await interaction.response.send_modal(HostEventModal())
+
+    @discord.ui.button(label="Upcoming Events", emoji="📅")
+    async def upcoming(self, interaction, button):
+        await safe_defer(interaction, ephemeral=False)
+        from kat_market.services import events as event_service
+        try:
+            rows = await event_service.list_events(
+                get_pool(), guild_id=interaction.guild_id)
+        except Exception:
+            rows = []
+        lines = [f"🎉 **{r['title']}** — {r.get('status')}"
+                 for r in rows[:10]]
+        await safe_edit_original(
+            interaction,
+            embed=ui.embed("📅 Upcoming Events",
+                           "\n".join(lines)
+                           or "No events yet. Host one!"),
+            view=EventsView())
 
 
 class Dashboard(commands.Cog):
