@@ -48,3 +48,28 @@
   from = "/setup"
   to = "/#how"
   status = 302
+
+[[redirects]]
+  from = "/features"
+  to = "/features.html"
+  status = 302
+
+[[redirects]]
+  from = "/real-money"
+  to = "/real-money.html"
+  status = 302
+
+[[redirects]]
+  from = "/middleman"
+  to = "/middleman.html"
+  status = 302
+
+[[redirects]]
+  from = "/terms"
+  to = "/terms.html"
+  status = 302
+
+[[redirects]]
+  from = "/disclaimer"
+  to = "/disclaimer.html"
+  status = 302
