@@ -427,6 +427,30 @@ class SecurityAlertsView(BackView):
                 "scammer. One alert per case, no spam."),
             view=SecurityAlertsView())
 
+    @discord.ui.button(label="Scammer List", emoji="⛔")
+    async def scammer_list(self, interaction, button):
+        await safe_defer(interaction, ephemeral=False)
+        try:
+            rows = await get_pool().fetch(
+                "SELECT * FROM scammer_registry WHERE "
+                "status='CONFIRMED' ORDER BY confirmed_at DESC "
+                "LIMIT 15")
+        except Exception:
+            rows = []
+        lines = [
+            f"⛔ `KAT-REG-{r['id']:06d}` "
+            f"<@{r['accused_discord_id']}> — {r['category']} "
+            f"(Case KAT-CASE-{r['case_id']:06d})"
+            for r in rows]
+        await safe_edit_original(
+            interaction,
+            embed=ui.embed(
+                "⛔ Confirmed Scammer Registry",
+                "\n".join(lines)
+                or "No confirmed entries. Reports alone "
+                   "never appear here."),
+            view=SecurityAlertsView())
+
     @discord.ui.button(label="Unsubscribe", emoji="🔕")
     async def unsubscribe(self, interaction, button):
         await safe_defer(interaction, ephemeral=False)

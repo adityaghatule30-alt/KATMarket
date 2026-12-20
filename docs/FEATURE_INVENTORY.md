@@ -149,3 +149,8 @@ text-only always works, preview shows image.
 Opt-in subscribers (/kat Security), confirmed-case DM to
 subscribers+reporter+creator, deduped idempotency, reports
 never auto-alert.
+
+## V38 Scammer Registry (2026-12-21)
+Central scammer_registry auto-added on CONFIRMED (unique
+per case), /kat Security -> Scammer List, alert DMs to
+subscribers. Cleared entries leave public list via status.

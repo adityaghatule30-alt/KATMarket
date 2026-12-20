@@ -325,6 +325,20 @@ class Security(commands.Cog):
                     exclude_guild_id=interaction.guild_id)
             except Exception:
                 pass
+            # Central registry: one entry per confirmed case.
+            try:
+                await get_pool().execute(
+                    "INSERT INTO scammer_registry (case_id, "
+                    "accused_discord_id, ingame_name, category, "
+                    "public_explanation, status) "
+                    "VALUES ($1,$2,$3,$4,$5,'CONFIRMED') "
+                    "ON CONFLICT (case_id) DO UPDATE SET "
+                    "status='CONFIRMED', updated_at=NOW()",
+                    case_id, row.get("accused_discord_id"),
+                    row.get("ingame_name"), row.get("category"),
+                    reason)
+            except Exception:
+                pass
             # Scammer alert DMs: reporter + Global Creator(s).
             try:
                 from kat_market.services import notifications
