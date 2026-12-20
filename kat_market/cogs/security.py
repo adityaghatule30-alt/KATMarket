@@ -388,3 +388,54 @@ class Security(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(Security(bot))
+
+
+    @group.command(
+        name="admin",
+        description="Security HQ dashboard (authorised staff).")
+    @app_commands.guild_only()
+    async def security_admin(self, interaction):
+        from kat_market.utils.interactions import safe_defer, safe_respond
+        from kat_market.services import security_center
+        if not await safe_defer(interaction, ephemeral=True):
+            return
+        if not await self._is_staff(
+                interaction, "SECURITY_CASE_MANAGE") and not \
+                interaction.user.guild_permissions.administrator:
+            return await safe_respond(
+                interaction,
+                content="Authorised security staff only.")
+        counts = await security_center.dashboard_counts(get_pool())
+        alerts = await security_center.open_alerts(get_pool(), limit=5)
+        lines = [
+            f"📂 Open cases: {counts['open_cases']}",
+            f"⛔ Confirmed: {counts['confirmed']}",
+            f"🚨 Open alerts: {counts['open_alerts']}",
+            f"⚖️ Pending appeals: {counts['appeals']}",
+        ]
+        for alert in alerts:
+            lines.append(
+                f"• [{alert['severity']}] {alert['alert_type']}")
+        await safe_respond(
+            interaction,
+            content="🛡️ **KAT Security Headquarters**\n"
+            + "\n".join(lines)
+            + "\nAlerts flag review — never guilt.")
+
+    @group.command(
+        name="guide", description="Safety guide.")
+    @app_commands.guild_only()
+    async def security_guide(self, interaction):
+        from kat_market.utils.interactions import safe_respond
+        await safe_respond(
+            interaction,
+            content=(
+                "🛡️ **Stay safe on KAT Market**\n"
+                "• Never share passwords, OTPs or UPI PINs — "
+                "staff will never ask.\n"
+                "• Use a verified middleman for big deals.\n"
+                "• Check `/security research` before trading.\n"
+                "• A report is not proof — only staff-confirmed "
+                "cases appear publicly.\n"
+                "• Report scams with `/security report`."),
+            ephemeral=True)

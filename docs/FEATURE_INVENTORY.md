@@ -96,3 +96,7 @@ welcome guide. Progress persists in Neon per step; resumable.
 ## V26 Central Registry (2026-12-20)
 central_records + deal_registry + central_outbox (migration 0022),
 permanent public IDs, /find with visibility rules, /hq dashboard.
+
+## V27 Security Center (2026-12-20)
+security_alerts/notes/audit (0023), 9 granular security
+permissions, /security admin + guide, anomaly alerts.
