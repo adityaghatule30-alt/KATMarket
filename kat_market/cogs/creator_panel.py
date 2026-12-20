@@ -98,6 +98,18 @@ class CreatorView(discord.ui.View):
         await self._show(interaction, "📜 Audit Logs",
                          "\n".join(lines) or "No entries.")
 
+    @discord.ui.button(label="Emergency", emoji="🚨", row=1)
+    async def emergency(self, interaction, button):
+        from kat_market.services import quality
+        rows = await quality.emergency_status(get_pool())
+        lines = [f"{'⏸️ PAUSED' if r['is_paused'] else '✅ ON'} "
+                 f"{r['control_key']}" for r in rows]
+        await self._show(
+            interaction, "🚨 Emergency Controls",
+            "\n".join(lines)
+            + "\nPausing never deletes data or cancels "
+              "verified deals.")
+
     @discord.ui.button(label="Home", emoji="🏠", row=1)
     async def home(self, interaction, button):
         await self._show(

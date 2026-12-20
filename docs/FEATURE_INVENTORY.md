@@ -126,3 +126,8 @@ Requires Message Content Intent in Developer Portal.
 /kat Events -> Host an Event modal (title/type/date IST/
 location/description/banner upload), poster preview with
 KAT-EVENT ID + Discord timestamp, PENDING_REVIEW approval.
+
+## V33 Quality Layer (2026-12-21)
+Verified-deal reviews (no duplicates/fabrication), reputation,
+price intelligence (verified only + sample/confidence),
+emergency controls (creator-only, pause never deletes).
