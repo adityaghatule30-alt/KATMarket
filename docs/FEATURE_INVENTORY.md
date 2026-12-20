@@ -86,3 +86,9 @@ Notifications/Network/Community), Back/Home navigation, shop
 product select + confirmation, /catalogue-dashboard with modal
 FileUpload (discord.py 2.7 Label+FileUpload) add vehicle.
 Existing commands retained as shortcuts; none removed.
+
+## V23 One-click onboarding (2026-12-20)
+Welcome DM on join, /setup wizard enhanced: create recommended
+channels (preview+confirm, no duplicates), quick test with
+friendly permission errors + central review status, publish
+welcome guide. Progress persists in Neon per step; resumable.

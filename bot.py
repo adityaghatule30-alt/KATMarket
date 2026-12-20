@@ -173,10 +173,12 @@ class KATMarket(commands.Bot):
                 owner = guild.owner or await self.fetch_user(
                     guild.owner_id)
                 await owner.send(
-                    f"Thanks for adding **KAT Market** to "
-                    f"**{guild.name}**! An administrator should "
-                    "run `/setup` in the server to configure "
-                    "channels, staff roles and features.")
+                    f"🐱 **Welcome to KAT Market!**\n"
+                    f"Your server **{guild.name}** is connected!\n"
+                    "Let's get your marketplace ready — only a "
+                    "few simple steps.\n"
+                    "🚀 An administrator should run `/setup` "
+                    "in the server to start.")
             except Exception:
                 logger.info(
                     "[KAT] Could not DM owner of %s", guild.id)

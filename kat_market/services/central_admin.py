@@ -147,3 +147,18 @@ async def config_status(pool, *, guild_id: int) -> Dict:
         "is_central_admin": admin_guild == guild_id,
         "review_routing": bool(admin_guild),
     }
+
+
+RECOMMENDED_CHANNELS = (
+    ("kat-market", "MARKETPLACE_LISTINGS"),
+    ("kat-support", "SUPPORT_TICKETS"),
+    ("kat-events", "EVENTS"),
+    ("kat-announcements", "GENERAL_NOTIFICATIONS"),
+)
+
+
+def recommended_plan(existing_names):
+    """Channels to create; never duplicate similar names."""
+    existing = {n.lower() for n in existing_names}
+    return [(name, key) for name, key in RECOMMENDED_CHANNELS
+            if name not in existing]

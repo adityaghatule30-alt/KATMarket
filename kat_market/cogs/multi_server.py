@@ -168,6 +168,40 @@ class StaffRolePick(discord.ui.RoleSelect):
             "in this server only.", ephemeral=True)
 
 
+class CreateChannelsView(discord.ui.View):
+    def __init__(self, plan):
+        super().__init__(timeout=300)
+        self.plan = plan
+
+    @discord.ui.button(label="Create channels",
+                       style=discord.ButtonStyle.success)
+    async def create(self, interaction, button):
+        if not _is_admin(interaction):
+            return await _deny(interaction, "Admins only.")
+        from kat_market.services import central_admin
+        created = []
+        for name, key in self.plan:
+            if any(c.name == name
+                   for c in interaction.guild.text_channels):
+                continue
+            channel = await interaction.guild.create_text_channel(
+                name, reason="KAT Market recommended setup")
+            await central_admin.set_binding(
+                get_pool(), guild_id=interaction.guild_id,
+                channel_key=key, channel_id=channel.id,
+                actor_discord_id=interaction.user.id)
+            created.append(channel.mention)
+        await interaction.response.edit_message(
+            content="✅ Created: " + (", ".join(created)
+                    or "nothing (already existed)"), view=None)
+
+    @discord.ui.button(label="Cancel",
+                       style=discord.ButtonStyle.danger)
+    async def cancel(self, interaction, button):
+        await interaction.response.edit_message(
+            content="Cancelled — nothing created.", view=None)
+
+
 class SetupView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=900)
@@ -212,6 +246,99 @@ class SetupView(discord.ui.View):
         view.add_item(FeatureSelect(current))
         await interaction.response.send_message(
             "Toggle features for this server:", view=view,
+            ephemeral=True)
+
+    @discord.ui.button(label="✨ Create Recommended Channels",
+                       style=discord.ButtonStyle.secondary)
+    async def create_channels(self, interaction, button):
+        if not _is_admin(interaction):
+            return await _deny(interaction, "Admins only.")
+        from kat_market.services import central_admin
+        existing = [c.name for c in interaction.guild.text_channels]
+        plan = central_admin.recommended_plan(existing)
+        if not plan:
+            return await interaction.response.send_message(
+                "Recommended channels already exist — nothing "
+                "to create.", ephemeral=True)
+        preview = "\n".join(f"• #{name}" for name, _ in plan)
+        view = CreateChannelsView(plan)
+        await interaction.response.send_message(
+            f"Create these channels?\n{preview}\n"
+            "Existing channels/permissions won't be touched.",
+            view=view, ephemeral=True)
+
+    @discord.ui.button(label="🧪 Quick Test",
+                       style=discord.ButtonStyle.secondary)
+    async def quick_test(self, interaction, button):
+        if not _is_admin(interaction):
+            return await _deny(interaction, "Admins only.")
+        from kat_market.services import central_admin
+        pool = get_pool()
+        bindings = await ms.list_channel_bindings(
+            pool, interaction.guild_id)
+        lines = ["✅ Bot connected"]
+        try:
+            await pool.fetchval("SELECT 1")
+            lines.append("✅ Database available")
+        except Exception:
+            lines.append("❌ Database unavailable")
+        for key in ("MARKETPLACE_LISTINGS", "SUPPORT_TICKETS",
+                    "GENERAL_NOTIFICATIONS"):
+            channel_id = bindings.get(key)
+            channel = interaction.guild.get_channel(
+                int(channel_id)) if channel_id else None
+            if channel is None:
+                lines.append(
+                    f"❌ {key}: not configured — use Channels step")
+            else:
+                perms = channel.permissions_for(
+                    interaction.guild.me)
+                lines.append(
+                    f"{'✅' if perms.send_messages else '❌'} "
+                    f"{key}: {channel.mention}"
+                    + ("" if perms.send_messages else
+                       " — I cannot send messages there. Please "
+                       "give KAT Market permission to view and "
+                       "send messages there."))
+        route = await central_admin.resolve_review_channel(
+            pool, category="CARS")
+        lines.append(
+            "✅ Central review connected"
+            if route and route.get("channel_id") else
+            "⚠️ Central review not configured — listings stay "
+            "safely pending, never auto-approved")
+        await interaction.response.send_message(
+            "\n".join(lines), ephemeral=True)
+
+    @discord.ui.button(label="📚 Publish Welcome Guide",
+                       style=discord.ButtonStyle.secondary)
+    async def publish_guide(self, interaction, button):
+        if not _is_admin(interaction):
+            return await _deny(interaction, "Admins only.")
+        bindings = await ms.list_channel_bindings(
+            get_pool(), interaction.guild_id)
+        channel_id = bindings.get("GENERAL_NOTIFICATIONS") or \
+            bindings.get("MARKETPLACE_LISTINGS")
+        channel = interaction.guild.get_channel(
+            int(channel_id)) if channel_id else None
+        if channel is None:
+            return await interaction.response.send_message(
+                "Configure a notifications/marketplace channel "
+                "first (Channels step).", ephemeral=True)
+        embed = discord.Embed(
+            title="🐱 Welcome to KAT Market!",
+            description=(
+                "Tap `/menu` to start — no commands to memorise.\n"
+                "🛒 Browse & sell in the Marketplace\n"
+                "🚗 Cars are reviewed by the central KAT team; "
+                "licence evidence stays private\n"
+                "🎫 Need help? Community → Support Ticket\n"
+                "🎉 Join events and giveaways\n"
+                "🪙 Earn KAT Coins daily with `/daily`"),
+            color=discord.Color.violet())
+        await channel.send(embed=embed)
+        await interaction.response.send_message(
+            f"Guide published in {channel.mention}.",
             ephemeral=True)
 
     @discord.ui.button(label="5. Review & Confirm",
