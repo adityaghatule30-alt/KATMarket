@@ -100,3 +100,7 @@ permanent public IDs, /find with visibility rules, /hq dashboard.
 ## V27 Security Center (2026-12-20)
 security_alerts/notes/audit (0023), 9 granular security
 permissions, /security admin + guide, anomaly alerts.
+
+## V28 Access Control (2026-12-20)
+Applications, authorized_server_owners, delegations, transfers
+(0024), /apply /owner /creator-approve /owner-delegate.
