@@ -1,0 +1,12 @@
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Neon project configuration
+.neon
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
