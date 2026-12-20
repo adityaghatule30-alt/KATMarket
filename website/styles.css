@@ -200,3 +200,5 @@ details p{color:var(--text-2);margin:.6rem 0 0}
   .reveal{opacity:1;transform:none;transition:none}
   .btn,.card{transition:none}
 }
+.status-note{margin-top:1.4rem;background:rgba(245,197,24,.08);border:1px solid var(--border-gold);border-radius:12px;padding:1rem 1.2rem;color:var(--text-2)}
+.status-note strong{color:var(--gold-2)}

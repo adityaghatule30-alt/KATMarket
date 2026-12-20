@@ -24,6 +24,8 @@
     <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
     <nav class="primary-nav" id="primary-nav" aria-label="Primary">
       <a href="#features">Features</a>
+      <a href="#real-money">Real Money</a>
+      <a href="#middleman">Middleman</a>
       <a href="#categories">Categories</a>
       <a href="#how">Setup</a>
       <a href="#commands">Commands</a>
@@ -42,7 +44,7 @@
     <div>
       <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Live for Grand Mobile RP · Server 2</p>
       <h1 id="hero-heading">Trade cars, skins &amp; houses — <span class="hl">without getting scammed.</span></h1>
-      <p class="lead">KAT Market is the staff-approved marketplace bot for Grand Mobile RP. Every listing is verified by staff, every deal gets a permanent record ID, and known scammers get flagged across every connected server.</p>
+      <p class="lead">KAT Market is the staff-approved marketplace bot for Grand Mobile RP. Every listing is verified by staff, every deal gets a permanent record ID, and known scammers get flagged across every connected server — plus a private real-money market and middleman-protected deals.</p>
       <div class="hero-ctas">
         <a class="btn btn-primary js-invite" href="https://discord.com/oauth2/authorize?client_id=1583500246388965542&amp;permissions=2147609680&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener">➕ Add KAT Market to your server</a>
         <a class="btn btn-discord js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">💬 Join our Discord</a>
@@ -158,6 +160,53 @@
   </div>
 </section>
 
+
+<!-- REAL MONEY -->
+<section class="section" id="real-money" aria-labelledby="real-money-heading">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">💵 Real-money trading</p>
+      <h2 id="real-money-heading">A private cash market — verified sellers only</h2>
+      <p>Separate from the public in-game market. Nobody sells for real money on KAT Market until staff verify them manually. No exceptions, no auto-approval.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card reveal"><div class="icon" aria-hidden="true">🔐</div><h3>Staff-verified sellers</h3><p>Cash sellers are hand-checked by staff before they can list. Unverified accounts never touch the real-money market.</p><span class="tag">Manual approval only</span></article>
+      <article class="card reveal"><div class="icon" aria-hidden="true">₹</div><h3>Transparent rates</h3><p>Configurable rate per million in-game currency (₹1–₹10 range) with quality selection — set by admins, shown upfront, never hidden.</p><span class="tag">₹ / million</span></article>
+      <article class="card reveal"><div class="icon" aria-hidden="true">🏦</div><h3>KAT Guarantee Fund</h3><p>Sellers back deals with collateral deposits. Claims are staff-reviewed and fund availability is checked before any payout.</p><span class="tag">Collateral-backed</span></article>
+      <article class="card reveal"><div class="icon" aria-hidden="true">🤝</div><h3>Middleman on every deal</h3><p>Real-money deals run through an approved middleman with a private ticket and four-party confirmation. See below.</p><span class="tag">/middleman</span></article>
+      <article class="card reveal"><div class="icon" aria-hidden="true">🧾</div><h3>Permanent deal records</h3><p>Every cash deal gets a KAT-DEAL ID with full audit history. Disputes are settled with receipts, not screenshots.</p><span class="tag">KAT-DEAL-000001</span></article>
+      <article class="card reveal"><div class="icon" aria-hidden="true">🚨</div><h3>Scammer cross-check</h3><p>Sellers are checked against the Security Center before approval. A confirmed scammer case means instant rejection.</p><span class="tag">/security research</span></article>
+    </div>
+    <p class="status-note reveal"><strong>Status: owner-gated.</strong> The real-money system is built and configurable, and activates only after owner approval plus legal, payment-provider and game-rule review. KAT Market never holds or transfers real money without a supported payment integration.</p>
+  </div>
+</section>
+
+<!-- MIDDLEMAN -->
+<section class="section section-alt" id="middleman" aria-labelledby="middleman-heading">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">🤝 Middleman system</p>
+      <h2 id="middleman-heading">Big deal? A verified middleman holds the middle.</h2>
+      <p>Approved middlemen, atomic assignment, private deal tickets and four-party confirmation — nobody has to trust a stranger first.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Request a deal</h3><p>Buyer starts a middleman deal from a listing. Eligible, available middlemen get the offer.</p></div>
+      <div class="step reveal"><h3>First “I'm In” wins</h3><p>Assignment is atomic — the first eligible middleman to accept gets it. No double-assignment, ever.</p></div>
+      <div class="step reveal"><h3>Private ticket opens</h3><p>Only after assignment: a private channel for buyer, seller, middleman and staff. One active deal per middleman.</p></div>
+      <div class="step reveal"><h3>Four-party confirm</h3><p>Buyer, seller, middleman and staff all confirm before the sale is recorded as verified.</p></div>
+    </div>
+    <div class="grid grid-3" style="margin-top:1.1rem">
+      <article class="card reveal"><h3>✅ Verified middlemen</h3><p>Applicants submit 3 character screenshots, a private phone number and deposit proof. Staff approve manually; the deposit sets their maximum deal capacity.</p></article>
+      <article class="card reveal"><h3>⚖️ Disputes handled</h3><p>Either side can raise a dispute inside the ticket. Staff review the full record — deal ID, evidence and audit trail included.</p></article>
+      <article class="card reveal"><h3>🛑 Instant suspension</h3><p>Staff can suspend a middleman immediately. Availability toggles, emergency suspension and collateral liability ledger are built in.</p></article>
+    </div>
+    <p style="margin-top:2rem" class="reveal">
+      <a class="btn btn-discord js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">💬 Apply as middleman in Discord</a>
+      <a class="btn btn-ghost" href="#faq">How fees work</a>
+    </p>
+  </div>
+</section>
+
 <!-- CATEGORIES -->
 <section class="section" id="categories" aria-labelledby="categories-heading">
   <div class="wrap">
@@ -197,6 +246,32 @@
   </div>
 </section>
 
+
+<!-- ALL SYSTEMS -->
+<section class="section" id="all-systems" aria-labelledby="all-systems-heading">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">Everything included</p>
+      <h2 id="all-systems-heading">Not just a market — the full KAT ecosystem</h2>
+      <p>Every system below is built into the bot. One invite, all of it.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card reveal"><h3>🚨 Security Center</h3><p>Scam reports with private evidence, investigation workflow, public confirmed-scammer list, player research and appeals.</p><span class="tag">/security</span></article>
+      <article class="card reveal"><h3>🌐 KAT Network</h3><p>Cross-server listing syndication with seller consent, synced edits/sales and partner-server controls.</p><span class="tag">/network</span></article>
+      <article class="card reveal"><h3>🗂️ Central HQ Registry</h3><p>Permanent IDs for vehicles, deals, tickets, cases and events — searchable with visibility checks.</p><span class="tag">/find · /hq</span></article>
+      <article class="card reveal"><h3>🪙 KAT Coins &amp; Shop</h3><p>Wallet with immutable ledger, daily rewards, streaks, transfers, shop, inventory, badges and redeem codes.</p><span class="tag">/coins · /shop</span></article>
+      <article class="card reveal"><h3>🎉 Events &amp; Auctions</h3><p>Giveaways, car meets, auctions with anti-snipe, host applications, registrations and reminders.</p><span class="tag">/events</span></article>
+      <article class="card reveal"><h3>❤️ Catalogue &amp; Wishlist</h3><p>Vehicle catalogue with aliases and price history. Wishlist alerts DM you when your item gets verified.</p><span class="tag">/wishlist</span></article>
+      <article class="card reveal"><h3>🔔 Smart Notifications</h3><p>DM alerts for offers, approvals, wishlist matches, deals and security — with per-category preferences.</p><span class="tag">/notifications</span></article>
+      <article class="card reveal"><h3>🤖 KAT AI</h3><p>Transparent AI assistant answering from public listings and catalogue only. Never approves, never touches private data.</p><span class="tag">/ask</span></article>
+      <article class="card reveal"><h3>👑 Owner Access Control</h3><p>Server owners apply and are authorised by the Global Creator. Delegated staff can never seize ownership.</p><span class="tag">/apply · /owner</span></article>
+      <article class="card reveal"><h3>🧑‍💼 Staff Center</h3><p>Analytics on verified sales only, audit search, hierarchy-safe appointments and partner verification.</p><span class="tag">/staff</span></article>
+      <article class="card reveal"><h3>🛠️ Errors &amp; Fixes Support</h3><p>Permanent report IDs, status tracking and DM updates until you confirm the fix.</p><span class="tag">/support</span></article>
+      <article class="card reveal"><h3>📲 WhatsApp Alerts</h3><p>Official WhatsApp Cloud API notifications with opt-in and approved templates. Inactive until configured.</p><span class="tag">Opt-in only</span></article>
+    </div>
+  </div>
+</section>
+
 <!-- COMMANDS -->
 <section class="section" id="commands" aria-labelledby="commands-heading">
   <div class="wrap">
@@ -219,6 +294,10 @@
       <div class="cmd"><code>/events</code><p>Giveaways, auctions &amp; car meets</p></div>
       <div class="cmd"><code>/profile</code><p>Your trader card, XP &amp; reputation</p></div>
       <div class="cmd"><code>/ask</code><p>KAT AI answers from public listings</p></div>
+      <div class="cmd"><code>/middleman apply</code><p>Become a verified middleman</p></div>
+      <div class="cmd"><code>/apply</code><p>Apply to run KAT Market in your server</p></div>
+      <div class="cmd"><code>/security scammers</code><p>Confirmed scammer list</p></div>
+      <div class="cmd"><code>/network share</code><p>Share a listing to partner servers</p></div>
     </div>
     <p class="cmd-empty" id="cmd-empty">No match in the highlights — check the <a href="docs.html">full command docs</a>.</p>
   </div>
@@ -278,6 +357,8 @@
     <details class="reveal"><summary>Does the bot need Administrator?</summary><p>No. The invite link requests only the permissions the bot actually uses — view/send messages, embeds, attachments, manage messages and channels for setup, and slash commands.</p></details>
     <details class="reveal"><summary>How do I get KAT Market in my server?</summary><p>Click <strong>Add Bot</strong>, choose your server, then run <code>/setup</code>. Server owners are registered through the <code>/apply</code> flow approved by the Global Creator.</p></details>
     <details class="reveal"><summary>What if someone scams me?</summary><p>Use <code>/security report</code> with your evidence. Staff investigate; confirmed scammers are flagged publicly and across partner servers. Use a middleman for big deals.</p></details>
+    <details class="reveal"><summary>Can I trade for real money?</summary><p>The private real-money market is built for staff-verified sellers with middleman-protected deals and Guarantee Fund collateral. It activates only after owner approval and legal, payment and game-rule review — until then it stays gated off, and anyone claiming otherwise is not KAT Market.</p></details>
+    <details class="reveal"><summary>How do middleman fees work?</summary><p>The middleman system itself is live: verified middlemen, atomic assignment, private tickets and four-party confirmation. Fee and deposit models are configurable and stay inactive until the owner finalises them — no hidden charges.</p></details>
     <details class="reveal"><summary>Where do I get help?</summary><p>Join the <a class="js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">KAT Market Discord server</a> or use the contact form below.</p></details>
   </div>
 </section>
@@ -330,8 +411,10 @@
         <p style="color:var(--text-2)">The staff-approved Discord marketplace for Grand Mobile RP communities.</p>
       </div>
       <nav aria-label="Product"><h3>Product</h3><ul>
-        <li><a href="#features">Features</a></li><li><a href="#categories">Categories</a></li>
-        <li><a href="#commands">Commands</a></li><li><a href="#how">Setup</a></li>
+        <li><a href="#features">Features</a></li><li><a href="#real-money">Real Money</a>
+      <a href="#middleman">Middleman</a>
+      <a href="#categories">Categories</a></li>
+        <li><a href="#real-money">Real Money</a></li><li><a href="#middleman">Middleman</a></li><li><a href="#commands">Commands</a></li><li><a href="#how">Setup</a></li>
       </ul></nav>
       <nav aria-label="Resources"><h3>Resources</h3><ul>
         <li><a href="docs.html">Documentation</a></li><li><a href="#faq">FAQ</a></li>
