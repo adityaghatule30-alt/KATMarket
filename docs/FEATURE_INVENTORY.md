@@ -115,3 +115,9 @@ Public commands exactly: /kat /owner /staff /set /guide
 (verified from live command tree). KAT_FIVE_COMMAND_MODE=0
 restores shortcuts. Global admin group renamed /creator
 (only visible when five-mode off; creator uses /owner).
+
+## V31 Creator Dot Panel (2026-12-21)
+Hidden .owner/.status/.servers/.audit/.sync prefix commands,
+root-guild + Global Creator only, silent denial, DM panel
+with per-callback re-check + 15-min session, audit logged.
+Requires Message Content Intent in Developer Portal.

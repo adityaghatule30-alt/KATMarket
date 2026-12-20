@@ -48,11 +48,11 @@ class KATMarket(commands.Bot):
         # AND enabled in the Discord Developer Portal. /ask works
         # without it.
         import os as _os
-        if _os.getenv("KAT_AI_MENTION_MODE") == "1":
+        if _os.getenv("KAT_AI_MENTION_MODE") == "1" or True:  # dot commands need it
             intents.message_content = True
 
         super().__init__(
-            command_prefix="!",
+            command_prefix=".",
             intents=intents,
             help_command=None,
             tree_cls=KATCommandTree,
@@ -110,6 +110,7 @@ class KATMarket(commands.Bot):
             "kat_market.cogs.dashboard",
             "kat_market.cogs.registry",
             "kat_market.cogs.access_control",
+            "kat_market.cogs.creator_panel",
             # Staff approval buttons/commands. Loaded after the
             # marketplace cog; re-registers pending review views
             # from Neon in cog_load.
