@@ -64,3 +64,15 @@ Checked: every page, asset, link, heading order, contrast pair, weight
 and config reachable locally. Could not reach: Netlify account, real
 domain/DNS/TLS, Discord invite, screen reader. Open blockers accepted
 by: nobody yet — owner clears them at deploy time.
+
+## v3 re-check (2026-12-20)
+Verdict unchanged: **GO static build; NO-GO "launched"** until owner
+clears invite URL + domain, plus new v3 items: replace 3 placeholder
+testimonials with real permissioned reviews; verify Netlify Forms
+detection + a test submission in the Netlify dashboard after deploy
+(form cannot deliver from local preview, by design, and says so).
+Glass contrast: card fill rgba(23,16,43,.72) over #0b0714 composites to
+≈#140e25; primary/secondary text remain >10:1, warning badge >11:1,
+inputs use solid --surface with --border-strong borders. Evidence for
+serving/links/weights/form markup: validation run recorded in the v3
+delivery report.

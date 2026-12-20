@@ -59,3 +59,22 @@ Netlify — fits the drag-and-drop + GitHub-connect deploy paths already
 documented. Content dependency: real invite URL and final domain, both
 owner-owned and both flagged NO-GO items in launch preflight, neither
 blocks shipping the static build.
+
+## v3 (2026-12-20) — owner template structure
+Owner supplied a generic business-site template; filled with real KAT
+facts, no placeholders passed off as real. Section order now: header/nav
+(Home/Features/About/Docs/Contact + CTA "Add KAT Market to your server")
+→ hero → social-proof strip (real product facts only: 142 commands,
+5 categories, 19 modules, permanent IDs; no client logos/invented stats)
+→ core offerings 3-column (Staff-Approved Marketplace / KAT Network /
+Central HQ Registry) + secondary row (coins+shop, security, middleman,
+events, KAT AI, dashboards) → about/value proposition (private evidence,
+atomic approval, permanent IDs, /setup wizard; HQ + 5-step setup retained)
+→ commands preview → hosting honesty → testimonials (3 cards visibly
+labelled "Placeholder — replace with a real review", bracketed names)
+→ FAQ → contact (Netlify Forms name/email/message + honeypot; delivers
+only when hosted on Netlify, local preview says so) → footer.
+Style: dark glassmorphic cards over violet/cyan glows, #7c3aed AA accent
+retained, system sans, zero external requests (no Tailwind CDN).
+All v2 URLs/anchors preserved (#features #how #commands #hosting #faq
+#hq; new #home #about #testimonials #contact added).

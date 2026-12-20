@@ -88,3 +88,31 @@
     }
   });
 })();
+
+/* v3 contact form: native Netlify Forms POST when hosted on Netlify.
+   Locally (file:// or localhost) there is no form backend, so say so
+   instead of pretending the message was sent. */
+(function () {
+  "use strict";
+  function onReady(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn);
+    } else { fn(); }
+  }
+  onReady(function () {
+    var form = document.querySelector('form[name="contact"]');
+    var status = document.getElementById("form-status");
+    if (!form || !status) return;
+    form.addEventListener("submit", function (event) {
+      var host = window.location.hostname;
+      var isLocal = window.location.protocol === "file:" ||
+        host === "" || host === "localhost" || host === "127.0.0.1";
+      if (isLocal) {
+        event.preventDefault();
+        status.textContent = "This preview has no form backend. " +
+          "The form delivers via Netlify Forms once the site is hosted on Netlify.";
+      }
+      /* On Netlify: no interception — native POST, Netlify records it. */
+    });
+  });
+})();
