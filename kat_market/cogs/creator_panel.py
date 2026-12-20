@@ -110,6 +110,16 @@ class CreatorView(discord.ui.View):
             + "\nPausing never deletes data or cancels "
               "verified deals.")
 
+    @discord.ui.button(label="Announcements", emoji="📢", row=2)
+    async def announcements(self, interaction, button):
+        view = discord.ui.View(timeout=300)
+        view.add_item(AnnouncementChannelSelect())
+        await interaction.response.send_message(
+            "📢 **KAT Announcement Center**\n"
+            "Select a channel in the root server, write the "
+            "message, preview, then Send.",
+            view=view, ephemeral=True)
+
     @discord.ui.button(label="Home", emoji="🏠", row=1)
     async def home(self, interaction, button):
         await self._show(
@@ -195,3 +205,107 @@ class CreatorPanel(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(CreatorPanel(bot))
+
+
+class AnnouncementModal(discord.ui.Modal,
+                        title="📢 Create Announcement"):
+    ann_title = discord.ui.TextInput(
+        label="Announcement title", max_length=200)
+    content = discord.ui.TextInput(
+        label="Message content",
+        style=discord.TextStyle.paragraph, max_length=3500)
+    style = discord.ui.TextInput(
+        label="Style: STANDARD / IMPORTANT / EVENT / UPDATE",
+        placeholder="STANDARD", required=False, max_length=32)
+
+    def __init__(self, channel):
+        super().__init__()
+        self.channel = channel
+
+    async def on_submit(self, interaction):
+        if not ac.is_global_creator(interaction.user.id):
+            return await interaction.response.send_message(
+                "Access denied.", ephemeral=True)
+        style = (str(self.style) or "STANDARD").upper()
+        colours = {"IMPORTANT": ui.AMBER, "EVENT": ui.GOLD,
+                   "UPDATE": ui.BLUE}
+        embed = ui.embed(
+            f"📢 {self.ann_title}",
+            f"{self.content}\n\n— KAT Market Team",
+            colours.get(style, ui.ROYAL_VIOLET))
+        embed.set_author(name="KAT MARKET")
+        view = AnnouncementSendView(
+            self.channel, embed, str(self.ann_title),
+            str(self.content), style)
+        await interaction.response.send_message(
+            f"Preview for {self.channel.mention} — "
+            "nothing sent yet:", embed=embed, view=view,
+            ephemeral=True)
+
+
+class AnnouncementSendView(discord.ui.View):
+    def __init__(self, channel, embed, title, content, style):
+        super().__init__(timeout=600)
+        self.channel = channel
+        self.embed = embed
+        self.title = title
+        self.content = content
+        self.style = style
+        self.sent = False
+
+    @discord.ui.button(label="Send Now", emoji="🚀",
+                       style=discord.ButtonStyle.success)
+    async def send(self, interaction, button):
+        if not ac.is_global_creator(interaction.user.id):
+            return await interaction.response.send_message(
+                "Access denied.", ephemeral=True)
+        if self.sent:
+            return await interaction.response.send_message(
+                "Already sent — duplicate prevented.",
+                ephemeral=True)
+        perms = self.channel.permissions_for(
+            self.channel.guild.me)
+        if not perms.send_messages or not perms.embed_links:
+            return await interaction.response.edit_message(
+                content=f"❌ I cannot send embeds in "
+                        f"{self.channel.mention}. Check my "
+                        "permissions there.", view=None)
+        message = await self.channel.send(embed=self.embed)
+        self.sent = True
+        async with get_pool().acquire() as conn:
+            row = await conn.fetchrow(
+                "INSERT INTO announcements (guild_id, "
+                "creator_discord_id, channel_id, message_id, "
+                "title, content, style, status, published_at) "
+                "VALUES ($1,$2,$3,$4,$5,$6,$7,'PUBLISHED',NOW()) "
+                "RETURNING id",
+                str(self.channel.guild.id),
+                str(interaction.user.id),
+                str(self.channel.id), str(message.id),
+                self.title, self.content, self.style)
+        await interaction.response.edit_message(
+            content=f"✅ Published! Announcement "
+                    f"KAT-ANN-{row['id']:06d} in "
+                    f"{self.channel.mention}.", view=None)
+
+    @discord.ui.button(label="Cancel", emoji="❌",
+                       style=discord.ButtonStyle.danger)
+    async def cancel(self, interaction, button):
+        await interaction.response.edit_message(
+            content="Cancelled — nothing sent.", view=None)
+
+
+class AnnouncementChannelSelect(discord.ui.ChannelSelect):
+    def __init__(self):
+        super().__init__(
+            placeholder="Select announcement channel",
+            channel_types=[discord.ChannelType.text,
+                           discord.ChannelType.news])
+
+    async def callback(self, interaction):
+        if not ac.is_global_creator(interaction.user.id):
+            return await interaction.response.send_message(
+                "Access denied.", ephemeral=True)
+        channel = self.values[0]
+        await interaction.response.send_modal(
+            AnnouncementModal(channel))

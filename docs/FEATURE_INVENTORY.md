@@ -135,3 +135,8 @@ emergency controls (creator-only, pause never deletes).
 ## V34 Visual Identity (2026-12-21)
 Extended palette + rarity colours, warning/listing_card
 builders, personalised RPG dashboard home.
+
+## V35 Announcement Publisher (2026-12-21)
+Creator panel Announcements: channel select -> modal ->
+branded preview -> Send Now (duplicate-safe, permission
+checked, recorded KAT-ANN ID). No mass mentions by default.
