@@ -193,14 +193,14 @@ class MainView(KATView):
 
     @discord.ui.button(label="Community & Help", emoji="💜", row=2)
     async def community(self, interaction, button):
-        await self._section(
-            interaction, "💜 Community & Help",
-            "Need a hand? We got you.",
-            [("Community Hub", "🏠", "Open `/community hub`."),
-             ("Support Ticket", "🎫", "Use `/community ticket`."),
-             ("Donate", "💜", "Use `/kat` Community donate buttons."),
-             ("Guide", "📚", "Open `/guide`."),
-             ("Help", "❓", "Open `/help`.")])
+        await safe_edit_message(
+            interaction,
+            embed=ui.embed(
+                "💜 Community & Donations",
+                "Support KAT with real-cash UPI or game-cash "
+                "donations. Separate leaderboards, staff-"
+                "verified only."),
+            view=DonateView())
 
 
     @discord.ui.button(label="Security", emoji="🛡️", row=2)
