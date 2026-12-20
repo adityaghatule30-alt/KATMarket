@@ -109,3 +109,9 @@ Applications, authorized_server_owners, delegations, transfers
 /menu dashboard: Marketplace/Profile/Coins/Shop/Events/
 Notifications/Network/Community/Security/Help, Back/Home,
 shop select+confirm purchase, catalogue modal file upload.
+
+## V30 Five-Command Architecture (2026-12-21)
+Public commands exactly: /kat /owner /staff /set /guide
+(verified from live command tree). KAT_FIVE_COMMAND_MODE=0
+restores shortcuts. Global admin group renamed /creator
+(only visible when five-mode off; creator uses /owner).

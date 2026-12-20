@@ -385,11 +385,6 @@ class Security(commands.Cog):
             f"✅ Intel #{intel_id} → {row['status']}.",
             ephemeral=True)
 
-
-async def setup(bot):
-    await bot.add_cog(Security(bot))
-
-
     @group.command(
         name="admin",
         description="Security HQ dashboard (authorised staff).")
@@ -439,3 +434,7 @@ async def setup(bot):
                 "cases appear publicly.\n"
                 "• Report scams with `/security report`."),
             ephemeral=True)
+
+
+async def setup(bot):
+    await bot.add_cog(Security(bot))

@@ -309,6 +309,14 @@ class Dashboard(commands.Cog):
         self.bot = bot
 
     @app_commands.command(
+        name="kat", description="🐱 KAT Market dashboard")
+    @app_commands.guild_only()
+    async def kat_dashboard(self, interaction):
+        await interaction.response.send_message(
+            embed=main_embed(interaction.user), view=MainView(),
+            ephemeral=True)
+
+    @app_commands.command(
         name="menu", description="🐱 KAT Market main menu")
     @app_commands.guild_only()
     async def menu(self, interaction):

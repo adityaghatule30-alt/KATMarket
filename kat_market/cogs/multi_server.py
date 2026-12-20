@@ -505,7 +505,7 @@ class MultiServer(commands.Cog):
             "were preserved. Run `/setup` to configure again.")
 
     kat = app_commands.Group(
-        name="kat", description="Global KAT owner tools")
+        name="creator", description="Global Creator tools")
 
     async def _global_only(self, interaction) -> bool:
         if await ms.is_global_owner(
