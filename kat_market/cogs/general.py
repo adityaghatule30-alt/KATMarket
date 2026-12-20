@@ -32,6 +32,39 @@ class General(commands.Cog):
             f"🏓 Pong! Latency: `{latency} ms`"
         )
 
+    @app_commands.command(
+        name="help",
+        description="KAT Market help and command list."
+    )
+    async def help_cmd(self, interaction: discord.Interaction):
+        await interaction.response.send_message(
+            "**KAT Market**\n"
+            "\u2022 `/market` \u2014 buy & sell cars, skins, property, "
+            "businesses\n"
+            "\u2022 `/profile` \u2014 your KAT profile\n"
+            "\u2022 `/community hub` \u2014 donations, tickets, help\n"
+            "\u2022 `/network search` \u2014 listings across connected "
+            "servers\n"
+            "\u2022 `/ask` \u2014 chat with KAT AI\n"
+            "\u2022 `/guide` \u2014 getting started\n"
+            "Admins: `/setup` configures this server.",
+            ephemeral=True)
+
+    @app_commands.command(
+        name="guide",
+        description="Getting started with KAT Market."
+    )
+    async def guide(self, interaction: discord.Interaction):
+        await interaction.response.send_message(
+            "**Getting started**\n"
+            "1. `/market` -> pick a category -> Sell or Search.\n"
+            "2. Staff verify your listing; licence/evidence "
+            "stays private.\n"
+            "3. Approved listings go public; share across "
+            "servers with `/network share`.\n"
+            "4. Need help? `/community ticket` or `/help`.",
+            ephemeral=True)
+
     # -------------------------
     # PROFILE COMMAND
     # -------------------------

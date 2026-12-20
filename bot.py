@@ -44,10 +44,16 @@ class KATMarket(commands.Bot):
         )
 
         self.server_sync_complete = False
+        # Recorded command-registration state for diagnostics.
+        self.command_sync_status = "not_started"
+        self.command_sync_count = 0
+        self.command_sync_error = None
+        self.loaded_extensions = []
 
     async def setup_hook(self):
         # Connect Neon first.
         await initialize_database()
+        print("[KAT] Connected to Neon PostgreSQL.")
 
         extensions = [
             "kat_market.cogs.general",
@@ -61,6 +67,8 @@ class KATMarket(commands.Bot):
             "kat_market.cogs.ai_support",
             "kat_market.cogs.ops_whatsapp",
             "kat_market.cogs.community",
+            "kat_market.cogs.multi_server",
+            "kat_market.cogs.network",
             # Staff approval buttons/commands. Loaded after the
             # marketplace cog; re-registers pending review views
             # from Neon in cog_load.
@@ -69,26 +77,50 @@ class KATMarket(commands.Bot):
 
         for extension in extensions:
             await self.load_extension(extension)
+            self.loaded_extensions.append(extension)
             print(f"[KAT] Loaded: {extension}")
 
-        # Synchronise Discord slash commands.
+        print(f"[KAT] Loaded all {len(self.loaded_extensions)} "
+              "configured extensions.")
+        # GLOBAL registration only: every installed guild gets the
+        # same commands. Never copy commands to a guild in
+        # production -- that creates a duplicate guild-scoped set
+        # and was why commands appeared only in the home server.
+        try:
+            synced = await self.tree.sync()
+            self.command_sync_status = "global_ok"
+            self.command_sync_count = len(synced)
+            self.command_sync_error = None
+            print(f"[KAT] Globally synchronized {len(synced)} "
+                  "application commands.")
+        except Exception as exc:
+            self.command_sync_status = "global_failed"
+            self.command_sync_error = f"{type(exc).__name__}: {exc}"
+            logger.exception(
+                "[KAT] GLOBAL command synchronisation FAILED. "
+                "Commands will not appear in new servers until "
+                "this succeeds.")
+        # One-time cleanup: remove stale guild-scoped duplicates
+        # left by older versions in the configured home guild.
         guild_id = Config.get_guild_id()
-
         if guild_id:
-            guild = discord.Object(id=guild_id)
-            self.tree.copy_global_to(guild=guild)
-            await self.tree.sync(guild=guild)
-            print("[KAT] Guild commands synchronized.")
-        else:
-            await self.tree.sync()
-            print("[KAT] Global commands synchronized.")
+            try:
+                guild = discord.Object(id=guild_id)
+                self.tree.clear_commands(guild=guild)
+                await self.tree.sync(guild=guild)
+                print("[KAT] Cleared stale guild-scoped command "
+                      "duplicates from home guild.")
+            except Exception:
+                logger.exception(
+                    "[KAT] Guild duplicate cleanup failed "
+                    "(global commands unaffected).")
 
     async def on_ready(self):
         print(f"KAT Market online: {self.user}")
 
         await self.change_presence(
             activity=discord.Game(
-                name="Grand Mobile RP Server 2"
+                name="KAT Market | /setup"
             )
         )
 
@@ -97,7 +129,11 @@ class KATMarket(commands.Bot):
             try:
                 await sync_connected_servers(self.guilds)
                 self.server_sync_complete = True
-                print("[KAT] Connected servers synchronized.")
+                print(f"[KAT] Connected to {len(self.guilds)} "
+                      "Discord guilds.")
+                print("[KAT] Server registrations completed.")
+                print("[KAT] Background workers started.")
+                print("[KAT] Bot ready.")
 
             except Exception:
                 logger.exception(
@@ -114,6 +150,19 @@ class KATMarket(commands.Bot):
             print(
                 f"[KAT] Joined server: {guild.name} ({guild.id})"
             )
+            # Notify guild owner; never auto-create channels or
+            # change permissions.
+            try:
+                owner = guild.owner or await self.fetch_user(
+                    guild.owner_id)
+                await owner.send(
+                    f"Thanks for adding **KAT Market** to "
+                    f"**{guild.name}**! An administrator should "
+                    "run `/setup` in the server to configure "
+                    "channels, staff roles and features.")
+            except Exception:
+                logger.info(
+                    "[KAT] Could not DM owner of %s", guild.id)
 
         except Exception:
             logger.exception(

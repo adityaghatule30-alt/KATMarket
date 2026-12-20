@@ -18,6 +18,10 @@ load_dotenv(PROJECT_ROOT / ".env.neon", override=False)
 
 BUCKET_NAME = "kat-market-media"
 
+
+def get_bucket_name() -> str:
+    return BUCKET_NAME
+
 _s3_client = None
 
 

@@ -32,3 +32,20 @@ payment provider terms, advertisement pricing/packages.
 - Ticket/ad/donation publication needs configured channels.
 - AI mention mode needs KAT_AI_MENTION_MODE=1 plus Message
   Content Intent in the Discord Developer Portal.
+
+## V14 Multi-server
+
+Implemented in code, tested on disposable PostgreSQL (50 tests,
+incl. 7 three-guild isolation tests): automatic registration
+PENDING_SETUP, `/setup` wizard, per-guild settings/channels/features,
+granular staff roles per guild, `/server` admin commands, `/kat`
+global-owner commands (KAT_OWNER_DISCORD_ID), suspension, maintenance
+mode, feature guard in command tree, guild-namespaced storage keys.
+Not production-proven until disposable Neon branch + live Discord
+multi-guild testing pass. Money features remain gated.
+
+## V15 KAT Network
+Implemented in code, 69 tests pass on disposable PostgreSQL incl.
+19 three-guild network tests covering the 20 spec checks.
+Migration 0015. Not production-proven until disposable Neon branch
++ live Discord distribution test. Money remains gated.

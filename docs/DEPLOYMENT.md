@@ -78,3 +78,45 @@ python bot.py
   (`services/ops.py: install_redacted_logging`).
 - Health: `/ops health`, stuck listings: `/ops stuck`,
   analytics: `/staff analytics`, audit: `/staff audit`.
+
+## Multi-server (V14)
+
+One bot application serves many guilds; data is guild-scoped and
+isolated. New guilds register as PENDING_SETUP; an administrator runs
+`/setup` (info, channels, staff roles, features, confirm). Commands
+sync globally; `GUILD_ID` is now optional (home/dev server instant
+sync). Set `KAT_OWNER_DISCORD_ID` to the global owner's Discord user
+ID to enable `/kat servers|server-inspect|server-suspend|
+server-reactivate|maintenance`. Server admins use `/server ...` for
+their own guild only.
+
+Invite link: Discord Developer Portal → your application → OAuth2 →
+URL Generator → scopes `bot` + `applications.commands` → permissions:
+View Channel, Send Messages, Embed Links, Attach Files, Read Message
+History, Manage Channels (private tickets), Manage Roles (only if
+supporter-role features are used), Add Reactions. Use your real
+client ID from the portal; never share the bot token.
+
+Migration 0014 creates/extends connected_servers,
+server_access_control, guild_settings, server_channel_bindings,
+server_install_events, server_feature_toggles, kat_global_settings,
+kat_global_admins. Test on a disposable Neon branch first.
+
+## KAT Network (V15)
+Migration 0015 adds network_* tables. Worker runs inside the bot
+(60s loop). Destination channel per category from channel bindings,
+fallback MARKETPLACE_LISTINGS. See NETWORK_GUIDE.md.
+
+## Global slash commands (V16 fix)
+Production commands register GLOBALLY (`tree.sync()` with no guild)
+after all 14 cogs load. No per-guild copies; stale guild duplicates
+in GUILD_ID are cleared on startup. Developer Portal: Installation
+-> Guild Install, scopes `bot` + `applications.commands` (already
+selected; do not change). Minimum permissions: View Channel, Send
+Messages, Embed Links, Attach Files, Read Message History, Manage
+Channels (tickets). Invite to another server with the generated
+install link; no env change needed. Global propagation can take up
+to ~1 hour in Discord clients after first sync. Missing commands?
+Restart, check console "Globally synchronized N application
+commands", run `/kat diagnose_commands` (admin), check Server
+Settings -> Integrations -> KAT Market command permissions.

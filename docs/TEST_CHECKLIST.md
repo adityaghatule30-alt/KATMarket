@@ -140,3 +140,18 @@ python bot.py
 Send: pytest result line, any failed checklist step number,
 exact error text/screenshot, and which parts passed. Do not send
 tokens, connection strings, or `.env` contents.
+
+## V14 multi-server checks
+- [ ] Migrate test branch (0014), restart bot, `/setup` in home server
+- [ ] Invite bot to a second test server; owner gets setup DM
+- [ ] `/setup` there with different channels/features; confirm ACTIVE
+- [ ] Listing in server A not visible in server B search
+- [ ] Disable EVENTS in B; `/events` blocked in B, works in A
+- [ ] `/kat servers` works for owner, denied for server admin
+- [ ] Suspend B via `/kat server-suspend`; A unaffected; reactivate
+
+## V15 network checks
+- [ ] Migrate 0015 on test branch, restart, `/network join` in A+B
+- [ ] Global admin approves both; settings AUTO/AUTO both
+- [ ] Approve car in A, seller `/network share` -> mirror in B
+- [ ] I'm Interested from B -> seller DM; mark sold -> mirror SOLD

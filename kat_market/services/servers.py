@@ -56,7 +56,7 @@ async def register_connected_server(
                     server_status,
                     last_seen_at
                 )
-                VALUES ($1, $2, $3, $4, $5, 'ACTIVE', NOW())
+                VALUES ($1, $2, $3, $4, $5, 'PENDING_SETUP', NOW())
 
                 ON CONFLICT (guild_id)
                 DO UPDATE SET
@@ -68,9 +68,10 @@ async def register_connected_server(
 
                     server_status = CASE
                         WHEN connected_servers.server_status
-                            IN ('SUSPENDED', 'LIMITED')
+                            IN ('SUSPENDED', 'LIMITED', 'ACTIVE',
+                                'PENDING_SETUP')
                         THEN connected_servers.server_status
-                        ELSE 'ACTIVE'
+                        ELSE 'PENDING_SETUP'
                     END,
 
                     last_seen_at = NOW(),
@@ -161,7 +162,7 @@ async def sync_connected_servers(guilds) -> None:
                 server_status = 'DISCONNECTED',
                 disconnected_at = NOW(),
                 updated_at = NOW()
-            WHERE server_status = 'ACTIVE'
+            WHERE server_status IN ('ACTIVE','PENDING_SETUP')
               AND NOT (guild_id = ANY($1::varchar[]))
             """,
             connected_ids,
