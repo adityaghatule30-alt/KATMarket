@@ -217,6 +217,13 @@ class AnnouncementModal(discord.ui.Modal,
     style = discord.ui.TextInput(
         label="Style: STANDARD / IMPORTANT / EVENT / UPDATE",
         placeholder="STANDARD", required=False, max_length=32)
+    image_style = discord.ui.TextInput(
+        label="Image: NONE / BANNER / THUMBNAIL (optional)",
+        placeholder="BANNER", required=False, max_length=32)
+    banner = discord.ui.Label(
+        text="Banner image (optional — text-only is fine)",
+        component=discord.ui.FileUpload(
+            required=False, max_values=1))
 
     def __init__(self, channel):
         super().__init__()
@@ -234,9 +241,32 @@ class AnnouncementModal(discord.ui.Modal,
             f"{self.content}\n\n— KAT Market Team",
             colours.get(style, ui.ROYAL_VIOLET))
         embed.set_author(name="KAT MARKET")
+        image_file = None
+        files = self.banner.component.values
+        display = (str(self.image_style) or "BANNER").upper()
+        if files and display != "NONE":
+            attachment = files[0]
+            data = await attachment.read()
+            from kat_market.services.catalogue import validate_image
+            try:
+                ext, _mime = validate_image(
+                    attachment.filename,
+                    attachment.content_type or "", data)
+            except ValueError as exc:
+                return await interaction.response.send_message(
+                    f"❌ {exc} Text-only announcements always "
+                    "work — remove the image and retry.",
+                    ephemeral=True)
+            import io as _io
+            image_file = discord.File(
+                _io.BytesIO(data), filename=f"banner{ext}")
+            if display == "THUMBNAIL":
+                embed.set_thumbnail(url=f"attachment://banner{ext}")
+            else:
+                embed.set_image(url=f"attachment://banner{ext}")
         view = AnnouncementSendView(
             self.channel, embed, str(self.ann_title),
-            str(self.content), style)
+            str(self.content), style, image_file=image_file)
         await interaction.response.send_message(
             f"Preview for {self.channel.mention} — "
             "nothing sent yet:", embed=embed, view=view,
@@ -244,13 +274,15 @@ class AnnouncementModal(discord.ui.Modal,
 
 
 class AnnouncementSendView(discord.ui.View):
-    def __init__(self, channel, embed, title, content, style):
+    def __init__(self, channel, embed, title, content, style,
+                 image_file=None):
         super().__init__(timeout=600)
         self.channel = channel
         self.embed = embed
         self.title = title
         self.content = content
         self.style = style
+        self.image_file = image_file
         self.sent = False
 
     @discord.ui.button(label="Send Now", emoji="🚀",
@@ -270,7 +302,8 @@ class AnnouncementSendView(discord.ui.View):
                 content=f"❌ I cannot send embeds in "
                         f"{self.channel.mention}. Check my "
                         "permissions there.", view=None)
-        message = await self.channel.send(embed=self.embed)
+        message = await self.channel.send(
+            embed=self.embed, file=self.image_file)
         self.sent = True
         async with get_pool().acquire() as conn:
             row = await conn.fetchrow(

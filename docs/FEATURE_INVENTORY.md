@@ -140,3 +140,7 @@ builders, personalised RPG dashboard home.
 Creator panel Announcements: channel select -> modal ->
 branded preview -> Send Now (duplicate-safe, permission
 checked, recorded KAT-ANN ID). No mass mentions by default.
+
+## V36 Announcement Images (2026-12-21)
+Optional banner/thumbnail upload, validated (magic bytes),
+text-only always works, preview shows image.
