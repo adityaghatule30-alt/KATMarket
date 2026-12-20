@@ -1,0 +1,69 @@
+# KAT Market — Render Blueprint
+# Bot = Background Worker (always-on Discord Gateway process).
+# Webhook = optional Web Service (only if WhatsApp is enabled;
+# delete that service block if not — it costs a second service).
+# All secret values: sync: false = set them in Render dashboard.
+# Check current plan/pricing at https://render.com/pricing —
+# an always-on worker generally needs a paid plan.
+services:
+  - type: worker
+    name: kat-market-bot
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.0"
+      - key: KAT_AUTO_MIGRATE
+        value: "0"
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: KAT_OWNER_DISCORD_ID
+        sync: false
+      - key: GUILD_ID
+        sync: false
+      - key: KAT_AI_API_KEY
+        sync: false
+      - key: KAT_AI_BASE_URL
+        sync: false
+      - key: KAT_AI_MODEL
+        sync: false
+      - key: KAT_AI_MENTION_MODE
+        sync: false
+
+  # OPTIONAL — only for WhatsApp. Remove if WhatsApp is off.
+  - type: web
+    name: kat-market-webhook
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m kat_market.services.whatsapp_webhook
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.0"
+      - key: WHATSAPP_WEBHOOK_PORT
+        value: "10000"
+      - key: DATABASE_URL
+        sync: false
+      - key: WHATSAPP_ACCESS_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        sync: false
+      - key: WHATSAPP_GRAPH_VERSION
+        value: v21.0

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAT Market — Grand Mobile RP Marketplace for Discord</title>
+<meta name="description" content="KAT Market is a Discord marketplace bot for Grand Mobile RP communities: staff-approved listings, private evidence, KAT Network, coins, security, middleman deals, events and KAT AI.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="#top" aria-label="KAT Market home">
+      <svg width="38" height="38" viewBox="0 0 48 48" role="img" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/>
+        </linearGradient></defs>
+        <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logo-g)"/>
+        <path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
+        <circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
+        <path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span>KAT <em>Market</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      Menu
+    </button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#commands">Commands</a>
+      <a href="#hosting">Hosting</a>
+      <a href="docs.html">Docs</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-primary btn-small js-invite" href="#how">Add to Discord</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Hero -->
+  <section class="hero" id="top" aria-labelledby="hero-heading">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="pill"><span class="dot" aria-hidden="true"></span> Discord bot for Grand Mobile RP communities</p>
+        <h1 id="hero-heading">Your Grand Mobile RP marketplace, <span class="grad">inside Discord.</span></h1>
+        <p class="lead">KAT Market turns your server into a staff-approved marketplace for cars, skins, houses, businesses and more — with private evidence, cross-server syndication, coins, security tools, middleman deals, events and an AI assistant.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary js-invite" href="#how">
+            <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v10m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Add KAT Market to Discord
+          </a>
+          <a class="btn btn-ghost" href="#how">See how setup works</a>
+        </div>
+        <p class="hero-note">
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 11v5m0-9v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          Website hosted on Netlify · Bot runs on an always-on host
+        </p>
+      </div>
+
+      <div class="mock-wrap">
+        <div class="mock-glow" aria-hidden="true"></div>
+        <div class="mock" aria-hidden="true">
+          <div class="mock-bar"><i></i><i></i><i></i><span># marketplace</span></div>
+          <div class="mock-body">
+            <p class="mock-channel">KAT Market · Car listing</p>
+            <div class="listing">
+              <div class="listing-head">
+                <h3>Example sports car</h3>
+                <span class="badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" focusable="false"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Verified
+                </span>
+              </div>
+              <div class="listing-car">
+                <svg viewBox="0 0 320 90" focusable="false">
+                  <path d="M18 62 L52 58 Q78 30 128 26 L196 26 Q238 30 268 54 L302 60 Q310 62 308 72 L304 76 L262 76 A24 24 0 0 0 214 76 L112 76 A24 24 0 0 0 64 76 L20 76 Q12 74 14 66 Z" fill="#8b5cf6"/>
+                  <path d="M92 52 Q112 34 140 33 L150 52 Z M162 33 L196 33 Q220 36 238 52 L162 52 Z" fill="#d9ccff"/>
+                  <circle cx="88" cy="76" r="15" fill="#120a22"/><circle cx="88" cy="76" r="7" fill="#a78bfa"/>
+                  <circle cx="238" cy="76" r="15" fill="#120a22"/><circle cx="238" cy="76" r="7" fill="#a78bfa"/>
+                </svg>
+              </div>
+              <dl class="listing-rows">
+                <div><dt>Price</dt><dd class="price">In-game money</dd></div>
+                <div><dt>Status</dt><dd>Staff-approved</dd></div>
+                <div><dt>Category</dt><dd>Cars</dd></div>
+                <div><dt>Evidence</dt><dd>Private to staff</dd></div>
+              </dl>
+              <div class="mock-actions"><span class="mock-btn solid">Contact seller</span><span class="mock-btn">Save to wishlist</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="mock-caption">Illustrative example only — not a real listing or real data.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" aria-labelledby="features-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Features</p>
+        <h2 id="features-heading">Everything a roleplay market needs</h2>
+        <p class="lead">One bot for listings, trust and safety, community economy and events — configured per server, so each community runs its own market its own way.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <div class="icon"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8zm0 0l8 4 8-4M12 12v8" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg></div>
+          <h3>Listings for every category</h3>
+          <p>Sell Cars, Skins, Houses, Apartments, Businesses and Other items with guided forms, photos, search, wishlists and price history.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6l7-3zm-3 9l2.2 2.2L15.5 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Staff approval, private evidence</h3>
+          <p>Listings go live only after staff review. Licence screenshots and other evidence stay private to staff — never published in the public listing.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="6" r="3" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="18" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.6 10.6l6.8-3.2M8.6 13.4l6.8 3.2" stroke="currentColor" stroke-width="2"/></svg></div>
+          <h3>KAT Network syndication</h3>
+          <p>Opt in to share approved public listings across connected servers, so sellers reach more buyers while each server keeps its own controls.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M15.5 9.2c-.7-1-2-1.5-3.5-1.5-2 0-3.5 1-3.5 2.3 0 3 7 1.6 7 4 0 1.3-1.6 2.3-3.5 2.3-1.6 0-3-.6-3.7-1.7M12 5.5v13" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></div>
+          <h3>KAT Coins &amp; shop</h3>
+          <p>A community coin wallet with daily rewards, transfers, a shop, inventory, badges and achievements to keep members coming back.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16.5 16.5L21 21M8.5 11h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <h3>Security Center</h3>
+          <p>Report scammers with private evidence. The public scammer list shows staff-confirmed cases only, with player research and an appeals path.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12h8M8 12l3-3M8 12l3 3M16 12l-3-3m3 3l-3 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="5" width="18" height="14" rx="3" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+          <h3>Middleman deals</h3>
+          <p>Approved middlemen can take on deals between buyer and seller, with private tickets and confirmation from everyone before a deal completes.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <h3>Events &amp; auctions</h3>
+          <p>Community events with registration and reminders, plus auctions with minimum increments and anti-snipe protection.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 15l.9 2.6L22.5 18.5l-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9L19 15z" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"/></svg></div>
+          <h3>KAT AI assistant</h3>
+          <p>Ask questions with <code>/ask</code> and get help finding public listings, catalogue items and events — read-only, and clearly an AI.</p>
+        </article>
+        <article class="card">
+          <div class="icon"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><rect x="13" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><rect x="13" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="2" fill="none"/></svg></div>
+          <h3>Button dashboards &amp; easy setup</h3>
+          <p>Members navigate with <code>/menu</code> and <code>/home</code> button dashboards, and admins onboard in one guided <code>/setup</code> flow.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" aria-labelledby="how-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-heading">Live in your server in five steps</h2>
+        <p class="lead">Setup is per server: channels, staff roles and features are chosen by your admins, and can be changed later.</p>
+      </div>
+      <ol class="steps">
+        <li class="step"><h3>Invite the bot</h3><p>Add KAT Market to your Discord server with the invite button.</p></li>
+        <li class="step"><h3>Run <code>/setup</code></h3><p>A server admin starts the guided setup wizard.</p></li>
+        <li class="step"><h3>Pick channels &amp; roles</h3><p>Select marketplace, review and log channels, plus your staff roles.</p></li>
+        <li class="step"><h3>Test a listing</h3><p>Submit a test listing and approve it as staff to check the flow end to end.</p></li>
+        <li class="step"><h3>Finish &amp; go live</h3><p>Confirm setup, open the market to members, and start trading.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Commands -->
+  <section id="commands" aria-labelledby="commands-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Commands</p>
+        <h2 id="commands-heading">Slash commands members actually use</h2>
+        <p class="lead">A selection of real KAT Market commands, grouped by what they do.</p>
+      </div>
+
+      <div class="cmd-group">
+        <h3>Getting around</h3>
+        <ul class="chips">
+          <li><code>/menu</code></li><li><code>/home</code></li><li><code>/market</code></li>
+          <li><code>/profile</code></li><li><code>/help</code></li><li><code>/guide</code></li>
+          <li><code>/ping</code></li><li><code>/servers</code></li>
+        </ul>
+      </div>
+      <div class="cmd-group">
+        <h3>Marketplace &amp; discovery</h3>
+        <ul class="chips">
+          <li><code>/catalogue search</code></li><li><code>/wishlist add</code></li>
+          <li><code>/network browse</code></li><li><code>/network share</code></li>
+        </ul>
+      </div>
+      <div class="cmd-group">
+        <h3>Coins, shop &amp; rewards</h3>
+        <ul class="chips">
+          <li><code>/daily</code></li><li><code>/shop</code></li><li><code>/inventory</code></li>
+          <li><code>/achievements</code></li><li><code>/coins wallet</code></li><li><code>/coins daily</code></li>
+        </ul>
+      </div>
+      <div class="cmd-group">
+        <h3>Trust, deals &amp; events</h3>
+        <ul class="chips">
+          <li><code>/security report</code></li><li><code>/security scammers</code></li>
+          <li><code>/middleman request</code></li><li><code>/event list</code></li>
+        </ul>
+      </div>
+      <div class="cmd-group">
+        <h3>Admin, AI &amp; support</h3>
+        <ul class="chips">
+          <li><code>/setup</code></li><li><code>/ask</code></li><li><code>/support submit</code></li>
+          <li><code>/community hub</code></li><li><code>/notifications preferences</code></li>
+        </ul>
+      </div>
+      <p class="note-box"><strong>Full list:</strong> run <code>/help</code> in Discord for every command available in your server, including staff and admin commands.</p>
+    </div>
+  </section>
+
+  <!-- Hosting -->
+  <section id="hosting" aria-labelledby="hosting-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Hosting</p>
+        <h2 id="hosting-heading">How KAT Market is hosted — honestly</h2>
+        <p class="lead">A Discord bot must stay connected around the clock, so the bot and this website run in different places. Here is the split.</p>
+      </div>
+      <div class="host-grid">
+        <article class="card host-card">
+          <span class="tag">This website</span>
+          <h3>Netlify static site</h3>
+          <p>This page is plain static HTML, CSS and JavaScript hosted on Netlify. It explains KAT Market and links to the invite — it does not run the bot.</p>
+        </article>
+        <article class="card host-card">
+          <span class="tag">Discord bot</span>
+          <h3>Always-on host, one instance</h3>
+          <p>The bot runs on an always-on host such as a Render worker, Railway, a Docker VPS, or bot-hosting.net. Run exactly <strong>one</strong> bot instance — never two copies at once.</p>
+        </article>
+        <article class="card host-card">
+          <span class="tag">Data &amp; images</span>
+          <h3>Neon PostgreSQL + object storage</h3>
+          <p>Listings, reviews and economy data live in Neon PostgreSQL, and listing images in Neon Object Storage, so data survives bot restarts and redeploys.</p>
+        </article>
+        <article class="card host-card">
+          <span class="tag">Optional</span>
+          <h3>WhatsApp webhook service</h3>
+          <p>The optional WhatsApp integration needs its own separate HTTPS webhook service. It is inactive until its credentials are configured.</p>
+        </article>
+        <article class="card host-card warn">
+          <span class="tag">Security</span>
+          <h3>Never put the bot token on Netlify</h3>
+          <p>The Discord bot token is a secret. It belongs only in the bot host's environment variables — never in this website, its code, or Netlify settings.</p>
+        </article>
+        <article class="card host-card">
+          <span class="tag">Guides</span>
+          <h3>Deployment guides in the repo</h3>
+          <p>Step-by-step guides live in the KAT Market GitHub repository, for example <code>docs/deployment/RENDER_DEPLOYMENT.md</code> and the other files under <code>docs/deployment/</code>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="faq" aria-labelledby="faq-heading">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">FAQ</p>
+        <h2 id="faq-heading">Common questions</h2>
+      </div>
+      <details>
+        <summary>Is KAT Market free to add?</summary>
+        <div class="answer"><p>The bot features described on this page are what you get when you add KAT Market. If you host your own instance, any hosting costs depend on the provider you choose — this site does not quote prices for third-party hosts.</p></div>
+      </details>
+      <details>
+        <summary>Does this website run the bot?</summary>
+        <div class="answer"><p>No. This is a static website hosted on Netlify. The Discord bot itself runs separately on an always-on host, as explained in the <a href="#hosting">Hosting</a> section.</p></div>
+      </details>
+      <details>
+        <summary>Which servers can use KAT Market?</summary>
+        <div class="answer"><p>Any Discord server. Multi-server use is supported: one bot can serve many communities, and each server runs <code>/setup</code> to configure its own channels, staff roles and features.</p></div>
+      </details>
+      <details>
+        <summary>Are licence screenshots public?</summary>
+        <div class="answer"><p>No. Licence screenshots and similar evidence are private staff evidence used during approval. They are never published in the public listing.</p></div>
+      </details>
+      <details>
+        <summary>Is real-money trading enabled?</summary>
+        <div class="answer"><p>No. Real-money marketplace features are not enabled — they remain gated pending legal, payment and game-rule review. Listings use in-game money and KAT Coins as described above.</p></div>
+      </details>
+      <details>
+        <summary>How do I get support?</summary>
+        <div class="answer"><p>Use <code>/support submit</code> in Discord in a server where KAT Market is set up, and describe the problem. Run <code>/help</code> there for the full command list.</p></div>
+      </details>
+    </div>
+  </section>
+
+  <section aria-labelledby="cta-heading">
+    <div class="wrap">
+      <div class="cta">
+        <h2 id="cta-heading">Bring KAT Market to your community</h2>
+        <p>Invite the bot, run <code>/setup</code>, test one listing with your staff — and your marketplace is open.</p>
+        <div class="hero-actions" style="justify-content:center">
+          <a class="btn btn-primary js-invite" href="#how">Add KAT Market to Discord</a>
+          <a class="btn btn-ghost" href="#features">Explore features</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="#top" aria-label="KAT Market home">
+          <svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <rect x="2" y="2" width="44" height="44" rx="13" fill="#8b5cf6"/>
+            <path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
+            <circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
+            <path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+          <span>KAT <em>Market</em></span>
+        </a>
+        <p class="small" style="margin-top:.7rem">Grand Mobile RP community marketplace for Discord.</p>
+      </div>
+      <nav aria-label="Footer">
+        <ul class="footer-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#commands">Commands</a></li>
+          <li><a href="#hosting">Hosting</a></li>
+          <li><a href="docs.html">Deployment docs</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="small" style="margin-top:1.8rem">© <span id="year">2026</span> KAT Market. Not affiliated with Discord or Grand Mobile.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

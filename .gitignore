@@ -1,12 +1,20 @@
-# Secrets and environment files
+# Secrets and environment files — never commit
 .env
 .env.*
 !.env.example
-
-# Neon project configuration
 .neon
 
 # Python
 .venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+
+# Local data / packages
+data/*.db
+*.zip
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

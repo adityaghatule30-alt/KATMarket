@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Railway — KAT Market Docs</title>
+<meta name="description" content="Persistent bot service plus optional webhook service.">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="../index.html" aria-label="KAT Market home">
+      <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+<defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/>
+</linearGradient></defs>
+<rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logo-g)"/>
+<path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
+<circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
+<path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg><span>KAT <em>Market</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">Menu</button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#how">How it works</a>
+      <a href="../index.html#commands">Commands</a>
+      <a href="../index.html#hosting">Hosting</a>
+      <a href="../docs.html" aria-current="page">Docs</a>
+      <a href="../index.html#faq">FAQ</a>
+      <a class="btn btn-primary btn-small js-invite" href="../index.html#how">Add to Discord</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap docs-layout">
+<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html" aria-current="page" class="active">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<article class="docs-article"><h1 id="railway-deployment-guide-bot-service-optional-webhook">Railway Deployment Guide (Bot Service + Optional Webhook)</h1>
+<p>Railway runs the KAT Market bot as a long-running <strong>service</strong> deployed from GitHub. The optional WhatsApp webhook is a <strong>second service</strong> in the same Railway project.</p>
+<p>Repo facts: <code>railway.toml</code> at the repo root configures one service — the bot (build <code>pip install -r requirements.txt</code>, start <code>python bot.py</code>). The webhook service is added and configured in the Railway dashboard.</p>
+<p>Pricing: https://railway.com/pricing. Railway billing is usage-based and plans/credits change — <strong>check current pricing before committing</strong>, and keep an eye on usage so the service is not stopped unexpectedly.</p>
+<blockquote><p><strong>One bot instance only.</strong> Before starting the bot on Railway, stop it on bot-hosting.net (or wherever it currently runs).</p></blockquote>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul><li>Code pushed to GitHub (<code>adityaghatule30-alt/KATMarket</code>) — <a href="github.html">GITHUB_DEPLOYMENT.md</a>.</li><li>Discord app + token — <a href="discord-setup.html">DISCORD_SETUP.md</a>.</li><li>Neon <code>DATABASE_URL</code> + storage credentials — <a href="database.html">DATABASE_DEPLOYMENT.md</a>.</li><li>A Railway account connected to GitHub.</li></ul>
+<h2 id="create-the-project-and-bot-service">Create the project and bot service</h2>
+<ol><li>Railway dashboard → <strong>New Project → Deploy from GitHub repo</strong> → <code>adityaghatule30-alt/KATMarket</code>.</li><li>Railway creates a service from the repo and reads <code>railway.toml</code>. Confirm the service settings:</li></ol>
+<ul><li>Build command: <code>pip install -r requirements.txt</code></li><li>Start command: <code>python bot.py</code></li><li>Python 3.13 runtime (per Railway&#x27;s current Python support/docs).</li></ul>
+<ol><li>The bot service needs <strong>no public domain</strong> — it only makes outbound connections to Discord and Neon. Do not generate a domain for it.</li><li>If the bot is still running on the old host, pause/stop this service (or remove the deployment) until switch-over, so two instances never run together.</li></ol>
+<h2 id="environment-variables-bot-service">Environment variables (bot service)</h2>
+<p>Open the service → <strong>Variables</strong> and add:</p>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>Value</th></tr></thead><tbody><tr><td><code>DISCORD_TOKEN</code></td><td>Bot token from the Discord Developer Portal</td></tr><tr><td><code>DATABASE_URL</code></td><td>Neon connection string</td></tr><tr><td><code>AWS_ACCESS_KEY_ID</code> / <code>AWS_SECRET_ACCESS_KEY</code> / <code>AWS_ENDPOINT_URL_S3</code> / <code>AWS_REGION</code></td><td>Neon Object Storage credentials</td></tr><tr><td><code>KAT_AUTO_MIGRATE</code></td><td><code>0</code> (run migrations explicitly — see below)</td></tr><tr><td><code>KAT_OWNER_DISCORD_ID</code></td><td>Your Discord user ID (optional, enables <code>/kat</code>)</td></tr><tr><td><code>GUILD_ID</code></td><td>Optional legacy home guild ID; usually leave unset</td></tr><tr><td><code>KAT_AI_API_KEY</code> / <code>KAT_AI_BASE_URL</code> / <code>KAT_AI_MODEL</code></td><td>Optional KAT AI settings</td></tr><tr><td><code>KAT_AI_MENTION_MODE</code></td><td><code>1</code> only if the Message Content Intent is enabled in the portal</td></tr></tbody></table></div>
+<p>Full reference: <a href="index.html">README.md</a>. Secrets live only in Railway Variables — never in <code>railway.toml</code> or git. Note: changing variables usually triggers a redeploy/restart; that is fine, but do it while the old host is already stopped to avoid overlap duplicates.</p>
+<h2 id="migrations-on-railway">Migrations on Railway</h2>
+<p>With <code>KAT_AUTO_MIGRATE=0</code>, run migrations explicitly:</p>
+<ol><li>Create a Neon backup branch first (<a href="database.html">DATABASE_DEPLOYMENT.md</a>).</li><li>Using the Railway CLI (install per Railway&#x27;s docs, then <code>railway login</code> and <code>railway link</code> to the project), run the migration inside the service environment:</li></ol>
+<pre><code class="language-bash">   railway run python -m kat_market.database.migrate</code></pre>
+<p>Alternatively use a one-off command/shell feature if Railway offers one in the dashboard — follow Railway&#x27;s current docs.</p>
+<ol><li>Confirm success. The runner is idempotent; re-running is safe.</li></ol>
+<p>Do this before first start, and before every release that adds migrations.</p>
+<h2 id="optional-whatsapp-webhook-as-a-second-service">Optional: WhatsApp webhook as a second service</h2>
+<p>Only if you use WhatsApp (<a href="whatsapp.html">WHATSAPP_DEPLOYMENT.md</a>):</p>
+<ol><li>In the same project: <strong>New → GitHub Repo</strong> (same repo) to create a second service, e.g. named <code>whatsapp-webhook</code>.</li><li>Set its start command to:</li></ol>
+<pre><code class="language-bash">   python -m kat_market.services.whatsapp_webhook</code></pre>
+<ol><li>Set its variables: <code>DATABASE_URL</code> and the <code>WHATSAPP_*</code> set. Set <code>WHATSAPP_WEBHOOK_PORT</code> to the port Railway expects the service to bind (follow Railway&#x27;s current docs on ports/domains).</li><li>Generate a public domain for this service (Settings → Networking) — Meta needs a public HTTPS URL for <code>POST /webhook/whatsapp</code>.</li><li>Verify <code>GET /healthz</code> on that domain returns healthy.</li></ol>
+<h2 id="switch-over-from-the-old-host">Switch over from the old host</h2>
+<ol><li>Backup branch created; migrations applied.</li><li>Stop the bot on bot-hosting.net. Confirm offline in Discord.</li><li>Deploy/start the Railway bot service.</li><li>Watch the service <strong>Logs</strong> for clean startup.</li><li>In Discord, <code>/help</code> responds exactly once.</li></ol>
+<h2 id="updates">Updates</h2>
+<p>Pushing to the connected branch auto-deploys if enabled. For releases with migrations: backup branch → push/deploy → run migrations → check logs; or disable auto-deploy and deploy manually after migrating. See <a href="updates.html">UPDATE_GUIDE.md</a>.</p>
+<h2 id="verification">Verification</h2>
+<ul><li>[ ] Bot service running; logs clean.</li><li>[ ] Bot online; <code>/help</code> responds once.</li><li>[ ] Test listing with images reaches staff review.</li><li>[ ] Usage/billing page reviewed so the service won&#x27;t stop unexpectedly.</li><li>[ ] If webhook added: <code>/healthz</code> healthy over HTTPS.</li></ul>
+<h2 id="common-failures">Common failures</h2>
+<ul><li><strong>Crash loop on start:</strong> read logs — missing env vars, wrong start command, or <code>KAT_AI_MENTION_MODE=1</code> without the portal intent are the usual causes.</li><li><strong>Duplicate replies:</strong> old host still running, or two Railway deployments of the bot service active. Keep exactly one.</li><li><strong>Bot offline after a while:</strong> check Railway usage/billing and service status at https://railway.com/pricing — exhausted credits stop services.</li><li><strong>Webhook unreachable from Meta:</strong> no public domain generated, wrong port, or <code>WHATSAPP_ACCESS_TOKEN</code> unset (the webhook exits/inactive without it).</li><li><strong>Migration errors:</strong> restore from the Neon backup branch if needed (<a href="backup-recovery.html">BACKUP_RECOVERY.md</a>).</li></ul></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#create-the-project-and-bot-service">Create the project and bot service</a></li><li><a href="#environment-variables-bot-service">Environment variables (bot service)</a></li><li><a href="#migrations-on-railway">Migrations on Railway</a></li><li><a href="#optional-whatsapp-webhook-as-a-second-service">Optional: WhatsApp webhook as a second service</a></li><li><a href="#switch-over-from-the-old-host">Switch over from the old host</a></li><li><a href="#updates">Updates</a></li><li><a href="#verification">Verification</a></li><li><a href="#common-failures">Common failures</a></li></ul></nav>
+</main>
+<footer class="docs-footer wrap">
+  <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.
+  Not affiliated with Discord or Grand Mobile.</p>
+</footer>
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

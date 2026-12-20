@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker VPS — KAT Market Docs</title>
+<meta name="description" content="Ubuntu + Docker Compose + Caddy HTTPS.">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="../index.html" aria-label="KAT Market home">
+      <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+<defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/>
+</linearGradient></defs>
+<rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logo-g)"/>
+<path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
+<circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
+<path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg><span>KAT <em>Market</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">Menu</button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#how">How it works</a>
+      <a href="../index.html#commands">Commands</a>
+      <a href="../index.html#hosting">Hosting</a>
+      <a href="../docs.html" aria-current="page">Docs</a>
+      <a href="../index.html#faq">FAQ</a>
+      <a class="btn btn-primary btn-small js-invite" href="../index.html#how">Add to Discord</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap docs-layout">
+<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html" aria-current="page" class="active">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<article class="docs-article"><h1 id="vps-deployment-guide-docker-compose">VPS Deployment Guide (Docker Compose)</h1>
+<p>Run KAT Market on your own Linux server with Docker. You get full control — and full responsibility: OS updates, firewall, and monitoring are yours. Docker docs: https://docs.docker.com</p>
+<p>Repo facts (V24):</p>
+<ul><li><code>Dockerfile</code> — builds the Python 3.13 image (<code>pip install -r requirements.txt</code>, start <code>python bot.py</code>).</li><li><code>.dockerignore</code> — keeps secrets/junk out of the image.</li><li><code>compose.yaml</code> — services:</li><li><code>bot</code> — the Discord bot (always).</li><li>webhook — under Compose profile <code>whatsapp</code> (optional).</li><li><code>caddy</code> reverse proxy — under Compose profile <code>proxy</code> (optional, for WhatsApp HTTPS).</li><li><code>Caddyfile.example</code> — example reverse-proxy config; copy and edit.</li></ul>
+<blockquote><p><strong>One bot instance only.</strong> Stop the bot on bot-hosting.net (or wherever it runs) before starting it here.</p></blockquote>
+<h2 id="1-prepare-the-server">1. Prepare the server</h2>
+<p>Use a current Ubuntu/Debian LTS image from your VPS provider, then:</p>
+<pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt upgrade -y
+sudo apt install -y git curl</code></pre>
+<p>Install Docker Engine + Compose plugin following the official instructions for your distro: https://docs.docker.com/engine/install/</p>
+<p>Basic hardening (do not skip — see <a href="security.html">SECURITY_DEPLOYMENT.md</a>):</p>
+<ul><li>SSH key login; disable password SSH login.</li><li>Firewall: allow SSH (22) and, only if using the WhatsApp proxy, 80/443. The bot itself needs <strong>no inbound ports</strong>.</li></ul>
+<pre><code class="language-bash">sudo ufw allow OpenSSH
+sudo ufw enable
+# Only if using WhatsApp + Caddy:
+# sudo ufw allow 80/tcp &amp;&amp; sudo ufw allow 443/tcp</code></pre>
+<h2 id="2-get-the-code">2. Get the code</h2>
+<pre><code class="language-bash">git clone https://github.com/adityaghatule30-alt/KATMarket.git
+cd KATMarket</code></pre>
+<h2 id="3-configure-environment">3. Configure environment</h2>
+<pre><code class="language-bash">cp .env.example .env
+nano .env</code></pre>
+<p>Fill in real values (see the reference in <a href="index.html">README.md</a>):</p>
+<pre><code class="language-ini">DISCORD_TOKEN=your-bot-token
+DATABASE_URL=postgresql://user:pass@host/db?sslmode=require
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
+AWS_ENDPOINT_URL_S3=...
+AWS_REGION=...
+KAT_AUTO_MIGRATE=0
+KAT_OWNER_DISCORD_ID=your-discord-user-id</code></pre>
+<p>Lock the file down — it contains secrets:</p>
+<pre><code class="language-bash">chmod 600 .env</code></pre>
+<p><code>.env</code> is git-ignored and docker-ignored. Never commit it, never copy it into the image. Compose reads it at runtime via <code>env_file</code> (see <code>compose.yaml</code>).</p>
+<h2 id="4-build-and-migrate">4. Build and migrate</h2>
+<pre><code class="language-bash">docker compose build</code></pre>
+<p>Create a Neon backup branch first (<a href="database.html">DATABASE_DEPLOYMENT.md</a>), then run migrations explicitly (because <code>KAT_AUTO_MIGRATE=0</code>):</p>
+<pre><code class="language-bash">docker compose run --rm bot python -m kat_market.database.migrate</code></pre>
+<p>The runner is idempotent; re-running is safe.</p>
+<h2 id="5-start-the-bot">5. Start the bot</h2>
+<p>Stop the bot on the old host first and confirm it is offline in Discord. Then:</p>
+<pre><code class="language-bash">docker compose up -d bot
+docker compose logs -f bot</code></pre>
+<p>Watch for clean startup (connected, commands synced, no tracebacks), then test <code>/help</code> in Discord — exactly one response. <code>Ctrl+C</code> exits the log view; the container keeps running (<code>restart</code> policy in <code>compose.yaml</code> brings it back after crashes/reboots — confirm Docker itself starts on boot: <code>sudo systemctl enable docker</code>).</p>
+<p>Useful commands:</p>
+<pre><code class="language-bash">docker compose ps            # what is running
+docker compose logs -f bot   # follow logs
+docker compose restart bot   # restart the bot
+docker compose down          # stop everything in this project</code></pre>
+<h2 id="6-optional-whatsapp-webhook-https-caddy">6. Optional: WhatsApp webhook + HTTPS (Caddy)</h2>
+<p>Only if you use WhatsApp (<a href="whatsapp.html">WHATSAPP_DEPLOYMENT.md</a>). Meta requires a public HTTPS URL.</p>
+<ol><li>Point a DNS record (e.g. <code>hooks.yourdomain.example</code>) at the VPS IP.</li><li>Copy and edit the proxy config:</li></ol>
+<pre><code class="language-bash">   cp Caddyfile.example Caddyfile
+   nano Caddyfile   # set your domain; proxy to the webhook service</code></pre>
+<ol><li>Add the <code>WHATSAPP_*</code> variables to <code>.env</code> (webhook port default <code>8080</code> inside the Compose network; Caddy terminates HTTPS on 443).</li><li>Open the firewall for 80/443 (see step 1), then start with profiles:</li></ol>
+<pre><code class="language-bash">   docker compose --profile whatsapp --profile proxy up -d
+   docker compose logs -f</code></pre>
+<ol><li>Verify <code>https://hooks.yourdomain.example/healthz</code> returns healthy, then register <code>https://hooks.yourdomain.example/webhook/whatsapp</code> in Meta.</li></ol>
+<p>Caddy obtains and renews HTTPS certificates automatically once DNS points at the server and ports 80/443 are reachable.</p>
+<h2 id="7-updates">7. Updates</h2>
+<pre><code class="language-bash">cd KATMarket
+git pull
+docker compose build
+# If the release adds migrations: Neon backup branch first, then
+docker compose run --rm bot python -m kat_market.database.migrate
+docker compose up -d bot
+docker compose logs -f bot</code></pre>
+<p>Full procedure and rollback: <a href="updates.html">UPDATE_GUIDE.md</a>.</p>
+<h2 id="verification">Verification</h2>
+<ul><li>[ ] <code>docker compose ps</code> shows <code>bot</code> running (and webhook/caddy if used).</li><li>[ ] Bot online in Discord; <code>/help</code> responds once.</li><li>[ ] Test listing with images reaches staff review.</li><li>[ ] Reboot test (optional but wise): after <code>sudo reboot</code>, the bot comes back on its own.</li><li>[ ] <code>.env</code> permissions are <code>600</code>; no secrets in <code>git status</code>.</li></ul>
+<h2 id="common-failures">Common failures</h2>
+<ul><li><strong>Container exits immediately:</strong> <code>docker compose logs bot</code> — usually a missing/wrong env var or <code>KAT_AI_MENTION_MODE=1</code> without the portal intent.</li><li><strong>Duplicate replies:</strong> old host still running the bot. Stop it.</li><li><strong>Bot doesn&#x27;t return after reboot:</strong> Docker not enabled at boot, or the service lacks a restart policy — check <code>compose.yaml</code>.</li><li><strong>Caddy can&#x27;t get a certificate:</strong> DNS not pointing at the VPS yet, or ports 80/443 blocked by the firewall/provider.</li><li><strong>Disk full from logs/images:</strong> prune occasionally — <code>docker system df</code>, then <code>docker image prune</code> (never prune volumes you have not inspected).</li></ul></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#1-prepare-the-server">1. Prepare the server</a></li><li><a href="#2-get-the-code">2. Get the code</a></li><li><a href="#3-configure-environment">3. Configure environment</a></li><li><a href="#4-build-and-migrate">4. Build and migrate</a></li><li><a href="#5-start-the-bot">5. Start the bot</a></li><li><a href="#6-optional-whatsapp-webhook-https-caddy">6. Optional: WhatsApp webhook + HTTPS (Caddy)</a></li><li><a href="#7-updates">7. Updates</a></li><li><a href="#verification">Verification</a></li><li><a href="#common-failures">Common failures</a></li></ul></nav>
+</main>
+<footer class="docs-footer wrap">
+  <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.
+  Not affiliated with Discord or Grand Mobile.</p>
+</footer>
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

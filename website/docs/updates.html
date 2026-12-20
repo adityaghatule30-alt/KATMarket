@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Updates &amp; rollback — KAT Market Docs</title>
+<meta name="description" content="Ship a new version safely and roll back if needed.">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="../index.html" aria-label="KAT Market home">
+      <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+<defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/>
+</linearGradient></defs>
+<rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logo-g)"/>
+<path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
+<circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
+<path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg><span>KAT <em>Market</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">Menu</button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#how">How it works</a>
+      <a href="../index.html#commands">Commands</a>
+      <a href="../index.html#hosting">Hosting</a>
+      <a href="../docs.html" aria-current="page">Docs</a>
+      <a href="../index.html#faq">FAQ</a>
+      <a class="btn btn-primary btn-small js-invite" href="../index.html#how">Add to Discord</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap docs-layout">
+<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html" aria-current="page" class="active">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<article class="docs-article"><h1 id="update-guide">Update Guide</h1>
+<p>How to update a live KAT Market deployment to a new version without downtime surprises, duplicate bots, or unrecoverable migrations.</p>
+<p>Current live setup reminder: bot on <strong>bot-hosting.net</strong> (free tier, renewal click every 4 days), code in GitHub repo <code>adityaghatule30-alt/KATMarket</code>, database/storage on Neon, website on Netlify. The same procedure adapts to Render/Railway/VPS — differences are called out.</p>
+<blockquote><p>Money features stay gated off in every update. An update must never enable real-cash marketplace, middleman fees, guarantee fund, or coin purchase/withdrawal without owner approval + legal/payment/game-rule review.</p></blockquote>
+<h2 id="before-you-start">Before you start</h2>
+<ol><li><strong>Know what is in the update.</strong> Does it add migrations (new files in <code>migrations/</code> beyond <code>0021</code>)? New env vars? Website changes? Read the release notes/commit list first.</li><li><strong>Tests pass locally.</strong> Run the test suite on your PC (<a href="windows.html">LOCAL_WINDOWS_SETUP.md</a>) with <code>KAT_TEST_DATABASE_URL</code> pointing at a disposable Neon branch — never production.</li><li><strong>No secrets in the diff.</strong> <code>git status</code> + <code>git diff</code> before pushing.</li><li><strong>Backup.</strong> Create a Neon backup branch <code>backup-YYYY-MM-DD-before-&lt;version&gt;</code> (<a href="backup-recovery.html">BACKUP_RECOVERY.md</a>). Mandatory if migrations are included; wise always.</li></ol>
+<h2 id="standard-update-procedure">Standard update procedure</h2>
+<h3 id="1-push-code-to-github">1. Push code to GitHub</h3>
+<pre><code class="language-bat">cd /d D:\KATMarket
+git status
+git add &lt;changed files&gt;
+git commit -m &quot;Describe the update&quot;
+git push</code></pre>
+<p>See <a href="github.html">GITHUB_DEPLOYMENT.md</a> for safe git habits.</p>
+<h3 id="2-update-env-vars-only-if-the-release-needs-new-ones">2. Update env vars (only if the release needs new ones)</h3>
+<p>Add/change variables on the bot host <strong>before</strong> restarting with new code. Check the release notes against the reference table in <a href="index.html">README.md</a>. Remember the code reads only the variables listed there.</p>
+<h3 id="3-migrations">3. Migrations</h3>
+<ul><li><strong>bot-hosting.net (current):</strong> <code>KAT_AUTO_MIGRATE</code> is unset (default on), so pending migrations apply automatically when the bot restarts. Your backup branch from &quot;Before you start&quot; is the safety net.</li><li><strong>Render / Railway / VPS:</strong> <code>KAT_AUTO_MIGRATE=0</code>. Run migrations explicitly after the backup branch and before starting the new code:</li><li>Render Shell / Railway CLI: <code>python -m kat_market.database.migrate</code></li><li>VPS: <code>docker compose run --rm bot python -m kat_market.database.migrate</code></li></ul>
+<p>The runner is idempotent; if unsure whether it ran, run it again.</p>
+<p>Order matters: if new code requires new schema, migrate first, then start new code. If a migration is destructive/irreversible, the backup branch is your only way back — double-check it exists.</p>
+<h3 id="4-deploy-restart-the-bot-exactly-one-instance">4. Deploy / restart the bot (exactly one instance)</h3>
+<ul><li><strong>bot-hosting.net:</strong> pull/redeploy from GitHub in the panel, then restart the bot. (And keep up the 4-day renewal clicks.)</li><li><strong>Render:</strong> auto-deploy on push, or Manual Deploy in the dashboard.</li><li><strong>Railway:</strong> auto-deploy on push, or redeploy the service.</li><li><strong>VPS:</strong></li></ul>
+<pre><code class="language-bash">  cd KATMarket
+  git pull
+  docker compose build
+  docker compose up -d bot</code></pre>
+<p>Never start the new version on a second host &quot;to test&quot; with the production token while the live bot runs — duplicate replies and duplicate background jobs. Test with a separate test bot token/server, or accept a brief restart gap on the one live instance.</p>
+<h3 id="5-update-the-website-only-if-website-changed">5. Update the website (only if <code>website/</code> changed)</h3>
+<ul><li>Git-connected Netlify: the push already redeployed it. Verify the site.</li><li>Drag-and-drop: rebuild <code>KATMarket-netlify-site.zip</code> from the contents of <code>website/</code> (<code>index.html</code> at zip root, <code>website/config.js</code> invite URL correct) and drop it on the site&#x27;s Deploys page. See <a href="netlify.html">NETLIFY_DEPLOYMENT.md</a>.</li></ul>
+<h3 id="6-update-the-whatsapp-webhook-only-if-it-changed">6. Update the WhatsApp webhook (only if it changed)</h3>
+<p>Redeploy the webhook service/process the same way as its host guide (<a href="whatsapp.html">WHATSAPP_DEPLOYMENT.md</a>), then confirm <code>GET /healthz</code> is healthy. The bot does not need to restart for webhook-only changes, and vice versa.</p>
+<h2 id="verification-after-every-update">Verification after every update</h2>
+<ul><li>[ ] Host logs show clean startup, no tracebacks, migrations applied (or none pending).</li><li>[ ] Bot online in Discord; <code>/help</code> responds <strong>once</strong>.</li><li>[ ] Slash commands present (new commands may take up to ~1 hour to propagate globally — that alone is not a failure).</li><li>[ ] Core flow works: submit a test listing with images → staff review → approve/reject → public listing updates.</li><li>[ ] Background jobs alive (notifications/network/etc. activity in logs over the next minutes).</li><li>[ ] Website loads; invite button correct.</li><li>[ ] Webhook <code>/healthz</code> healthy (if used).</li></ul>
+<p>Keep an eye on logs for the first 15–30 minutes after a significant update.</p>
+<h2 id="rollback">Rollback</h2>
+<p>If the new version is broken and cannot be fixed quickly:</p>
+<ol><li><strong>Code:</strong> revert the commit and push, then redeploy/restart:</li></ol>
+<pre><code class="language-bat">   git revert &lt;bad-commit&gt;
+   git push</code></pre>
+<p>(Or redeploy the previous known-good deploy on Render/Railway/Netlify.)</p>
+<ol><li><strong>Database:</strong> if migrations were applied and the old code cannot run on the new schema, stop the bot and restore the pre-update Neon backup branch (<a href="backup-recovery.html">BACKUP_RECOVERY.md</a>).</li><li>Restart exactly one bot instance; run the verification checklist.</li><li>Investigate offline (local tests, disposable branch) before re-deploying.</li></ol>
+<h2 id="common-failures">Common failures</h2>
+<ul><li><strong>Bot crash-loops after update:</strong> read logs; usually a missing new env var or a migration that did not run. Fix forward quickly or roll back.</li><li><strong>Duplicate replies after update:</strong> an old instance is still running somewhere. Find and stop it; reset the token if you cannot.</li><li><strong>Commands missing/old:</strong> global propagation delay, or the deploy did not actually happen (check host deploy status and commit SHA).</li><li><strong>Images broken after update:</strong> check the four <code>AWS_*</code> vars and bucket name <code>kat-market-media</code> before changing code.</li><li><strong>Forgot the backup branch:</strong> stop, create one now (it still protects against further damage), and note the gap before proceeding.</li></ul></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#before-you-start">Before you start</a></li><li><a href="#standard-update-procedure">Standard update procedure</a></li><li><a href="#verification-after-every-update">Verification after every update</a></li><li><a href="#rollback">Rollback</a></li><li><a href="#common-failures">Common failures</a></li></ul></nav>
+</main>
+<footer class="docs-footer wrap">
+  <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.
+  Not affiliated with Discord or Grand Mobile.</p>
+</footer>
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

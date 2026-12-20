@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security — KAT Market Docs</title>
+<meta name="description" content="Secrets, rotation, evidence privacy, incident response.">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="../index.html" aria-label="KAT Market home">
+      <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+<defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/>
+</linearGradient></defs>
+<rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logo-g)"/>
+<path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
+<circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
+<path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg><span>KAT <em>Market</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">Menu</button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#how">How it works</a>
+      <a href="../index.html#commands">Commands</a>
+      <a href="../index.html#hosting">Hosting</a>
+      <a href="../docs.html" aria-current="page">Docs</a>
+      <a href="../index.html#faq">FAQ</a>
+      <a class="btn btn-primary btn-small js-invite" href="../index.html#how">Add to Discord</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap docs-layout">
+<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html" aria-current="page" class="active">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<article class="docs-article"><h1 id="security-deployment-guide">Security Deployment Guide</h1>
+<p>KAT Market holds a Discord bot token, a database with user data, storage credentials, and staff powers. This guide is the minimum security bar for any deployment. None of it is optional decoration.</p>
+<h2 id="secrets-where-they-live">Secrets: where they live</h2>
+<div class="table-wrap"><table><thead><tr><th>Secret</th><th>Lives in</th><th>Never in</th></tr></thead><tbody><tr><td><code>DISCORD_TOKEN</code></td><td>Bot host env vars / local <code>.env</code></td><td>Git, chat, Netlify, screenshots, the website</td></tr><tr><td><code>DATABASE_URL</code> (contains password)</td><td>Bot + webhook env vars / local <code>.env</code></td><td>Git, chat, Netlify</td></tr><tr><td><code>AWS_ACCESS_KEY_ID</code> / <code>AWS_SECRET_ACCESS_KEY</code></td><td>Bot env vars / local <code>.env</code></td><td>Git, chat, Netlify</td></tr><tr><td><code>KAT_AI_API_KEY</code></td><td>Bot env vars / local <code>.env</code></td><td>Git, chat, Netlify</td></tr><tr><td><code>WHATSAPP_ACCESS_TOKEN</code> / <code>WHATSAPP_APP_SECRET</code></td><td>Webhook env vars</td><td>Git, chat, Netlify</td></tr></tbody></table></div>
+<p>Rules:</p>
+<ul><li><code>.env</code> and <code>.env.neon</code> are git-ignored. Keep them that way; never force-add them. Before pushing, <code>git status</code> + <code>git diff</code> and actually read the output.</li><li><code>.env.example</code> contains placeholders only — check it before committing changes to it.</li><li>On a VPS, <code>chmod 600 .env</code>. In Docker, secrets come from <code>env_file</code> at runtime; they are never baked into the image (<code>.dockerignore</code> excludes them — keep it that way).</li><li>The website is public. The only value in it is the public invite URL in <code>website/config.js</code>. If a secret ever reaches Netlify or the website, rotate it immediately.</li></ul>
+<h2 id="if-a-secret-leaks-rotate-first-investigate-second">If a secret leaks: rotate first, investigate second</h2>
+<p>A secret pasted in chat, committed to git, or shown in a screenshot is compromised. Deleting the message/file does not un-leak it.</p>
+<ol><li><strong>Discord token:</strong> Developer Portal → Bot → <strong>Reset Token</strong>. Update the bot host, restart the bot. The old token dies instantly.</li><li><strong>Neon database:</strong> reset the role password in Neon, copy the new connection string into <code>DATABASE_URL</code> everywhere (bot + webhook), restart.</li><li><strong>Storage keys:</strong> create new Neon Object Storage credentials, update the four <code>AWS_*</code> vars, then delete the old credentials.</li><li><strong>AI key / WhatsApp token:</strong> revoke/regenerate in the provider/Meta dashboard, update env vars, restart.</li><li>Then clean up: remove the secret from git history if committed, delete stray zip files containing <code>.env</code>, and figure out how it leaked so it does not happen again.</li></ol>
+<h2 id="discord-permissions-least-privilege">Discord permissions: least privilege</h2>
+<ul><li>Invite the bot with scopes <code>bot</code> + <code>applications.commands</code> and only: View Channel, Send Messages, Embed Links, Attach Files, Read Message History, Add Reactions, Manage Messages, Manage Channels, Use Application Commands. <strong>Never Administrator.</strong> Details: <a href="discord-setup.html">DISCORD_SETUP.md</a>.</li><li>Intents: default only, plus <code>message_content</code> solely when <code>KAT_AI_MENTION_MODE=1</code>. Do not enable Server Members/Presence intents.</li><li>Keep the bot&#x27;s role as low in the role hierarchy as its job allows.</li><li>Inside KAT Market, staff powers are role-ID based and fail closed. Assign staff roles carefully; review them when people leave staff. <code>KAT_OWNER_DISCORD_ID</code> (global <code>/kat</code> owner) should be your account only.</li></ul>
+<h2 id="private-data-stays-private">Private data stays private</h2>
+<ul><li>Staff evidence (vehicle licence screenshots, business profit proof, WhatsApp phone numbers, report evidence) is private. The code never publishes it in public listings or gives it a public URL — do not work around that by making the storage bucket public or sharing evidence links.</li><li>The public scammer list contains only staff-confirmed cases with reporter identity stripped. Do not publish unconfirmed reports.</li><li>Backups/exports contain user data: store them privately, never in git, never on the public website.</li></ul>
+<h2 id="host-hardening-checklist">Host hardening checklist</h2>
+<ul><li>[ ] Exactly one bot instance running (duplicates are also a security/ integrity problem: double jobs, double DMs).</li><li>[ ] Host accounts (GitHub, Neon, Render/Railway/Netlify, Discord) protected with strong unique passwords + two-factor authentication.</li><li>[ ] VPS: SSH keys only, password login disabled, firewall on (SSH + 80/443 only if WhatsApp proxy is used), OS and Docker kept updated.</li><li>[ ] <code>KAT_TEST_DATABASE_URL</code> never set in production; tests use a disposable Neon branch only.</li><li>[ ] Money features remain gated off. Enabling real-cash marketplace, middleman fees, guarantee fund, or coin purchase/withdrawal requires owner approval plus legal, payment, and game-rule review — a deployment change alone must never turn them on.</li></ul>
+<h2 id="dependency-and-update-hygiene">Dependency and update hygiene</h2>
+<ul><li><code>requirements.txt</code> pins <code>discord.py 2.7.1</code>; Python target is 3.13. Update dependencies deliberately: test locally first (<a href="windows.html">LOCAL_WINDOWS_SETUP.md</a>), then deploy via <a href="updates.html">UPDATE_GUIDE.md</a>.</li><li>Watch for security advisories in discord.py/aiohttp and apply fixes promptly through the normal update flow (backup branch → migrate if needed → deploy → verify).</li></ul>
+<h2 id="verification-run-after-every-deployment-change">Verification (run after every deployment change)</h2>
+<ul><li>[ ] <code>git status</code> clean of secret files; latest commit diff contains no secrets.</li><li>[ ] Bot responds once to <code>/help</code>; no duplicate instance anywhere.</li><li>[ ] Bot role has no Administrator; channel permissions look sane.</li><li>[ ] Website invite button works and shows least-privilege permissions.</li><li>[ ] Old credentials from any rotation no longer work.</li></ul>
+<h2 id="common-failures">Common failures</h2>
+<ul><li><strong>&quot;I deleted the committed <code>.env</code>, so we&#x27;re fine&quot;:</strong> no — git history and anyone who cloned still have it. Rotate everything in it.</li><li><strong>Bot token in a zip shared for support:</strong> same as above. Rotate, and send code without <code>.env</code> next time (check zip contents before sending).</li><li><strong>Fixing permission errors with Administrator:</strong> works today, catastrophic if the token leaks. Fix the specific channel/role permission instead.</li><li><strong>Sharing <code>DATABASE_URL</code> to &quot;help debug&quot;:</strong> it is full database access. Debug with logs and error messages, not credentials.</li></ul></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#secrets-where-they-live">Secrets: where they live</a></li><li><a href="#if-a-secret-leaks-rotate-first-investigate-second">If a secret leaks: rotate first, investigate second</a></li><li><a href="#discord-permissions-least-privilege">Discord permissions: least privilege</a></li><li><a href="#private-data-stays-private">Private data stays private</a></li><li><a href="#host-hardening-checklist">Host hardening checklist</a></li><li><a href="#dependency-and-update-hygiene">Dependency and update hygiene</a></li><li><a href="#verification-run-after-every-deployment-change">Verification (run after every deployment change)</a></li><li><a href="#common-failures">Common failures</a></li></ul></nav>
+</main>
+<footer class="docs-footer wrap">
+  <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.
+  Not affiliated with Discord or Grand Mobile.</p>
+</footer>
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

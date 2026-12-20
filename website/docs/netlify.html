@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netlify website — KAT Market Docs</title>
+<meta name="description" content="Publish this website: drag-and-drop or GitHub-connected.">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="../index.html" aria-label="KAT Market home">
+      <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+<defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/>
+</linearGradient></defs>
+<rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logo-g)"/>
+<path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
+<circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
+<path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg><span>KAT <em>Market</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">Menu</button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#how">How it works</a>
+      <a href="../index.html#commands">Commands</a>
+      <a href="../index.html#hosting">Hosting</a>
+      <a href="../docs.html" aria-current="page">Docs</a>
+      <a href="../index.html#faq">FAQ</a>
+      <a class="btn btn-primary btn-small js-invite" href="../index.html#how">Add to Discord</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap docs-layout">
+<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html" aria-current="page" class="active">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<article class="docs-article"><h1 id="netlify-deployment-guide-website-only">Netlify Deployment Guide (Website Only)</h1>
+<p>The KAT Market website is a <strong>static site</strong> in the <code>website/</code> folder. Netlify serves those files. That is all Netlify does in this project.</p>
+<blockquote><p><strong>Netlify cannot run the bot.</strong> There is no always-on process on Netlify, so <code>python bot.py</code> and its background jobs cannot live there. <strong>Never put <code>DISCORD_TOKEN</code> — or any secret — on Netlify.</strong> The website needs no environment variables at all. Bot hosting options: <a href="hosting-comparison.html">HOSTING_COMPARISON.md</a>.</p></blockquote>
+<p>Repo facts: <code>netlify.toml</code> at the repo root sets the publish directory to <code>website</code>. There is no build command — the files are published as-is. Pricing: https://netlify.com/pricing (check current plans/limits).</p>
+<h2 id="before-you-deploy-set-the-invite-url">Before you deploy: set the invite URL</h2>
+<p>The website&#x27;s &quot;Add to Discord&quot; button reads <code>DISCORD_INVITE_URL</code> from <code>website/config.js</code>.</p>
+<ol><li>Build the invite URL in the Discord Developer Portal (scopes <code>bot</code> + <code>applications.commands</code>, least-privilege permissions — see <a href="discord-setup.html">DISCORD_SETUP.md</a>).</li><li>Open <code>website/config.js</code> and set:</li></ol>
+<pre><code class="language-js">   window.KAT_CONFIG = {
+     DISCORD_INVITE_URL: &quot;https://discord.com/oauth2/authorize?client_id=...&amp;scope=bot%20applications.commands&amp;permissions=...&quot;
+   };</code></pre>
+<p>(Use the exact URL the portal generated; the value above is a shape, not a real link.)</p>
+<ol><li>Save. Every deploy method below publishes this file as-is, so set the URL <strong>before</strong> deploying — and redeploy after changing it.</li></ol>
+<h2 id="method-a-drag-and-drop-zip-simplest-no-git-needed">Method A: Drag-and-drop zip (simplest, no Git needed)</h2>
+<p>Use the prepared zip <strong><code>KATMarket-netlify-site.zip</code></strong>, which contains the site files with <code>index.html</code> at the <strong>root of the zip</strong> (not inside a <code>website/</code> folder inside the zip — Netlify needs <code>index.html</code> at the top).</p>
+<ol><li>Make sure <code>website/config.js</code> has the real <code>DISCORD_INVITE_URL</code> first. If you edit it, rebuild the zip from the <em>contents</em> of <code>website/</code> so <code>index.html</code> is at the zip root.</li><li>Go to https://app.netlify.com and sign in.</li><li>Drag <code>KATMarket-netlify-site.zip</code> onto the deploy drop zone (&quot;Want to deploy a new site without connecting to Git? Drag and drop…&quot;).</li><li>Netlify creates the site and gives you a <code>*.netlify.app</code> URL.</li><li>Open the URL and test: page loads, images load, invite button opens the Discord authorization page.</li></ol>
+<p>To update later: drag a fresh zip onto the site&#x27;s <strong>Deploys</strong> page.</p>
+<h2 id="method-b-github-connected-auto-deploy-on-push">Method B: GitHub-connected (auto-deploy on push)</h2>
+<ol><li>Push the repo (including <code>website/</code> and <code>netlify.toml</code>) to GitHub — see <a href="github.html">GITHUB_DEPLOYMENT.md</a>.</li><li>Netlify dashboard → <strong>Add new site → Import an existing project</strong> → GitHub → choose <code>adityaghatule30-alt/KATMarket</code>.</li><li>Build settings:</li></ol>
+<ul><li><strong>Build command:</strong> leave <strong>empty</strong> (no build step).</li><li><strong>Publish directory:</strong> <code>website</code> (already set in <code>netlify.toml</code>; if the UI asks, enter <code>website</code>).</li></ul>
+<ol><li>Deploy. From now on, every push to the connected branch republishes the site automatically — including <code>website/config.js</code> changes.</li></ol>
+<p>Choose one method. If you switch from drag-and-drop to Git, do it as a new site or reconnect properly so you don&#x27;t end up updating the wrong site.</p>
+<h2 id="custom-domain-https">Custom domain + HTTPS</h2>
+<ol><li>Netlify site → <strong>Domain management → Add a domain</strong> → enter your domain.</li><li>Follow Netlify&#x27;s DNS instructions at your registrar (either point DNS to Netlify or add the records Netlify shows you).</li><li>Wait for DNS to propagate, then Netlify provisions a free HTTPS certificate automatically. Confirm <strong>HTTPS</strong> shows as enabled and the site loads over <code>https://</code>.</li><li>Set the primary domain and enable the redirect from the <code>*.netlify.app</code> subdomain if you want a single canonical address.</li></ol>
+<h2 id="environment-variables-none">Environment variables: none</h2>
+<p>Do not add any env vars to the Netlify site. In particular:</p>
+<ul><li>No <code>DISCORD_TOKEN</code>, no <code>DATABASE_URL</code>, no storage/AI/WhatsApp keys.</li><li>Anything placed in a static site&#x27;s config can end up visible to visitors. The only public value is the invite URL in <code>website/config.js</code>, which is meant to be public.</li></ul>
+<h2 id="verification">Verification</h2>
+<ul><li>[ ] Site loads at the Netlify URL (and custom domain, if set) over HTTPS.</li><li>[ ] All pages/images/styles load (no broken layout = missing files).</li><li>[ ] &quot;Add to Discord&quot; opens Discord&#x27;s authorization screen for the right bot, with the least-privilege permission list (no Administrator).</li><li>[ ] After changing <code>DISCORD_INVITE_URL</code> and redeploying, the button uses the new link (hard-refresh to bypass cache).</li></ul>
+<h2 id="common-failures">Common failures</h2>
+<ul><li><strong>404 / &quot;Page not found&quot; at the root:</strong> <code>index.html</code> is not at the publish root. Drag-and-drop: the zip wrapped files in a folder — rebuild with <code>index.html</code> at zip root. Git: publish directory is not <code>website</code>.</li><li><strong>Old invite link still used:</strong> you edited <code>config.js</code> but didn&#x27;t redeploy (drag-and-drop), or the browser cached the page — redeploy and hard-refresh.</li><li><strong>Site updates but bot doesn&#x27;t:</strong> expected. Netlify only publishes the website. Bot updates go through the bot host (<a href="updates.html">UPDATE_GUIDE.md</a>).</li><li><strong>Custom domain not working yet:</strong> DNS propagation takes time; check the records match exactly what Netlify shows, and wait before changing them again.</li></ul>
+<h2 id="documentation-pages-on-the-website">Documentation pages on the website</h2>
+<p>The deployment guides are also browsable on the website itself: <code>website/docs.html</code> is the docs hub and <code>website/docs/<em>.html</code> holds one static page per guide (sidebar + on-page contents). They are generated locally from <code>docs/deployment/</em>.md</code> — Netlify still runs no build step:</p>
+<pre><code class="language-bat">python tools\build_docs_site.py</code></pre>
+<p>Run that after editing any guide, then redeploy (drag-drop zip or git push). The generated HTML is committed, so what Netlify serves always matches the markdown in the repo. The <code>/docs</code> URL redirects to the hub.</p></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#before-you-deploy-set-the-invite-url">Before you deploy: set the invite URL</a></li><li><a href="#method-a-drag-and-drop-zip-simplest-no-git-needed">Method A: Drag-and-drop zip (simplest, no Git needed)</a></li><li><a href="#method-b-github-connected-auto-deploy-on-push">Method B: GitHub-connected (auto-deploy on push)</a></li><li><a href="#custom-domain-https">Custom domain + HTTPS</a></li><li><a href="#environment-variables-none">Environment variables: none</a></li><li><a href="#verification">Verification</a></li><li><a href="#common-failures">Common failures</a></li><li><a href="#documentation-pages-on-the-website">Documentation pages on the website</a></li></ul></nav>
+</main>
+<footer class="docs-footer wrap">
+  <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.
+  Not affiliated with Discord or Grand Mobile.</p>
+</footer>
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

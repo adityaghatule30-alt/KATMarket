@@ -24,6 +24,21 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("kat_market")
 
 
+def auto_migrate_enabled(env=None) -> bool:
+    """True unless KAT_AUTO_MIGRATE is explicitly disabled.
+
+    Default ON preserves the bot-hosting behaviour (pending
+    migrations applied on startup). Set KAT_AUTO_MIGRATE=0 on
+    hosts where migrations run as an explicit deployment step
+    (Render/Railway/VPS) so a restart never migrates production
+    by surprise. Accepted off values: 0, false, no, off.
+    """
+    import os
+    value = (env if env is not None else os.environ).get(
+        "KAT_AUTO_MIGRATE", "")
+    return value.strip().lower() not in ("0", "false", "no", "off")
+
+
 class KATMarket(commands.Bot):
 
     def __init__(self):
@@ -54,15 +69,22 @@ class KATMarket(commands.Bot):
         # Apply pending migrations automatically so hosted
         # deployments (bot-hosting) never run against a stale
         # schema. Idempotent; already-applied files are skipped.
-        try:
-            from kat_market.database.migrate import apply_migrations
-            applied = await apply_migrations()
-            print(f"[KAT] Migrations up to date "
-                  f"({len(applied)} applied now).")
-        except Exception:
-            logger.exception(
-                "[KAT] Auto-migration failed; continuing startup. "
-                "Run: python -m kat_market.database.migrate")
+        if auto_migrate_enabled():
+            try:
+                from kat_market.database.migrate import (
+                    apply_migrations)
+                applied = await apply_migrations()
+                print(f"[KAT] Migrations up to date "
+                      f"({len(applied)} applied now).")
+            except Exception:
+                logger.exception(
+                    "[KAT] Auto-migration failed; continuing "
+                    "startup. Run: "
+                    "python -m kat_market.database.migrate")
+        else:
+            print("[KAT] KAT_AUTO_MIGRATE=0: skipping "
+                  "auto-migration. Run migrations explicitly: "
+                  "python -m kat_market.database.migrate")
         # Connect Neon first.
         await initialize_database()
         print("[KAT] Connected to Neon PostgreSQL.")

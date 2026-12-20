@@ -1,0 +1,40 @@
+# KAT Market website — Netlify (static site ONLY).
+# The Discord bot does NOT run on Netlify (no always-on process).
+# Never put DISCORD_TOKEN or any secret in Netlify env vars for
+# this site. Bot hosting: docs/deployment/HOSTING_COMPARISON.md
+[build]
+  publish = "website"
+  command = "echo 'Static site - no build step'"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/app.js"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/config.js"
+  [headers.values]
+    Cache-Control = "public, max-age=300"
+
+[[redirects]]
+  from = "/docs"
+  to = "/docs.html"
+  status = 302
+
+[[redirects]]
+  from = "/invite"
+  to = "/#how"
+  status = 302

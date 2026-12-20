@@ -1,0 +1,33 @@
+/* KAT Market docs pages — extends styles.css (same dark violet theme) */
+.docs-layout{display:grid;grid-template-columns:230px minmax(0,1fr) 210px;gap:2rem;align-items:start;padding:2.2rem 0 3.5rem}
+.docs-side{position:sticky;top:92px}
+.docs-side h2,.docs-toc h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.12em;color:#c4b5fd;margin:0 0 .7rem}
+.docs-side ul,.docs-toc ul{list-style:none;margin:0;padding:0}
+.docs-side a,.docs-toc a{display:block;padding:.42rem .65rem;border-radius:.55rem;color:#d8d2f5;text-decoration:none;font-size:.94rem}
+.docs-side a:hover,.docs-toc a:hover{background:rgba(139,92,246,.16);color:#fff}
+.docs-side a.active{background:rgba(139,92,246,.28);color:#fff;font-weight:650}
+.docs-toc{position:sticky;top:92px;font-size:.9rem}
+.docs-article{min-width:0;line-height:1.68;color:#e9e5fb}
+.docs-article h1{font-size:2.1rem;line-height:1.15;margin:.2rem 0 1rem;color:#fff}
+.docs-article h2{font-size:1.42rem;margin:2.1rem 0 .7rem;color:#fff;scroll-margin-top:96px}
+.docs-article h3{font-size:1.12rem;margin:1.5rem 0 .5rem;color:#ede9fe;scroll-margin-top:96px}
+.docs-article h4{margin:1.2rem 0 .4rem;color:#ede9fe}
+.docs-article p,.docs-article li{color:#d8d2f5}
+.docs-article a{color:#c4b5fd}
+.docs-article a:hover{color:#fff}
+.docs-article code{background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.35);border-radius:.35rem;padding:.08rem .34rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;color:#f3efff;overflow-wrap:anywhere}
+.docs-article pre{background:#120a26;border:1px solid rgba(139,92,246,.4);border-radius:.8rem;padding:1rem 1.1rem;overflow-x:auto;margin:1rem 0}
+.docs-article pre code{background:none;border:0;padding:0;font-size:.9rem;line-height:1.55;color:#e9e5fb;white-space:pre}
+.docs-article blockquote{border-left:3px solid #8b5cf6;background:rgba(139,92,246,.1);margin:1rem 0;padding:.7rem 1rem;border-radius:0 .7rem .7rem 0}
+.docs-article blockquote p{margin:.2rem 0}
+.docs-article hr{border:0;border-top:1px solid rgba(139,92,246,.3);margin:2rem 0}
+.table-wrap{overflow-x:auto;margin:1rem 0;border:1px solid rgba(139,92,246,.35);border-radius:.8rem}
+.docs-article table{border-collapse:collapse;width:100%;font-size:.92rem}
+.docs-article th,.docs-article td{padding:.55rem .7rem;border-bottom:1px solid rgba(139,92,246,.22);text-align:left;vertical-align:top}
+.docs-article th{background:rgba(139,92,246,.18);color:#fff}
+.docs-grid{margin-top:1.4rem}
+.docs-card{display:block;text-decoration:none}
+.docs-card h3{margin:.1rem 0 .4rem}
+.docs-footer{padding:1.6rem 0 2.4rem;color:#a99fd6;font-size:.92rem;border-top:1px solid rgba(139,92,246,.25)}
+@media (max-width:1080px){.docs-layout{grid-template-columns:210px minmax(0,1fr)}.docs-toc{display:none}}
+@media (max-width:760px){.docs-layout{grid-template-columns:minmax(0,1fr)}.docs-side{position:static}.docs-side ul{display:flex;flex-wrap:wrap;gap:.3rem}.docs-article h1{font-size:1.7rem}}

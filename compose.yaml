@@ -1,0 +1,55 @@
+# KAT Market — Docker Compose (VPS)
+# Default: bot only.  docker compose up -d --build
+# WhatsApp webhook:   docker compose --profile whatsapp up -d
+# + Caddy HTTPS:      docker compose --profile whatsapp --profile proxy up -d
+# Run exactly ONE bot instance. Secrets live in .env (never commit).
+services:
+  bot:
+    build: .
+    image: kat-market:latest
+    container_name: kat-market-bot
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Migrations are an explicit step on a VPS, not a surprise
+      # on every restart. See docs/deployment/DATABASE_DEPLOYMENT.md
+      KAT_AUTO_MIGRATE: "0"
+    # No ports: Discord Gateway is outbound-only.
+
+  webhook:
+    build: .
+    image: kat-market:latest
+    container_name: kat-market-webhook
+    restart: unless-stopped
+    profiles: ["whatsapp"]
+    command: ["python", "-m", "kat_market.services.whatsapp_webhook"]
+    env_file: .env
+    environment:
+      WHATSAPP_WEBHOOK_PORT: "8080"
+    # Not published publicly; Caddy (profile proxy) is the only
+    # public entry point. For local testing only, uncomment:
+    # ports: ["127.0.0.1:8080:8080"]
+    expose: ["8080"]
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: kat-market-caddy
+    restart: unless-stopped
+    profiles: ["proxy"]
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [webhook]
+
+volumes:
+  caddy_data:
+  caddy_config:

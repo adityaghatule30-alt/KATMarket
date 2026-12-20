@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployment overview — KAT Market Docs</title>
+<meta name="description" content="Architecture, environment variables and the golden rules.">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="../index.html" aria-label="KAT Market home">
+      <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+<defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/>
+</linearGradient></defs>
+<rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logo-g)"/>
+<path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
+<circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
+<path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg><span>KAT <em>Market</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">Menu</button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#how">How it works</a>
+      <a href="../index.html#commands">Commands</a>
+      <a href="../index.html#hosting">Hosting</a>
+      <a href="../docs.html" aria-current="page">Docs</a>
+      <a href="../index.html#faq">FAQ</a>
+      <a class="btn btn-primary btn-small js-invite" href="../index.html#how">Add to Discord</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap docs-layout">
+<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html" aria-current="page" class="active">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<article class="docs-article"><h1 id="kat-market-v24-deployment-documentation">KAT Market V24 — Deployment Documentation</h1>
+<p>This folder is the complete deployment guide for KAT Market V24. It covers where each part runs, how to deploy it, and how to keep it safe. It is written for a beginner: follow the guide for the host you choose, step by step.</p>
+<blockquote><p><strong>Money features stay OFF.</strong> The real-cash marketplace, middleman fees, guarantee fund, and KAT Coin purchase/withdrawal are gated off pending owner approval plus legal, payment, and game-rule review. Nothing in these guides tells you to enable them. Do not enable them.</p></blockquote>
+<h2 id="architecture">Architecture</h2>
+<pre><code class="language-text">                         ┌──────────────────────────────┐
+   Visitors ───────────► │  Netlify (static website/)   │
+                         │  HTML/CSS/JS only. No bot.   │
+                         └──────────────┬───────────────┘
+                                        │ &quot;Add to Discord&quot; invite link
+                                        ▼
+                         ┌──────────────────────────────┐
+   Discord users ──────► │  Discord                     │
+                         │  Slash commands, DMs, embeds │
+                         └──────────────┬───────────────┘
+                                        │ gateway connection
+                                        ▼
+                         ┌──────────────────────────────┐
+                         │  ONE bot instance            │
+                         │  python bot.py               │
+                         │  (bot-hosting.net today, or  │
+                         │   Render / Railway / VPS)    │
+                         │                              │
+                         │  All background workers run  │
+                         │  INSIDE this process as      │
+                         │  discord.ext tasks.loop:     │
+                         │   notifications 30s          │
+                         │   network 60s                │
+                         │   vehicle review/queue 60s   │
+                         │   middleman 60s              │
+                         │   partner/staff 2m           │
+                         │   economy/events 5m          │
+                         │   marketplace categories 1h  │
+                         │   catalogue 6h               │
+                         └──────┬───────────────┬───────┘
+                                │               │
+                                ▼               ▼
+                    ┌──────────────────┐ ┌──────────────────────┐
+                    │ Neon PostgreSQL  │ │ Neon Object Storage  │
+                    │ DATABASE_URL     │ │ bucket:              │
+                    │ migrations       │ │ kat-market-media     │
+                    │ 0001–0021        │ │ (hardcoded name)     │
+                    └──────────────────┘ └──────────────────────┘
+
+   OPTIONAL, only if you use WhatsApp:
+                         ┌──────────────────────────────┐
+   Meta WhatsApp ──────► │  WhatsApp webhook process    │
+   Cloud API (HTTPS)     │  python -m kat_market.       │
+                         │    services.whatsapp_webhook │
+                         │  GET/POST /webhook/whatsapp  │
+                         │  GET /healthz, port 8080     │
+                         └──────────────┬───────────────┘
+                                        ▼
+                                 Neon PostgreSQL</code></pre>
+<p>There is <strong>no separate worker process</strong> to deploy. Every background job is a <code>discord.ext.tasks.loop</code> inside the single bot process. If the bot is running, the jobs are running.</p>
+<h2 id="what-runs-where">What runs where</h2>
+<div class="table-wrap"><table><thead><tr><th>Part</th><th>What it is</th><th>Where it runs</th><th>Start command</th></tr></thead><tbody><tr><td>Website</td><td>Static files in <code>website/</code></td><td>Netlify (publish dir <code>website</code>)</td><td>— (no build command)</td></tr><tr><td>Bot</td><td>Discord bot, entry point <code>bot.py</code></td><td>Exactly <strong>one</strong> of: bot-hosting.net (current), Render worker, Railway service, or a VPS</td><td><code>python bot.py</code></td></tr><tr><td>Background jobs</td><td><code>tasks.loop</code> jobs listed above</td><td>Inside the bot process</td><td>— (automatic)</td></tr><tr><td>WhatsApp webhook</td><td>Optional aiohttp server</td><td>Separate process/service with public HTTPS, only if WhatsApp is used</td><td><code>python -m kat_market.services.whatsapp_webhook</code></td></tr><tr><td>Database</td><td>PostgreSQL, migrations <code>0001</code>–<code>0021</code></td><td>Neon</td><td><code>python -m kat_market.database.migrate</code></td></tr><tr><td>File storage</td><td>Listing images etc.</td><td>Neon Object Storage, bucket <code>kat-market-media</code></td><td>—</td></tr></tbody></table></div>
+<p>Build/install command everywhere: <code>pip install -r requirements.txt</code>. Target runtime: <strong>Python 3.13</strong>, <code>discord.py 2.7.1</code> (pinned in <code>requirements.txt</code>).</p>
+<h2 id="golden-rules">Golden rules</h2>
+<ol><li><strong>Run exactly ONE bot instance.</strong> Two instances with the same token cause duplicate slash-command responses, gateway conflicts, and duplicate background jobs (double DMs, double network posts). Before starting the bot on a new host, stop it on the old host.</li><li><strong>Secrets never go in git.</strong> <code>DISCORD_TOKEN</code>, <code>DATABASE_URL</code>, storage keys, AI keys, and WhatsApp tokens live only in the host&#x27;s environment-variable settings (or a local <code>.env</code> that is git-ignored). Never commit <code>.env</code> or <code>.env.neon</code>. If a secret is ever committed or pasted in chat, rotate it immediately (see <a href="security.html">SECURITY_DEPLOYMENT.md</a>).</li><li><strong>Back up before migrating.</strong> Create a Neon backup branch before running migrations on production (see <a href="database.html">DATABASE_DEPLOYMENT.md</a> and <a href="backup-recovery.html">BACKUP_RECOVERY.md</a>).</li><li><strong>Netlify is not a bot host.</strong> Netlify serves static files only; it cannot run an always-on Python process. Never put <code>DISCORD_TOKEN</code> (or any secret) on Netlify. See <a href="netlify.html">NETLIFY_DEPLOYMENT.md</a>.</li><li><strong>Money features stay gated off</strong> (see the note at the top).</li></ol>
+<h2 id="environment-variable-reference">Environment variable reference</h2>
+<p>These are <strong>all</strong> the variables the code actually reads. If a variable is not in this table, the code does not use it — do not bother setting it.</p>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>Required?</th><th>Purpose</th><th>Set on</th><th>Placeholder</th><th>Where to get it</th></tr></thead><tbody><tr><td><code>DISCORD_TOKEN</code></td><td><strong>Yes</strong> (bot)</td><td>Bot login token</td><td>Bot host only</td><td><code>your-bot-token</code></td><td>Discord Developer Portal → your app → Bot → Reset Token (<a href="discord-setup.html">DISCORD_SETUP.md</a>)</td></tr><tr><td><code>DATABASE_URL</code></td><td><strong>Yes</strong></td><td>Neon PostgreSQL connection string</td><td>Bot + webhook</td><td><code>postgresql://user:pass@host/db?sslmode=require</code></td><td>Neon dashboard → project → Connection string</td></tr><tr><td><code>GUILD_ID</code></td><td>No</td><td>Optional legacy home guild; only used to clean up stale duplicate guild commands</td><td>Bot</td><td><code>123456789012345678</code></td><td>Discord: right-click server icon → Copy Server ID (Developer Mode on)</td></tr><tr><td><code>AWS_ACCESS_KEY_ID</code></td><td>Yes for storage</td><td>Neon Object Storage access key</td><td>Bot</td><td><code>your-access-key-id</code></td><td>Neon dashboard → Object Storage credentials</td></tr><tr><td><code>AWS_SECRET_ACCESS_KEY</code></td><td>Yes for storage</td><td>Neon Object Storage secret key</td><td>Bot</td><td><code>your-secret-access-key</code></td><td>Same as above (shown once — store safely)</td></tr><tr><td><code>AWS_ENDPOINT_URL_S3</code></td><td>Yes for storage</td><td>S3-compatible endpoint URL</td><td>Bot</td><td><code>https://…</code></td><td>Neon Object Storage settings</td></tr><tr><td><code>AWS_REGION</code></td><td>Yes for storage</td><td>Storage region</td><td>Bot</td><td><code>your-region</code></td><td>Neon Object Storage settings</td></tr><tr><td><code>KAT_OWNER_DISCORD_ID</code></td><td>No</td><td>Global owner user ID allowed to use <code>/kat</code> commands</td><td>Bot</td><td><code>123456789012345678</code></td><td>Discord: right-click your name → Copy User ID</td></tr><tr><td><code>KAT_AUTO_MIGRATE</code></td><td>No</td><td>New in V24. Default (unset/<code>1</code>): bot applies pending migrations on startup. Set <code>0</code> to disable and run migrations explicitly</td><td>Bot</td><td><code>0</code></td><td>You choose; see below</td></tr><tr><td><code>KAT_AI_API_KEY</code></td><td>No</td><td>API key for KAT AI (<code>/ask</code>); leave unset to keep AI unconfigured</td><td>Bot</td><td><code>your-ai-api-key</code></td><td>Your AI provider&#x27;s dashboard</td></tr><tr><td><code>KAT_AI_BASE_URL</code></td><td>No</td><td>AI API base URL. Default <code>https://api.openai.com/v1</code></td><td>Bot</td><td><code>https://api.openai.com/v1</code></td><td>Your AI provider&#x27;s docs</td></tr><tr><td><code>KAT_AI_MODEL</code></td><td>No</td><td>AI model name. Default <code>gpt-4o-mini</code></td><td>Bot</td><td><code>gpt-4o-mini</code></td><td>Your AI provider&#x27;s docs</td></tr><tr><td><code>KAT_AI_MENTION_MODE</code></td><td>No</td><td>Set <code>1</code> to enable the privileged <code>message_content</code> intent + mention replies. <code>/ask</code> works without it</td><td>Bot</td><td><code>1</code></td><td>You choose; also enable the intent in the Developer Portal</td></tr><tr><td><code>WHATSAPP_ACCESS_TOKEN</code></td><td>Only for WhatsApp</td><td>Meta WhatsApp Cloud API access token. Webhook exits/inactive without it</td><td>Webhook (+ bot if used there)</td><td><code>your-whatsapp-token</code></td><td>Meta for Developers → WhatsApp setup</td></tr><tr><td><code>WHATSAPP_PHONE_NUMBER_ID</code></td><td>Only for WhatsApp</td><td>WhatsApp phone number ID</td><td>Webhook</td><td><code>1234567890</code></td><td>Meta for Developers → WhatsApp → API Setup</td></tr><tr><td><code>WHATSAPP_APP_SECRET</code></td><td>Only for WhatsApp</td><td>App secret used to verify webhook signatures</td><td>Webhook</td><td><code>your-app-secret</code></td><td>Meta app → Settings → Basic</td></tr><tr><td><code>WHATSAPP_VERIFY_TOKEN</code></td><td>Only for WhatsApp</td><td>Token you invent; Meta sends it back during webhook verification</td><td>Webhook</td><td><code>choose-a-long-random-string</code></td><td>You make it up; paste the same value into Meta</td></tr><tr><td><code>WHATSAPP_GRAPH_VERSION</code></td><td>No</td><td>Graph API version. Default <code>v21.0</code></td><td>Webhook</td><td><code>v21.0</code></td><td>Meta docs</td></tr><tr><td><code>WHATSAPP_WEBHOOK_PORT</code></td><td>No</td><td>Webhook listen port. Default <code>8080</code></td><td>Webhook</td><td><code>8080</code></td><td>You choose (host may dictate)</td></tr><tr><td><code>KAT_TEST_DATABASE_URL</code></td><td>Tests only</td><td>Disposable database for the test suite. <strong>Never set in production</strong></td><td>Local/CI only</td><td>—</td><td>A throwaway Neon branch</td></tr></tbody></table></div>
+<p>Notes:</p>
+<ul><li>The storage bucket name <code>kat-market-media</code> is <strong>hardcoded</strong> in the code. There is no bucket environment variable.</li><li><code>KAT_AUTO_MIGRATE</code>: leaving it unset preserves the current bot-hosting.net behaviour (migrations run on startup). On Render, Railway, or a VPS we recommend <code>KAT_AUTO_MIGRATE=0</code> plus an explicit migration step after taking a Neon backup branch, so a bad migration never surprises you at boot.</li><li>The website needs <strong>no</strong> environment variables at all.</li></ul>
+<h2 id="which-guide-do-i-read">Which guide do I read?</h2>
+<div class="table-wrap"><table><thead><tr><th>Guide</th><th>Read it when…</th></tr></thead><tbody><tr><td><a href="hosting-comparison.html">HOSTING_COMPARISON.md</a></td><td>Choosing where to run the bot</td></tr><tr><td><a href="discord-setup.html">DISCORD_SETUP.md</a></td><td>Creating the Discord app/bot, intents, invite link (do this first)</td></tr><tr><td><a href="database.html">DATABASE_DEPLOYMENT.md</a></td><td>Setting up Neon PostgreSQL + Object Storage, running migrations</td></tr><tr><td><a href="github.html">GITHUB_DEPLOYMENT.md</a></td><td>Pushing code to GitHub safely (no secrets)</td></tr><tr><td><a href="netlify.html">NETLIFY_DEPLOYMENT.md</a></td><td>Publishing the static website</td></tr><tr><td><a href="render.html">RENDER_DEPLOYMENT.md</a></td><td>Running the bot (+ optional webhook) on Render</td></tr><tr><td><a href="railway.html">RAILWAY_DEPLOYMENT.md</a></td><td>Running the bot (+ optional webhook) on Railway</td></tr><tr><td><a href="vps.html">VPS_DEPLOYMENT.md</a></td><td>Running the bot on your own Linux server with Docker</td></tr><tr><td><a href="whatsapp.html">WHATSAPP_DEPLOYMENT.md</a></td><td>Enabling the optional WhatsApp webhook</td></tr><tr><td><a href="security.html">SECURITY_DEPLOYMENT.md</a></td><td>Secrets, permissions, rotation, least privilege</td></tr><tr><td><a href="backup-recovery.html">BACKUP_RECOVERY.md</a></td><td>Backups and restoring after a mistake</td></tr><tr><td><a href="updates.html">UPDATE_GUIDE.md</a></td><td>Updating a live deployment to a new version</td></tr><tr><td><a href="windows.html">LOCAL_WINDOWS_SETUP.md</a></td><td>Running/testing on your Windows PC (<code>D:\KATMarket</code>)</td></tr></tbody></table></div>
+<p>Suggested order for a first deployment: Discord setup → Database → GitHub → pick ONE bot host (comparison first) → Netlify website → Security checklist → Backup routine. WhatsApp only if you actually need it.</p>
+<h2 id="existing-docs-not-duplicated-here">Existing docs (not duplicated here)</h2>
+<p>These live one folder up in <code>docs/</code> and remain the source of truth for their topics:</p>
+<ul><li><code>../DEPLOYMENT.md</code> — earlier deployment notes</li><li><code>../STAFF_APPROVAL.md</code> — staff approval system</li><li><code>../USER_GUIDE.md</code> — member-facing guide</li><li><code>../ADMIN_GUIDE.md</code> — admin guide</li><li><code>../TEST_CHECKLIST.md</code> — live test checklist</li><li><code>../FEATURE_INVENTORY.md</code> — feature inventory</li><li><code>../MASTER_SPEC.md</code> — master specification</li><li><code>../CHANNEL_CONFIGURATION_GUIDE.md</code></li><li><code>../NETWORK_GUIDE.md</code></li><li><code>../NOTIFICATION_GUIDE.md</code></li><li><code>../SHOP_GUIDE.md</code></li><li><code>../DESIGN_SYSTEM.md</code></li></ul>
+<h2 id="official-references">Official references</h2>
+<ul><li>Discord developer docs: https://discord.com/developers/docs</li><li>Render pricing: https://render.com/pricing</li><li>Railway pricing: https://railway.com/pricing</li><li>Netlify pricing: https://netlify.com/pricing</li><li>Neon pricing: https://neon.tech/pricing</li><li>Docker docs: https://docs.docker.com</li><li>WhatsApp docs: https://developers.facebook.com/docs/whatsapp</li></ul>
+<p>Prices and free-tier limits change often. Always check the official pricing page before committing; an always-on bot worker may require a paid plan.</p></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#architecture">Architecture</a></li><li><a href="#what-runs-where">What runs where</a></li><li><a href="#golden-rules">Golden rules</a></li><li><a href="#environment-variable-reference">Environment variable reference</a></li><li><a href="#which-guide-do-i-read">Which guide do I read?</a></li><li><a href="#existing-docs-not-duplicated-here">Existing docs (not duplicated here)</a></li><li><a href="#official-references">Official references</a></li></ul></nav>
+</main>
+<footer class="docs-footer wrap">
+  <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.
+  Not affiliated with Discord or Grand Mobile.</p>
+</footer>
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Copy to Caddyfile and replace the domain with yours.
+# DNS A record must point at this VPS first. Caddy gets HTTPS
+# automatically. Only the webhook is public; the bot has no port.
+webhook.example.com {
+	reverse_proxy webhook:8080
+}

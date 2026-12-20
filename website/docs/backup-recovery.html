@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backup &amp; recovery — KAT Market Docs</title>
+<meta name="description" content="Neon restore, object storage and disaster recovery.">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="../index.html" aria-label="KAT Market home">
+      <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+<defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/>
+</linearGradient></defs>
+<rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logo-g)"/>
+<path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
+<circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
+<path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg><span>KAT <em>Market</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">Menu</button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#how">How it works</a>
+      <a href="../index.html#commands">Commands</a>
+      <a href="../index.html#hosting">Hosting</a>
+      <a href="../docs.html" aria-current="page">Docs</a>
+      <a href="../index.html#faq">FAQ</a>
+      <a class="btn btn-primary btn-small js-invite" href="../index.html#how">Add to Discord</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap docs-layout">
+<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html" aria-current="page" class="active">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<article class="docs-article"><h1 id="backup-recovery-guide">Backup &amp; Recovery Guide</h1>
+<p>What needs backing up, in order of importance:</p>
+<ol><li><strong>Neon PostgreSQL database</strong> — listings, users, staff actions, audit history. This is the crown jewels.</li><li><strong>Neon Object Storage bucket <code>kat-market-media</code></strong> — listing/evidence images.</li><li><strong>Configuration</strong> — env var values (kept in your password manager, not in git), Discord server setup, host settings.</li><li><strong>Code</strong> — already in GitHub (<code>adityaghatule30-alt/KATMarket</code>); that is your code backup.</li></ol>
+<h2 id="database-backups-neon-branches">Database backups: Neon branches</h2>
+<p>Neon branches are copy-on-write snapshots. Creating one is fast and does not interrupt the bot.</p>
+<h3 id="routine">Routine</h3>
+<ul><li><strong>Before every migration/deploy with schema changes:</strong> create a branch named <code>backup-YYYY-MM-DD-&lt;purpose&gt;</code> (Neon dashboard → Branches → Create branch, from production, current point in time).</li><li><strong>Weekly (recommended):</strong> create a dated backup branch even without a deploy, so a silent data problem discovered late still has a restore point.</li><li><strong>Retention:</strong> keep at least the last few known-good backups. Delete older ones deliberately, aware that branches may count toward plan limits — check https://neon.tech/pricing.</li></ul>
+<p>Also know Neon&#x27;s point-in-time restore options for your plan (dashboard → project → restore/history features). Read Neon&#x27;s current docs before you need them in a panic.</p>
+<h3 id="optional-extra-logical-dump">Optional extra: logical dump</h3>
+<p>For an off-Neon copy, you can take a <code>pg_dump</code> from a machine with the PostgreSQL client tools, using <code>DATABASE_URL</code>:</p>
+<pre><code class="language-bash">pg_dump &quot;$DATABASE_URL&quot; -Fc -f katmarket-backup-YYYY-MM-DD.dump</code></pre>
+<p>Store dumps privately (they contain user data), never in git or on the website. Test that a dump restores into a disposable branch before trusting the routine.</p>
+<h2 id="storage-backups">Storage backups</h2>
+<p>Listing images live in the <code>kat-market-media</code> bucket. Options:</p>
+<ul><li>Periodically sync the bucket to private local/cloud storage with an S3-compatible tool using the same <code>AWS_*</code> credentials/endpoint (read-only copy; never sync deletions back without thinking).</li><li>At minimum, know that database rows reference image keys: restoring the database without the images gives listings with broken pictures, and restoring images without the database gives orphan files. Back up both around the same time before risky operations.</li></ul>
+<p>Private evidence images are part of the bucket — any backup copy is equally private. Encrypt/protect it accordingly.</p>
+<h2 id="configuration-backup">Configuration backup</h2>
+<p>Keep a private note (password manager) of:</p>
+<ul><li>Where the bot currently runs (host + service name) and that it must be the only instance.</li><li>Which env vars are set where (names and locations; values in the password manager, not in a doc).</li><li>Discord application name, invite URL, <code>KAT_OWNER_DISCORD_ID</code> value.</li><li>Neon project/branch names, bucket name (<code>kat-market-media</code>).</li><li>Domain/DNS records for website and WhatsApp webhook.</li></ul>
+<p>If a host dies, this note is how you rebuild in an hour instead of a week.</p>
+<h2 id="recovery-scenarios">Recovery scenarios</h2>
+<h3 id="a-bad-migration-bad-deploy">A. Bad migration / bad deploy</h3>
+<ol><li>Stop the bot (prevents writes to a half-migrated schema).</li><li>In Neon, restore production from the pre-deploy backup branch (promote/ restore per Neon&#x27;s current dashboard flow), or point <code>DATABASE_URL</code> at the backup branch if that is your chosen approach — understand which one you are doing before clicking.</li><li>Roll back code: revert the bad commit (<code>git revert &lt;commit&gt;</code> + push) or redeploy the previous known-good version on the host.</li><li>Start the bot (one instance), watch logs, test <code>/help</code> and a test listing.</li><li>Write down what happened before re-attempting the deploy.</li></ol>
+<h3 id="b-bot-host-dies-account-lost">B. Bot host dies / account lost</h3>
+<ol><li>Confirm the old instance is truly stopped (if it might still run, reset the Discord token to kill it — see <a href="security.html">SECURITY_DEPLOYMENT.md</a>).</li><li>Deploy to a new host from GitHub using the relevant guide (<a href="hosting-comparison.html">HOSTING_COMPARISON.md</a> to choose).</li><li>Set env vars from your password manager; run migrations if needed (idempotent runner); start exactly one instance; verify.</li></ol>
+<h3 id="c-secret-leaked">C. Secret leaked</h3>
+<p>Rotate first (token/password/keys), then recover: <a href="security.html">SECURITY_DEPLOYMENT.md</a>. If the database may have been tampered with, compare against a backup branch and restore if needed.</p>
+<h3 id="d-accidental-data-deletion-inside-the-app">D. Accidental data deletion inside the app</h3>
+<ol><li>Stop the bot to freeze further changes.</li><li>Identify the last backup branch from before the deletion.</li><li>Restore (scenario A steps) or, for a small surgical fix, copy the needed rows from the backup branch into production with SQL — only if you are confident; otherwise full restore is safer.</li><li>Restart, verify, and review staff permissions/audit logs.</li></ol>
+<h3 id="e-website-broken">E. Website broken</h3>
+<p>Redeploy the last good version: Netlify keeps previous deploys (Deploys → restore), or re-drag a known-good <code>KATMarket-netlify-site.zip</code>, or revert the website commit on GitHub. The bot is unaffected. See <a href="netlify.html">NETLIFY_DEPLOYMENT.md</a>.</p>
+<h2 id="restore-drill-do-this-once-calmly">Restore drill (do this once, calmly)</h2>
+<ol><li>Create a backup branch.</li><li>Point a <strong>local</strong> test run at a disposable branch (never production) and confirm the bot starts against restored data.</li><li>Confirm you can find every env var value in your password manager.</li><li>Time it. That is your realistic recovery time.</li></ol>
+<p>A backup you have never restored is a hope, not a backup.</p>
+<h2 id="common-failures">Common failures</h2>
+<ul><li><strong>Backup branch created after the bad migration:</strong> useless for that incident. Branch <em>before</em> deploying, every time.</li><li><strong>Restoring DB but not images (or vice versa):</strong> broken listings/orphans. Restore both from the same point in time.</li><li><strong>Two bots after recovery:</strong> old instance came back to life. Stop one; reset the token if you cannot control the old host.</li><li><strong>Backup files in git/website:</strong> they contain user data and possibly secrets. Move them to private storage and rotate anything exposed.</li></ul></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#database-backups-neon-branches">Database backups: Neon branches</a></li><li><a href="#storage-backups">Storage backups</a></li><li><a href="#configuration-backup">Configuration backup</a></li><li><a href="#recovery-scenarios">Recovery scenarios</a></li><li><a href="#restore-drill-do-this-once-calmly">Restore drill (do this once, calmly)</a></li><li><a href="#common-failures">Common failures</a></li></ul></nav>
+</main>
+<footer class="docs-footer wrap">
+  <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.
+  Not affiliated with Discord or Grand Mobile.</p>
+</footer>
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

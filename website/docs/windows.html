@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows local setup — KAT Market Docs</title>
+<meta name="description" content="Run the bot locally on Windows (D:\KATMarket).">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="../index.html" aria-label="KAT Market home">
+      <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+<defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/>
+</linearGradient></defs>
+<rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logo-g)"/>
+<path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
+<circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
+<path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg><span>KAT <em>Market</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">Menu</button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#how">How it works</a>
+      <a href="../index.html#commands">Commands</a>
+      <a href="../index.html#hosting">Hosting</a>
+      <a href="../docs.html" aria-current="page">Docs</a>
+      <a href="../index.html#faq">FAQ</a>
+      <a class="btn btn-primary btn-small js-invite" href="../index.html#how">Add to Discord</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap docs-layout">
+<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html" aria-current="page" class="active">Windows local setup</a></li></ul></nav>
+<article class="docs-article"><h1 id="local-windows-setup-guide">Local Windows Setup Guide</h1>
+<p>Run and test KAT Market on your Windows PC. The project folder is <strong><code>D:\KATMarket</code></strong>. All commands below are for <strong>Command Prompt (CMD)</strong>.</p>
+<blockquote><p><strong>Production warning:</strong> your local <code>.env</code> may contain the real bot token and production <code>DATABASE_URL</code>. Running <code>python bot.py</code> locally with the production token while the live bot runs on bot-hosting.net creates <strong>two instances</strong> — duplicate replies and duplicate background jobs. For local testing, prefer a separate test bot (its own Discord application/token) and a disposable Neon branch. Never run local + live together on one token.</p></blockquote>
+<h2 id="1-install-prerequisites">1. Install prerequisites</h2>
+<ol><li><strong>Python 3.13</strong> from https://www.python.org/downloads/ — during install, tick &quot;Add python.exe to PATH&quot; (the <code>py</code> launcher is what we use below).</li><li><strong>Git for Windows</strong> from https://git-scm.com.</li><li>Verify in CMD:</li></ol>
+<pre><code class="language-bat">   py -3.13 --version
+   git --version</code></pre>
+<h2 id="2-get-the-code">2. Get the code</h2>
+<p>If <code>D:\KATMarket</code> already exists, update it:</p>
+<pre><code class="language-bat">cd /d D:\KATMarket
+git pull</code></pre>
+<p>Otherwise clone it:</p>
+<pre><code class="language-bat">cd /d D:\
+git clone https://github.com/adityaghatule30-alt/KATMarket.git
+cd KATMarket</code></pre>
+<h2 id="3-create-the-virtual-environment-and-install-dependencies">3. Create the virtual environment and install dependencies</h2>
+<pre><code class="language-bat">cd /d D:\KATMarket
+py -3.13 -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install --upgrade pip
+pip install -r requirements.txt</code></pre>
+<p>Notes:</p>
+<ul><li>After activation, your prompt shows <code>(.venv)</code>. Activate again in every new CMD window before working: <code>.venv\Scripts\activate.bat</code>.</li><li><code>requirements.txt</code> pins <code>discord.py 2.7.1</code>. Do not casually upgrade it; test dependency changes before deploying.</li><li><code>.venv\</code> is local only — never commit it.</li></ul>
+<h2 id="4-configure-env">4. Configure <code>.env</code></h2>
+<pre><code class="language-bat">copy .env.example .env
+notepad .env</code></pre>
+<p>Fill in values (reference: <a href="index.html">README.md</a>):</p>
+<pre><code class="language-ini">DISCORD_TOKEN=&lt;test-bot-token-for-local-use&gt;
+DATABASE_URL=&lt;neon-connection-string&gt;
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_ENDPOINT_URL_S3=
+AWS_REGION=
+KAT_OWNER_DISCORD_ID=
+KAT_AUTO_MIGRATE=</code></pre>
+<p>Rules:</p>
+<ul><li><code>.env</code> (and <code>.env.neon</code>, if you use it) must never be committed, zipped for sharing, or pasted in chat. Check <code>git status</code> before every commit.</li><li>For tests, set <code>KAT_TEST_DATABASE_URL</code> to a <strong>disposable Neon branch</strong> connection string. Never point tests at production.</li><li>KAT AI vars (<code>KAT_AI_*</code>) and WhatsApp vars are optional locally; leave them blank to keep those features inactive. <code>KAT_AI_MENTION_MODE=1</code> additionally requires the Message Content Intent in the Developer Portal (<a href="discord-setup.html">DISCORD_SETUP.md</a>).</li></ul>
+<h2 id="5-run-migrations-against-your-chosen-database">5. Run migrations (against your chosen database)</h2>
+<p>With <code>(.venv)</code> active and <code>.env</code> filled:</p>
+<pre><code class="language-bat">python -m kat_market.database.migrate</code></pre>
+<p>Idempotent — safe to re-run. Before migrating anything production-like, create a Neon backup branch (<a href="database.html">DATABASE_DEPLOYMENT.md</a>).</p>
+<h2 id="6-run-the-bot-locally">6. Run the bot locally</h2>
+<pre><code class="language-bat">cd /d D:\KATMarket
+.venv\Scripts\activate.bat
+python bot.py</code></pre>
+<ul><li>Watch the console for clean startup; <code>Ctrl+C</code> stops the bot.</li><li>Confirm in Discord that the (test) bot is online and <code>/help</code> responds once.</li><li>Remember the production warning at the top: one token = one running instance, everywhere.</li></ul>
+<h2 id="7-run-the-tests">7. Run the tests</h2>
+<pre><code class="language-bat">cd /d D:\KATMarket
+.venv\Scripts\activate.bat
+set KAT_TEST_DATABASE_URL=&lt;disposable-neon-branch-url&gt;
+python -m pytest</code></pre>
+<p>(Use the project&#x27;s documented test command if it differs; check <code>../TEST_CHECKLIST.md</code>.) Tests must never touch the production database.</p>
+<h2 id="8-run-the-whatsapp-webhook-locally-optional">8. Run the WhatsApp webhook locally (optional)</h2>
+<pre><code class="language-bat">cd /d D:\KATMarket
+.venv\Scripts\activate.bat
+python -m kat_market.services.whatsapp_webhook</code></pre>
+<ul><li>Needs <code>WHATSAPP_ACCESS_TOKEN</code> etc. in <code>.env</code>; without the token it exits / stays inactive by design.</li><li>Check <code>http://localhost:8080/healthz</code> in a browser (port from <code>WHATSAPP_WEBHOOK_PORT</code>, default <code>8080</code>).</li><li>Meta cannot reach localhost; production webhook hosting is covered in <a href="whatsapp.html">WHATSAPP_DEPLOYMENT.md</a>.</li></ul>
+<h2 id="9-preview-the-website-locally-optional">9. Preview the website locally (optional)</h2>
+<p>The site is static files in <code>website/</code>. Open <code>website\index.html</code> in a browser, or serve it properly:</p>
+<pre><code class="language-bat">cd /d D:\KATMarket\website
+python -m http.server 8000</code></pre>
+<p>Then open <code>http://localhost:8000</code>. Check <code>website\config.js</code> has the right <code>DISCORD_INVITE_URL</code> before deploying to Netlify (<a href="netlify.html">NETLIFY_DEPLOYMENT.md</a>).</p>
+<h2 id="verification-checklist">Verification checklist</h2>
+<ul><li>[ ] <code>py -3.13 --version</code> works; <code>(.venv)</code> activates.</li><li>[ ] <code>pip install -r requirements.txt</code> completes without errors.</li><li>[ ] Migrations run cleanly against the intended (non-production or backed-up) database.</li><li>[ ] Test bot online; <code>/help</code> responds once; no live instance sharing the token.</li><li>[ ] Tests pass against the disposable branch.</li><li>[ ] <code>git status</code> shows no <code>.env</code>/<code>.env.neon</code>/<code>.venv</code> staged.</li></ul>
+<h2 id="common-failures">Common failures</h2>
+<ul><li><strong><code>py</code> not recognized / wrong Python:</strong> reinstall Python 3.13 with the launcher/PATH option, open a fresh CMD, retry <code>py -3.13 --version</code>.</li><li><strong><code>ModuleNotFoundError: discord</code>:</strong> venv not activated, or dependencies not installed. Activate, then <code>pip install -r requirements.txt</code>.</li><li><strong>Bot logs in then disconnects / duplicate replies:</strong> another instance is running with the same token (live host!). Stop one of them.</li><li><strong><code>LoginFailure</code>:</strong> wrong/reset token in <code>.env</code>. Get a fresh token from the Developer Portal — and if the old one was shared anywhere, it is compromised; rotation is the fix, not reuse.</li><li><strong>Database connection errors:</strong> wrong <code>DATABASE_URL</code>, or you pointed at production by accident. Stop and check which database you are touching before running anything else.</li></ul></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#1-install-prerequisites">1. Install prerequisites</a></li><li><a href="#2-get-the-code">2. Get the code</a></li><li><a href="#3-create-the-virtual-environment-and-install-dependencies">3. Create the virtual environment and install dependencies</a></li><li><a href="#4-configure-env">4. Configure .env</a></li><li><a href="#5-run-migrations-against-your-chosen-database">5. Run migrations (against your chosen database)</a></li><li><a href="#6-run-the-bot-locally">6. Run the bot locally</a></li><li><a href="#7-run-the-tests">7. Run the tests</a></li><li><a href="#8-run-the-whatsapp-webhook-locally-optional">8. Run the WhatsApp webhook locally (optional)</a></li><li><a href="#9-preview-the-website-locally-optional">9. Preview the website locally (optional)</a></li><li><a href="#verification-checklist">Verification checklist</a></li><li><a href="#common-failures">Common failures</a></li></ul></nav>
+</main>
+<footer class="docs-footer wrap">
+  <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.
+  Not affiliated with Discord or Grand Mobile.</p>
+</footer>
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

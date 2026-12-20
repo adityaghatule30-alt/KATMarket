@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub deployment — KAT Market Docs</title>
+<meta name="description" content="Private repo, .gitignore, push and connect a host.">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="../index.html" aria-label="KAT Market home">
+      <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+<defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/>
+</linearGradient></defs>
+<rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logo-g)"/>
+<path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
+<circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
+<path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg><span>KAT <em>Market</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">Menu</button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#how">How it works</a>
+      <a href="../index.html#commands">Commands</a>
+      <a href="../index.html#hosting">Hosting</a>
+      <a href="../docs.html" aria-current="page">Docs</a>
+      <a href="../index.html#faq">FAQ</a>
+      <a class="btn btn-primary btn-small js-invite" href="../index.html#how">Add to Discord</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap docs-layout">
+<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html" aria-current="page" class="active">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<article class="docs-article"><h1 id="github-deployment-guide">GitHub Deployment Guide</h1>
+<p>The KAT Market code lives in the GitHub repository <strong><code>adityaghatule30-alt/KATMarket</code></strong>. bot-hosting.net (current host), Render, Railway, and Netlify can all deploy from this repo, so GitHub is the single source of truth for code. Secrets are <strong>never</strong> stored in the repo.</p>
+<h2 id="golden-rule-no-secrets-in-git">Golden rule: no secrets in git</h2>
+<p>Never commit any of these:</p>
+<ul><li><code>.env</code>, <code>.env.neon</code> (real values)</li><li><code>DISCORD_TOKEN</code>, <code>DATABASE_URL</code> with a real password, AWS/storage keys, <code>KAT_AI_API_KEY</code>, WhatsApp tokens — in any file, including docs and tests</li><li>Database dumps or backups containing user data</li></ul>
+<p><code>.env.example</code> is the only env file that belongs in git, and it must contain placeholders only. Before every push, check what you are about to commit.</p>
+<p>If a secret ever lands in git history: deleting the file is <strong>not</strong> enough. Rotate the secret immediately (new Discord token, new Neon password/keys — see <a href="security.html">SECURITY_DEPLOYMENT.md</a>), then clean history if needed. Treat any committed secret as public forever.</p>
+<h2 id="one-time-setup-windows">One-time setup (Windows)</h2>
+<ol><li>Install Git for Windows from https://git-scm.com and sign in to GitHub in your browser.</li><li>Clone the repo (skip if you already have <code>D:\KATMarket</code>):</li></ol>
+<pre><code class="language-bat">   cd /d D:\
+   git clone https://github.com/adityaghatule30-alt/KATMarket.git
+   cd KATMarket</code></pre>
+<ol><li>Confirm the remote:</li></ol>
+<pre><code class="language-bat">   git remote -v</code></pre>
+<h2 id="everyday-workflow">Everyday workflow</h2>
+<pre><code class="language-bat">cd /d D:\KATMarket
+git status
+git pull</code></pre>
+<p>Make your changes, run the tests locally (see <a href="windows.html">LOCAL_WINDOWS_SETUP.md</a>), then:</p>
+<pre><code class="language-bat">git status
+git diff
+git add &lt;files you changed&gt;
+git commit -m &quot;Short description of the change&quot;
+git push</code></pre>
+<p>Tips for beginners:</p>
+<ul><li><code>git status</code> before <code>git add</code> — every time. If <code>.env</code> or <code>.env.neon</code> appears as a file to add, <strong>stop</strong>: they should be git-ignored; check <code>.gitignore</code> and do not force-add them.</li><li>Add specific files (<code>git add bot.py docs\...</code>) instead of <code>git add .</code> when you are unsure what changed.</li><li><code>git diff</code> shows exactly what you are about to commit. Read it.</li><li>One logical change per commit, with a message that says what and why.</li></ul>
+<h2 id="how-each-host-uses-the-repo">How each host uses the repo</h2>
+<div class="table-wrap"><table><thead><tr><th>Host</th><th>What it deploys</th><th>Trigger</th></tr></thead><tbody><tr><td>bot-hosting.net (current)</td><td>Bot (<code>python bot.py</code>)</td><td>Pull/redeploy on the host after you push</td></tr><tr><td>Render</td><td>Bot worker (+ optional webhook) via <code>render.yaml</code></td><td>Auto-deploy on push to the connected branch (if enabled)</td></tr><tr><td>Railway</td><td>Bot service via <code>railway.toml</code></td><td>Auto-deploy on push (if enabled)</td></tr><tr><td>Netlify</td><td>Static website, publish directory <code>website</code>, no build command</td><td>Auto-deploy on push (if Git-connected)</td></tr><tr><td>VPS</td><td>Bot via Docker</td><td>You run <code>git pull</code> + rebuild manually</td></tr></tbody></table></div>
+<p>Auto-deploy is convenient but dangerous if a broken commit goes straight to the live bot. Safer habit:</p>
+<ol><li>Push to GitHub.</li><li>Confirm tests pass locally first (before pushing).</li><li>If the host auto-deploys, watch its logs immediately after the push and test <code>/help</code> in Discord.</li><li>If the release adds migrations, take a Neon backup branch <strong>before</strong> pushing/deploying (see <a href="updates.html">UPDATE_GUIDE.md</a>).</li></ol>
+<p>Remember: deploying code to a second host does not mean running it there. Only one bot instance may run at a time, whichever host it is on.</p>
+<h2 id="branches-optional-but-recommended">Branches (optional but recommended)</h2>
+<ul><li><code>main</code> = what is live.</li><li>For risky changes, work on a branch, test, then merge:</li></ul>
+<pre><code class="language-bat">  git checkout -b my-change
+  :: ... edit, test, commit ...
+  git push -u origin my-change</code></pre>
+<p>Merge into <code>main</code> on GitHub (Pull Request) when ready. Hosts connected to <code>main</code> only deploy after the merge.</p>
+<h2 id="what-belongs-in-the-repo-v24">What belongs in the repo (V24)</h2>
+<ul><li>Code: <code>bot.py</code>, <code>kat_market/</code>, <code>migrations/</code> (<code>0001</code>–<code>0021</code>), <code>tests/</code></li><li>Website: <code>website/</code> (static), <code>netlify.toml</code> (publish = <code>website</code>)</li><li>Deployment files: <code>Dockerfile</code>, <code>.dockerignore</code>, <code>compose.yaml</code>, <code>Caddyfile.example</code>, <code>render.yaml</code>, <code>railway.toml</code>, <code>.env.example</code></li><li>Docs: <code>docs/</code>, including <code>docs/deployment/</code></li></ul>
+<h2 id="what-never-belongs-in-the-repo">What never belongs in the repo</h2>
+<ul><li><code>.env</code>, <code>.env.neon</code>, real tokens/keys/passwords</li><li><code>KATMarket-netlify-site.zip</code> build artifacts (the drag-and-drop zip is made from <code>website/</code> when needed; see <a href="netlify.html">NETLIFY_DEPLOYMENT.md</a>)</li><li>Virtual environments (<code>.venv/</code>), <code>__pycache__/</code>, local databases, logs</li></ul>
+<h2 id="verification">Verification</h2>
+<p>After a push:</p>
+<ol><li>Open the repo on GitHub and confirm the commit is there.</li><li>Confirm no secret files are in the commit (click the commit, read the diff).</li><li>On the connected host, confirm the deploy started/finished and check logs.</li><li>In Discord, run <code>/help</code> and confirm the bot responds — once, not twice (twice means two instances are running; stop one immediately).</li></ol>
+<h2 id="common-failures">Common failures</h2>
+<ul><li><strong><code>git push</code> rejected (non-fast-forward):</strong> someone (or another machine) pushed first. Run <code>git pull</code>, resolve any conflicts, test again, then push.</li><li><strong>Host didn&#x27;t deploy:</strong> check the host is connected to the right repo and branch (<code>main</code>), and that auto-deploy is enabled; otherwise trigger a manual deploy/redeploy in the host dashboard.</li><li><strong>Bot offline after deploy:</strong> read the host logs first — usually a missing env var or a syntax error. Roll back by reverting the commit (<code>git revert &lt;commit&gt;</code> then push) if you cannot fix it quickly.</li><li><strong>Secret committed:</strong> rotate it now, then remove it from history. Do not just delete the file and move on.</li></ul></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#golden-rule-no-secrets-in-git">Golden rule: no secrets in git</a></li><li><a href="#one-time-setup-windows">One-time setup (Windows)</a></li><li><a href="#everyday-workflow">Everyday workflow</a></li><li><a href="#how-each-host-uses-the-repo">How each host uses the repo</a></li><li><a href="#branches-optional-but-recommended">Branches (optional but recommended)</a></li><li><a href="#what-belongs-in-the-repo-v24">What belongs in the repo (V24)</a></li><li><a href="#what-never-belongs-in-the-repo">What never belongs in the repo</a></li><li><a href="#verification">Verification</a></li><li><a href="#common-failures">Common failures</a></li></ul></nav>
+</main>
+<footer class="docs-footer wrap">
+  <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.
+  Not affiliated with Discord or Grand Mobile.</p>
+</footer>
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

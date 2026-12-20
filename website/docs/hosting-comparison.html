@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hosting comparison — KAT Market Docs</title>
+<meta name="description" content="Netlify, Render, Railway, Docker VPS and bot-hosting.net.">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="../index.html" aria-label="KAT Market home">
+      <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+<defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/>
+</linearGradient></defs>
+<rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logo-g)"/>
+<path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
+<circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
+<path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg><span>KAT <em>Market</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">Menu</button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#how">How it works</a>
+      <a href="../index.html#commands">Commands</a>
+      <a href="../index.html#hosting">Hosting</a>
+      <a href="../docs.html" aria-current="page">Docs</a>
+      <a href="../index.html#faq">FAQ</a>
+      <a class="btn btn-primary btn-small js-invite" href="../index.html#how">Add to Discord</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap docs-layout">
+<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html" aria-current="page" class="active">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<article class="docs-article"><h1 id="hosting-comparison-where-should-the-bot-run">Hosting Comparison — Where Should the Bot Run?</h1>
+<p>KAT Market has three kinds of parts, and they belong on different hosts:</p>
+<ul><li><strong>Website</strong> (<code>website/</code>, static) → Netlify. Always. See <a href="netlify.html">NETLIFY_DEPLOYMENT.md</a>.</li><li><strong>Bot</strong> (<code>python bot.py</code>, always-on) → exactly ONE of the hosts below.</li><li><strong>WhatsApp webhook</strong> (optional, needs public HTTPS) → a second service on the same platform as the bot, or behind a reverse proxy on a VPS.</li><li><strong>Database + storage</strong> → Neon (PostgreSQL + Object Storage), regardless of bot host. See <a href="database.html">DATABASE_DEPLOYMENT.md</a>.</li></ul>
+<blockquote><p><strong>One bot instance only.</strong> Whichever host you pick, make sure the bot is stopped everywhere else. Two running copies = duplicate command replies, gateway conflicts, and duplicate background jobs.</p></blockquote>
+<h2 id="the-options">The options</h2>
+<h3 id="1-bot-hosting-net-current-live-host">1. bot-hosting.net (current live host)</h3>
+<p>This is where KAT Market runs today.</p>
+<ul><li><strong>Pros:</strong> already set up and working; deploys from the GitHub repo <code>adityaghatule30-alt/KATMarket</code>; no server administration.</li><li><strong>Cons:</strong> free tier requires a <strong>renewal click every 4 days</strong> — miss it and the bot goes offline until you renew. Limited control over the environment.</li><li><strong>Migrations:</strong> leave <code>KAT_AUTO_MIGRATE</code> unset (default on) so pending migrations apply on startup, as today. Still take a Neon backup branch before pushing a release that adds migrations.</li><li><strong>Best for:</strong> staying live right now with zero migration effort.</li></ul>
+<h3 id="2-render">2. Render</h3>
+<p>Guide: <a href="render.html">RENDER_DEPLOYMENT.md</a>. The repo&#x27;s <code>render.yaml</code> defines the bot as a <strong>Background Worker</strong> (<code>type: worker</code>) and the optional WhatsApp webhook as a <strong>Web Service</strong> (<code>type: web</code>, health check <code>/healthz</code>).</p>
+<ul><li><strong>Pros:</strong> GitHub-connected deploys, Blueprint (<code>render.yaml</code>) setup, managed environment variables, logs in the dashboard, no server to patch.</li><li><strong>Cons:</strong> an always-on worker may require a paid plan — check https://render.com/pricing for current plans and limits before deciding. Do not use a free web service that sleeps for the bot; a sleeping process means the bot is offline and background jobs do not run.</li><li><strong>Migrations:</strong> set <code>KAT_AUTO_MIGRATE=0</code> and run <code>python -m kat_market.database.migrate</code> explicitly (Render Shell or a one-off job) after a Neon backup branch.</li><li><strong>Best for:</strong> hands-off hosting with a proper worker service.</li></ul>
+<h3 id="3-railway">3. Railway</h3>
+<p>Guide: <a href="railway.html">RAILWAY_DEPLOYMENT.md</a>. <code>railway.toml</code> in the repo configures one service (the bot); the optional webhook is a second service you add in the dashboard.</p>
+<ul><li><strong>Pros:</strong> GitHub-connected deploys, simple dashboard, per-service variables, easy second service for the webhook.</li><li><strong>Cons:</strong> usage-based billing — check https://railway.com/pricing for current plans, credits, and limits. Watch usage so a surprise bill or a stopped service does not take the bot down.</li><li><strong>Migrations:</strong> set <code>KAT_AUTO_MIGRATE=0</code>; run migrations explicitly (Railway CLI or a one-off command) after a Neon backup branch.</li><li><strong>Best for:</strong> hands-off hosting if you prefer Railway&#x27;s dashboard/CLI.</li></ul>
+<h3 id="4-your-own-vps-docker">4. Your own VPS (Docker)</h3>
+<p>Guide: <a href="vps.html">VPS_DEPLOYMENT.md</a>. The repo ships a <code>Dockerfile</code>, <code>.dockerignore</code>, <code>compose.yaml</code> (bot service; webhook under profile <code>whatsapp</code>; Caddy reverse proxy under profile <code>proxy</code>), and <code>Caddyfile.example</code>.</p>
+<ul><li><strong>Pros:</strong> full control, predictable flat cost from your VPS provider, bot + webhook + HTTPS (Caddy) on one box, no platform sleep/renewal behaviour.</li><li><strong>Cons:</strong> you are the sysadmin — OS updates, Docker updates, firewall, monitoring, and backups are your job. A misconfigured server is a security risk (see <a href="security.html">SECURITY_DEPLOYMENT.md</a>).</li><li><strong>Migrations:</strong> set <code>KAT_AUTO_MIGRATE=0</code>; run <code>docker compose run --rm bot python -m kat_market.database.migrate</code> after a Neon backup branch.</li><li><strong>Best for:</strong> maximum control, or running bot + WhatsApp webhook together cheaply once you are comfortable with Linux.</li></ul>
+<h3 id="not-an-option-netlify-for-the-bot">Not an option: Netlify (for the bot)</h3>
+<p>Netlify hosts static sites and short-lived functions. It has <strong>no always-on process</strong>, so it cannot run <code>python bot.py</code> or the background <code>tasks.loop</code> jobs. The website goes on Netlify; the bot never does, and <code>DISCORD_TOKEN</code> must never be placed on Netlify.</p>
+<h2 id="side-by-side">Side-by-side</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>bot-hosting.net</th><th>Render</th><th>Railway</th><th>VPS + Docker</th></tr></thead><tbody><tr><td>Runs bot 24/7</td><td>Yes (renew every 4 days on free tier)</td><td>Yes, as Background Worker</td><td>Yes, as a service</td><td>Yes, if you keep the box up</td></tr><tr><td>GitHub deploys</td><td>Yes (current setup)</td><td>Yes</td><td>Yes</td><td>Manual <code>git pull</code> / rebuild</td></tr><tr><td>Webhook (HTTPS)</td><td>Not suitable</td><td>Second Web Service</td><td>Second service</td><td>Caddy profile in <code>compose.yaml</code></td></tr><tr><td>Server admin</td><td>None</td><td>None</td><td>None</td><td>You</td></tr><tr><td>Cost model</td><td>Free tier with renewal clicks</td><td>Check render.com/pricing</td><td>Check railway.com/pricing</td><td>Your VPS provider&#x27;s plan</td></tr><tr><td><code>KAT_AUTO_MIGRATE</code></td><td>Leave unset (on)</td><td><code>0</code> + explicit step</td><td><code>0</code> + explicit step</td><td><code>0</code> + explicit step</td></tr><tr><td>Guide</td><td>— (already live)</td><td><a href="render.html">RENDER_DEPLOYMENT.md</a></td><td><a href="railway.html">RAILWAY_DEPLOYMENT.md</a></td><td><a href="vps.html">VPS_DEPLOYMENT.md</a></td></tr></tbody></table></div>
+<p>No prices are quoted here on purpose: plans change. Check the official pricing pages (Render, Railway, Netlify, Neon) on the day you decide, and assume an always-on worker may need a paid plan.</p>
+<h2 id="recommendation">Recommendation</h2>
+<ul><li><strong>Today:</strong> stay on bot-hosting.net; just don&#x27;t miss the 4-day renewal.</li><li><strong>When the renewal clicks get annoying:</strong> move the bot to Render (worker) or Railway — both deploy from the same GitHub repo with the config files already in V24. Pick based on current pricing and which dashboard you like.</li><li><strong>If you add WhatsApp:</strong> Render/Railway second service, or a VPS with the Caddy profile — either way the webhook needs public HTTPS.</li><li><strong>VPS</strong> only when you want the control and accept the admin work.</li></ul>
+<h2 id="moving-hosts-safely-any-direction">Moving hosts safely (any direction)</h2>
+<ol><li>Take a Neon backup branch (<a href="backup-recovery.html">BACKUP_RECOVERY.md</a>).</li><li>Set up the new host fully (env vars, build) but <strong>do not start the bot</strong>.</li><li>Run migrations explicitly if the new host uses <code>KAT_AUTO_MIGRATE=0</code>.</li><li>Stop the bot on the old host. Confirm it is offline in Discord.</li><li>Start the bot on the new host. Watch logs; test <code>/help</code> in Discord.</li><li>Keep the old host stopped. Never run both &quot;just to compare&quot;.</li></ol></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#the-options">The options</a></li><li><a href="#side-by-side">Side-by-side</a></li><li><a href="#recommendation">Recommendation</a></li><li><a href="#moving-hosts-safely-any-direction">Moving hosts safely (any direction)</a></li></ul></nav>
+</main>
+<footer class="docs-footer wrap">
+  <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.
+  Not affiliated with Discord or Grand Mobile.</p>
+</footer>
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

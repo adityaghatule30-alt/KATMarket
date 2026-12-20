@@ -1,6 +1,7 @@
 """Official WhatsApp Cloud API webhook server (optional).
 
-Inactive until WHATSAPP_WEBHOOK_PORT + credentials are configured.
+Inactive until credentials are configured. GET /healthz is a
+public liveness check with no sensitive data.
 Verifies challenge token and X-Hub-Signature-256, persists events,
 handles opt-in/opt-out keywords. Run separately:
     python -m kat_market.services.whatsapp_webhook
@@ -51,20 +52,21 @@ async def handle_payload(pool, payload: dict):
     return actions
 
 
-async def run_server():
+def healthz_payload() -> dict:
+    """Public liveness payload. No sensitive data, ever."""
+    return {"status": "ok", "service": "kat-whatsapp-webhook"}
+
+
+def build_app(pool=None):
+    """Build the aiohttp app (separated for tests).
+
+    Routes: GET /healthz, GET/POST /webhook/whatsapp.
+    ``pool`` may be None in tests that only hit /healthz.
+    """
     from aiohttp import web
 
-    from kat_market.database.connection import (
-        get_pool,
-        initialize_database,
-    )
-
-    if not os.getenv("WHATSAPP_ACCESS_TOKEN"):
-        logger.warning(
-            "WhatsApp inactive: credentials not configured.")
-        return
-    await initialize_database()
-    pool = get_pool()
+    async def healthz(request):
+        return web.json_response(healthz_payload())
 
     async def verify(request):
         result = verify_webhook_challenge(
@@ -88,8 +90,27 @@ async def run_server():
         return web.Response(text="OK")
 
     app = web.Application()
+    app.router.add_get("/healthz", healthz)
     app.router.add_get("/webhook/whatsapp", verify)
     app.router.add_post("/webhook/whatsapp", receive)
+    return app
+
+
+async def run_server():
+    from aiohttp import web
+
+    from kat_market.database.connection import (
+        get_pool,
+        initialize_database,
+    )
+
+    if not os.getenv("WHATSAPP_ACCESS_TOKEN"):
+        logger.warning(
+            "WhatsApp inactive: credentials not configured.")
+        return
+    await initialize_database()
+    pool = get_pool()
+    app = build_app(pool)
     port = int(os.getenv("WHATSAPP_WEBHOOK_PORT", "8080"))
     runner = web.AppRunner(app)
     await runner.setup()

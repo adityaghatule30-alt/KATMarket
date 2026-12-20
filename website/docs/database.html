@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database &amp; migrations — KAT Market Docs</title>
+<meta name="description" content="Neon, backup branches and safe explicit migrations.">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="../index.html" aria-label="KAT Market home">
+      <svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+<defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#d946ef"/>
+</linearGradient></defs>
+<rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logo-g)"/>
+<path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
+<circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
+<path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
+</svg><span>KAT <em>Market</em></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">Menu</button>
+    <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#how">How it works</a>
+      <a href="../index.html#commands">Commands</a>
+      <a href="../index.html#hosting">Hosting</a>
+      <a href="../docs.html" aria-current="page">Docs</a>
+      <a href="../index.html#faq">FAQ</a>
+      <a class="btn btn-primary btn-small js-invite" href="../index.html#how">Add to Discord</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap docs-layout">
+<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html" aria-current="page" class="active">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<article class="docs-article"><h1 id="database-deployment-guide-neon-postgresql-object-storage">Database Deployment Guide (Neon PostgreSQL + Object Storage)</h1>
+<p>KAT Market stores everything in <strong>Neon PostgreSQL</strong> and listing images in <strong>Neon Object Storage</strong> (S3-compatible, bucket <code>kat-market-media</code>). This is the same no matter which host runs the bot. Pricing/limits: https://neon.tech/pricing — check current plans before relying on any tier.</p>
+<h2 id="1-create-the-neon-project">1. Create the Neon project</h2>
+<ol><li>Sign up / sign in at https://neon.tech.</li><li>Create a project (e.g. <code>panelboard</code>/<code>kat-market</code> — name is your choice; pick a region close to your bot host and users).</li><li>On the project dashboard, copy the <strong>connection string</strong>. It looks like:</li></ol>
+<pre><code class="language-text">   postgresql://&lt;user&gt;:&lt;password&gt;@&lt;host&gt;/&lt;database&gt;?sslmode=require</code></pre>
+<p>This whole string is <code>DATABASE_URL</code>. It contains a password — treat it as a secret: host env vars / local <code>.env</code> only, never git, never chat.</p>
+<h2 id="2-object-storage">2. Object Storage</h2>
+<ol><li>In the Neon project, open <strong>Object Storage</strong> and create/confirm the bucket named exactly <strong><code>kat-market-media</code></strong> (the name is hardcoded in the code; there is no bucket env var to change it).</li><li>Create storage credentials and note these four values:</li></ol>
+<div class="table-wrap"><table><thead><tr><th>Env var</th><th>Value</th></tr></thead><tbody><tr><td><code>AWS_ACCESS_KEY_ID</code></td><td>Access key ID</td></tr><tr><td><code>AWS_SECRET_ACCESS_KEY</code></td><td>Secret access key (shown once — save it safely)</td></tr><tr><td><code>AWS_ENDPOINT_URL_S3</code></td><td>S3 endpoint URL from Neon</td></tr><tr><td><code>AWS_REGION</code></td><td>Region from Neon</td></tr></tbody></table></div>
+<ol><li>Set all four on the bot host. Without them, image uploads/storage will fail even though the bot itself starts.</li></ol>
+<p>Private evidence images (e.g. vehicle licence screenshots, business profit proof) must never be published publicly — the code keeps them out of public listings. Do not make the bucket public to &quot;fix&quot; an image problem; check credentials/endpoint first.</p>
+<h2 id="3-migrations">3. Migrations</h2>
+<p>Schema changes live in <code>migrations/0001</code>–<code>0021</code> as SQL files. The runner is:</p>
+<pre><code class="language-bash">python -m kat_market.database.migrate</code></pre>
+<ul><li>It applies only pending migrations, in order, and is <strong>idempotent</strong>: running it twice is safe; the second run applies nothing.</li><li>It needs <code>DATABASE_URL</code> set in the environment (on Windows, from your <code>.env</code> setup — see <a href="windows.html">LOCAL_WINDOWS_SETUP.md</a>).</li></ul>
+<h3 id="auto-migrate-on-startup-kat-auto-migrate">Auto-migrate on startup (<code>KAT_AUTO_MIGRATE</code>)</h3>
+<p>New in V24: by default the bot runs pending migrations itself on startup. That preserves the current bot-hosting.net behaviour — push code, restart, schema is updated.</p>
+<p>On Render, Railway, or a VPS we recommend the explicit approach instead:</p>
+<ol><li>Set <code>KAT_AUTO_MIGRATE=0</code> on the bot service.</li><li>Before deploying a release with new migrations, create a <strong>Neon backup branch</strong> (step 4).</li><li>Run <code>python -m kat_market.database.migrate</code> explicitly (host shell / one-off job / <code>docker compose run</code>).</li><li>Then start/restart the bot.</li></ol>
+<p>This way a migration problem is seen by you, in a terminal, before the bot tries to serve users — not discovered in boot logs.</p>
+<h2 id="4-backup-branch-before-every-migration">4. Backup branch before every migration</h2>
+<p>Neon branches are copy-on-write snapshots of your database — ideal backups.</p>
+<ol><li>Neon dashboard → your project → <strong>Branches</strong> → <strong>Create branch</strong>.</li><li>Name it with the date and purpose, e.g. <code>backup-2026-12-20-before-0022</code>.</li><li>Branch from the production branch at the current point in time.</li><li>Only then run migrations / deploy.</li></ol>
+<p>If something goes wrong, you can restore from that branch — see <a href="backup-recovery.html">BACKUP_RECOVERY.md</a>. Delete old backup branches only when you are sure you no longer need them (they may count toward plan limits; check https://neon.tech/pricing).</p>
+<h2 id="5-test-database">5. Test database</h2>
+<p><code>KAT_TEST_DATABASE_URL</code> is for the automated test suite only. Point it at a <strong>disposable Neon branch</strong>, never at production. Never set it on the live bot host.</p>
+<h2 id="verification">Verification</h2>
+<ol><li>Migrations: run the runner; it should report applied migrations or &quot;nothing to do&quot;. Run it a second time to confirm idempotency.</li><li>Start the bot; logs should show a clean startup with no database errors.</li><li>In Discord: <code>/help</code> works, and a test listing with images can be submitted (proves DB + storage together).</li><li>In the Neon dashboard, confirm tables exist and the storage bucket receives the test images.</li></ol>
+<h2 id="common-failures">Common failures</h2>
+<ul><li><strong><code>password authentication failed</code> / connection refused:</strong> wrong <code>DATABASE_URL</code> (stale password after a reset, missing <code>?sslmode=require</code>, or the pooled vs direct endpoint mixed up). Copy a fresh connection string from Neon.</li><li><strong>Bot starts but images fail:</strong> one of the four <code>AWS_*</code> vars is missing or wrong, or the bucket is not named <code>kat-market-media</code>.</li><li><strong>Migration error mid-deploy:</strong> do not keep restarting the bot hoping it fixes itself. Read the error, check which migration failed, and restore from the backup branch if the schema is half-applied (<a href="backup-recovery.html">BACKUP_RECOVERY.md</a>).</li><li><strong>&quot;Too many connections&quot;:</strong> something is running extra copies (check for a second bot instance) or connections are leaking after crashes. Stop extra instances first.</li><li><strong>Accidentally migrated the wrong database:</strong> this is why test and production URLs must never be swapped. Rotate credentials if a production URL was shared anywhere it should not have been.</li></ul></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#1-create-the-neon-project">1. Create the Neon project</a></li><li><a href="#2-object-storage">2. Object Storage</a></li><li><a href="#3-migrations">3. Migrations</a></li><li><a href="#4-backup-branch-before-every-migration">4. Backup branch before every migration</a></li><li><a href="#5-test-database">5. Test database</a></li><li><a href="#verification">Verification</a></li><li><a href="#common-failures">Common failures</a></li></ul></nav>
+</main>
+<footer class="docs-footer wrap">
+  <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.
+  Not affiliated with Discord or Grand Mobile.</p>
+</footer>
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>
