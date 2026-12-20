@@ -38,3 +38,13 @@
   from = "/invite"
   to = "/#how"
   status = 302
+
+[[redirects]]
+  from = "/commands"
+  to = "/#commands"
+  status = 302
+
+[[redirects]]
+  from = "/setup"
+  to = "/#how"
+  status = 302

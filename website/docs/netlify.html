@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Netlify website — KAT Market Docs</title>
 <meta name="description" content="Publish this website: drag-and-drop or GitHub-connected.">
+<meta name="theme-color" content="#0b0714">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="KAT Market">
+<meta property="og:title" content="Netlify website — KAT Market Docs">
+<meta property="og:description" content="Publish this website: drag-and-drop or GitHub-connected.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="../docs.css">
 </head>
@@ -36,7 +43,7 @@
   </div>
 </header>
 <main id="main" class="wrap docs-layout">
-<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html" aria-current="page" class="active">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<nav class="docs-side" aria-label="Documentation"><p class="docs-side-title">Deployment docs</p><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html" aria-current="page" class="active">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
 <article class="docs-article"><h1 id="netlify-deployment-guide-website-only">Netlify Deployment Guide (Website Only)</h1>
 <p>The KAT Market website is a <strong>static site</strong> in the <code>website/</code> folder. Netlify serves those files. That is all Netlify does in this project.</p>
 <blockquote><p><strong>Netlify cannot run the bot.</strong> There is no always-on process on Netlify, so <code>python bot.py</code> and its background jobs cannot live there. <strong>Never put <code>DISCORD_TOKEN</code> — or any secret — on Netlify.</strong> The website needs no environment variables at all. Bot hosting options: <a href="hosting-comparison.html">HOSTING_COMPARISON.md</a>.</p></blockquote>
@@ -70,7 +77,7 @@
 <h2 id="documentation-pages-on-the-website">Documentation pages on the website</h2>
 <p>The deployment guides are also browsable on the website itself: <code>website/docs.html</code> is the docs hub and <code>website/docs/<em>.html</code> holds one static page per guide (sidebar + on-page contents). They are generated locally from <code>docs/deployment/</em>.md</code> — Netlify still runs no build step:</p>
 <pre><code class="language-bat">python tools\build_docs_site.py</code></pre>
-<p>Run that after editing any guide, then redeploy (drag-drop zip or git push). The generated HTML is committed, so what Netlify serves always matches the markdown in the repo. The <code>/docs</code> URL redirects to the hub.</p></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#before-you-deploy-set-the-invite-url">Before you deploy: set the invite URL</a></li><li><a href="#method-a-drag-and-drop-zip-simplest-no-git-needed">Method A: Drag-and-drop zip (simplest, no Git needed)</a></li><li><a href="#method-b-github-connected-auto-deploy-on-push">Method B: GitHub-connected (auto-deploy on push)</a></li><li><a href="#custom-domain-https">Custom domain + HTTPS</a></li><li><a href="#environment-variables-none">Environment variables: none</a></li><li><a href="#verification">Verification</a></li><li><a href="#common-failures">Common failures</a></li><li><a href="#documentation-pages-on-the-website">Documentation pages on the website</a></li></ul></nav>
+<p>Run that after editing any guide, then redeploy (drag-drop zip or git push). The generated HTML is committed, so what Netlify serves always matches the markdown in the repo. The <code>/docs</code> URL redirects to the hub.</p></article><nav class="docs-toc" aria-label="On this page"><p class="docs-side-title">On this page</p><ul><li><a href="#before-you-deploy-set-the-invite-url">Before you deploy: set the invite URL</a></li><li><a href="#method-a-drag-and-drop-zip-simplest-no-git-needed">Method A: Drag-and-drop zip (simplest, no Git needed)</a></li><li><a href="#method-b-github-connected-auto-deploy-on-push">Method B: GitHub-connected (auto-deploy on push)</a></li><li><a href="#custom-domain-https">Custom domain + HTTPS</a></li><li><a href="#environment-variables-none">Environment variables: none</a></li><li><a href="#verification">Verification</a></li><li><a href="#common-failures">Common failures</a></li><li><a href="#documentation-pages-on-the-website">Documentation pages on the website</a></li></ul></nav>
 </main>
 <footer class="docs-footer wrap">
   <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.

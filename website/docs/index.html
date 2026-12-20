@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deployment overview — KAT Market Docs</title>
 <meta name="description" content="Architecture, environment variables and the golden rules.">
+<meta name="theme-color" content="#0b0714">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="KAT Market">
+<meta property="og:title" content="Deployment overview — KAT Market Docs">
+<meta property="og:description" content="Architecture, environment variables and the golden rules.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="../docs.css">
 </head>
@@ -36,7 +43,7 @@
   </div>
 </header>
 <main id="main" class="wrap docs-layout">
-<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html" aria-current="page" class="active">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<nav class="docs-side" aria-label="Documentation"><p class="docs-side-title">Deployment docs</p><ul><li><a href="index.html" aria-current="page" class="active">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
 <article class="docs-article"><h1 id="kat-market-v24-deployment-documentation">KAT Market V24 — Deployment Documentation</h1>
 <p>This folder is the complete deployment guide for KAT Market V24. It covers where each part runs, how to deploy it, and how to keep it safe. It is written for a beginner: follow the guide for the host you choose, step by step.</p>
 <blockquote><p><strong>Money features stay OFF.</strong> The real-cash marketplace, middleman fees, guarantee fund, and KAT Coin purchase/withdrawal are gated off pending owner approval plus legal, payment, and game-rule review. Nothing in these guides tells you to enable them. Do not enable them.</p></blockquote>
@@ -109,7 +116,7 @@
 <ul><li><code>../DEPLOYMENT.md</code> — earlier deployment notes</li><li><code>../STAFF_APPROVAL.md</code> — staff approval system</li><li><code>../USER_GUIDE.md</code> — member-facing guide</li><li><code>../ADMIN_GUIDE.md</code> — admin guide</li><li><code>../TEST_CHECKLIST.md</code> — live test checklist</li><li><code>../FEATURE_INVENTORY.md</code> — feature inventory</li><li><code>../MASTER_SPEC.md</code> — master specification</li><li><code>../CHANNEL_CONFIGURATION_GUIDE.md</code></li><li><code>../NETWORK_GUIDE.md</code></li><li><code>../NOTIFICATION_GUIDE.md</code></li><li><code>../SHOP_GUIDE.md</code></li><li><code>../DESIGN_SYSTEM.md</code></li></ul>
 <h2 id="official-references">Official references</h2>
 <ul><li>Discord developer docs: https://discord.com/developers/docs</li><li>Render pricing: https://render.com/pricing</li><li>Railway pricing: https://railway.com/pricing</li><li>Netlify pricing: https://netlify.com/pricing</li><li>Neon pricing: https://neon.tech/pricing</li><li>Docker docs: https://docs.docker.com</li><li>WhatsApp docs: https://developers.facebook.com/docs/whatsapp</li></ul>
-<p>Prices and free-tier limits change often. Always check the official pricing page before committing; an always-on bot worker may require a paid plan.</p></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#architecture">Architecture</a></li><li><a href="#what-runs-where">What runs where</a></li><li><a href="#golden-rules">Golden rules</a></li><li><a href="#environment-variable-reference">Environment variable reference</a></li><li><a href="#which-guide-do-i-read">Which guide do I read?</a></li><li><a href="#existing-docs-not-duplicated-here">Existing docs (not duplicated here)</a></li><li><a href="#official-references">Official references</a></li></ul></nav>
+<p>Prices and free-tier limits change often. Always check the official pricing page before committing; an always-on bot worker may require a paid plan.</p></article><nav class="docs-toc" aria-label="On this page"><p class="docs-side-title">On this page</p><ul><li><a href="#architecture">Architecture</a></li><li><a href="#what-runs-where">What runs where</a></li><li><a href="#golden-rules">Golden rules</a></li><li><a href="#environment-variable-reference">Environment variable reference</a></li><li><a href="#which-guide-do-i-read">Which guide do I read?</a></li><li><a href="#existing-docs-not-duplicated-here">Existing docs (not duplicated here)</a></li><li><a href="#official-references">Official references</a></li></ul></nav>
 </main>
 <footer class="docs-footer wrap">
   <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.

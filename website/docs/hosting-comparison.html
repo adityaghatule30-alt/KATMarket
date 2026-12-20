@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hosting comparison — KAT Market Docs</title>
 <meta name="description" content="Netlify, Render, Railway, Docker VPS and bot-hosting.net.">
+<meta name="theme-color" content="#0b0714">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="KAT Market">
+<meta property="og:title" content="Hosting comparison — KAT Market Docs">
+<meta property="og:description" content="Netlify, Render, Railway, Docker VPS and bot-hosting.net.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="../docs.css">
 </head>
@@ -36,7 +43,7 @@
   </div>
 </header>
 <main id="main" class="wrap docs-layout">
-<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html" aria-current="page" class="active">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<nav class="docs-side" aria-label="Documentation"><p class="docs-side-title">Deployment docs</p><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html" aria-current="page" class="active">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
 <article class="docs-article"><h1 id="hosting-comparison-where-should-the-bot-run">Hosting Comparison — Where Should the Bot Run?</h1>
 <p>KAT Market has three kinds of parts, and they belong on different hosts:</p>
 <ul><li><strong>Website</strong> (<code>website/</code>, static) → Netlify. Always. See <a href="netlify.html">NETLIFY_DEPLOYMENT.md</a>.</li><li><strong>Bot</strong> (<code>python bot.py</code>, always-on) → exactly ONE of the hosts below.</li><li><strong>WhatsApp webhook</strong> (optional, needs public HTTPS) → a second service on the same platform as the bot, or behind a reverse proxy on a VPS.</li><li><strong>Database + storage</strong> → Neon (PostgreSQL + Object Storage), regardless of bot host. See <a href="database.html">DATABASE_DEPLOYMENT.md</a>.</li></ul>
@@ -62,7 +69,7 @@
 <h2 id="recommendation">Recommendation</h2>
 <ul><li><strong>Today:</strong> stay on bot-hosting.net; just don&#x27;t miss the 4-day renewal.</li><li><strong>When the renewal clicks get annoying:</strong> move the bot to Render (worker) or Railway — both deploy from the same GitHub repo with the config files already in V24. Pick based on current pricing and which dashboard you like.</li><li><strong>If you add WhatsApp:</strong> Render/Railway second service, or a VPS with the Caddy profile — either way the webhook needs public HTTPS.</li><li><strong>VPS</strong> only when you want the control and accept the admin work.</li></ul>
 <h2 id="moving-hosts-safely-any-direction">Moving hosts safely (any direction)</h2>
-<ol><li>Take a Neon backup branch (<a href="backup-recovery.html">BACKUP_RECOVERY.md</a>).</li><li>Set up the new host fully (env vars, build) but <strong>do not start the bot</strong>.</li><li>Run migrations explicitly if the new host uses <code>KAT_AUTO_MIGRATE=0</code>.</li><li>Stop the bot on the old host. Confirm it is offline in Discord.</li><li>Start the bot on the new host. Watch logs; test <code>/help</code> in Discord.</li><li>Keep the old host stopped. Never run both &quot;just to compare&quot;.</li></ol></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#the-options">The options</a></li><li><a href="#side-by-side">Side-by-side</a></li><li><a href="#recommendation">Recommendation</a></li><li><a href="#moving-hosts-safely-any-direction">Moving hosts safely (any direction)</a></li></ul></nav>
+<ol><li>Take a Neon backup branch (<a href="backup-recovery.html">BACKUP_RECOVERY.md</a>).</li><li>Set up the new host fully (env vars, build) but <strong>do not start the bot</strong>.</li><li>Run migrations explicitly if the new host uses <code>KAT_AUTO_MIGRATE=0</code>.</li><li>Stop the bot on the old host. Confirm it is offline in Discord.</li><li>Start the bot on the new host. Watch logs; test <code>/help</code> in Discord.</li><li>Keep the old host stopped. Never run both &quot;just to compare&quot;.</li></ol></article><nav class="docs-toc" aria-label="On this page"><p class="docs-side-title">On this page</p><ul><li><a href="#the-options">The options</a></li><li><a href="#side-by-side">Side-by-side</a></li><li><a href="#recommendation">Recommendation</a></li><li><a href="#moving-hosts-safely-any-direction">Moving hosts safely (any direction)</a></li></ul></nav>
 </main>
 <footer class="docs-footer wrap">
   <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.

@@ -4,44 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found — KAT Market</title>
-<meta name="description" content="This KAT Market page could not be found.">
-<style>
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1.5rem;color:#f4f0ff;
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    background:
-      radial-gradient(640px 380px at 15% 0%,rgba(139,92,246,.38),transparent 62%),
-      radial-gradient(560px 340px at 90% 10%,rgba(217,70,239,.22),transparent 60%),
-      linear-gradient(180deg,#120a22,#0b0714)}
-  main{max-width:560px;text-align:center;background:#17102b;border:1px solid rgba(167,139,250,.4);
-    border-radius:24px;padding:2.8rem 2rem;box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 32px rgba(139,92,246,.3)}
-  .code{font-size:4.2rem;font-weight:900;line-height:1;margin:0 0 .6rem;letter-spacing:-.03em;
-    background:linear-gradient(92deg,#a78bfa,#d946ef,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
-  h1{font-size:1.7rem;margin:0 0 .7rem}
-  p{color:#c4b8e6;line-height:1.6;margin:0 0 1.6rem}
-  a.btn{display:inline-block;background:linear-gradient(92deg,#8b5cf6,#d946ef);color:#fff;font-weight:800;
-    text-decoration:none;border-radius:14px;padding:.85rem 1.4rem;box-shadow:0 0 28px rgba(139,92,246,.5)}
-  a.btn:focus-visible{outline:3px solid #22d3ee;outline-offset:3px}
-  .brand{display:inline-flex;align-items:center;gap:.6rem;font-weight:900;font-size:1.1rem;margin-bottom:1.6rem}
-  .brand em{font-style:normal;color:#a78bfa}
-  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
+<meta name="description" content="This KAT Market page could not be found. Head back to the homepage or the deployment docs.">
+<meta name="theme-color" content="#0b0714">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<main>
-  <div class="brand">
-    <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <rect x="2" y="2" width="44" height="44" rx="13" fill="#8b5cf6"/>
-      <path d="M13 15l5 4a15 15 0 0 1 12 0l5-4-1.6 8.2A13 13 0 1 1 14.6 23.2L13 15z" fill="#fff"/>
-      <circle cx="19" cy="27" r="2" fill="#3b1470"/><circle cx="29" cy="27" r="2" fill="#3b1470"/>
-      <path d="M21.5 32.5q2.5 2 5 0" stroke="#3b1470" stroke-width="2" fill="none" stroke-linecap="round"/>
-    </svg>
-    <span>KAT <em>Market</em></span>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="/index.html" aria-label="KAT Market home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#logo-g)"/><path d="M10 22V10l7 6-7 6Zm9-12 6 12h-4.4L15 12.4V10h4Z" fill="#fff"/></svg>
+      <span>KAT <em>Market</em></span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="/index.html#features">Features</a>
+      <a href="/docs.html">Docs</a>
+      <a class="btn btn-primary btn-small js-invite" href="/index.html#how">Add to Discord</a>
+    </nav>
   </div>
-  <p class="code" aria-hidden="true">404</p>
-  <h1>Page not found</h1>
-  <p>This listing must have sold already — the page you're looking for doesn't exist on the KAT Market website.</p>
-  <a class="btn" href="/">Back to KAT Market home</a>
+</header>
+<main id="main">
+  <section aria-labelledby="nf-heading">
+    <div class="wrap">
+      <p class="eyebrow">404</p>
+      <h1 id="nf-heading">This listing has <span class="grad">already sold.</span></h1>
+      <p class="lead">The page you asked for does not exist — it may have moved in the website rebuild, though every old address was kept. Try the homepage or the docs.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/index.html">Go to homepage</a>
+        <a class="btn btn-secondary" href="/docs.html">Browse deployment docs</a>
+      </div>
+    </div>
+  </section>
 </main>
+<footer>
+  <div class="wrap footer-grid">
+    <p class="small">© <span id="year">2026</span> KAT Market. Not affiliated with Discord or Grand Mobile.</p>
+    <nav aria-label="Footer"><a href="/index.html#commands">Commands</a><a href="/docs.html">Docs</a></nav>
+  </div>
+</footer>
+<script src="/config.js"></script>
+<script src="/app.js"></script>
 </body>
 </html>

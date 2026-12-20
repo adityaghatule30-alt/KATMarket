@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Backup &amp; recovery — KAT Market Docs</title>
 <meta name="description" content="Neon restore, object storage and disaster recovery.">
+<meta name="theme-color" content="#0b0714">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="KAT Market">
+<meta property="og:title" content="Backup &amp; recovery — KAT Market Docs">
+<meta property="og:description" content="Neon restore, object storage and disaster recovery.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="../docs.css">
 </head>
@@ -36,7 +43,7 @@
   </div>
 </header>
 <main id="main" class="wrap docs-layout">
-<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html" aria-current="page" class="active">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<nav class="docs-side" aria-label="Documentation"><p class="docs-side-title">Deployment docs</p><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html" aria-current="page" class="active">Backup & recovery</a></li><li><a href="updates.html">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
 <article class="docs-article"><h1 id="backup-recovery-guide">Backup &amp; Recovery Guide</h1>
 <p>What needs backing up, in order of importance:</p>
 <ol><li><strong>Neon PostgreSQL database</strong> — listings, users, staff actions, audit history. This is the crown jewels.</li><li><strong>Neon Object Storage bucket <code>kat-market-media</code></strong> — listing/evidence images.</li><li><strong>Configuration</strong> — env var values (kept in your password manager, not in git), Discord server setup, host settings.</li><li><strong>Code</strong> — already in GitHub (<code>adityaghatule30-alt/KATMarket</code>); that is your code backup.</li></ol>
@@ -72,7 +79,7 @@
 <ol><li>Create a backup branch.</li><li>Point a <strong>local</strong> test run at a disposable branch (never production) and confirm the bot starts against restored data.</li><li>Confirm you can find every env var value in your password manager.</li><li>Time it. That is your realistic recovery time.</li></ol>
 <p>A backup you have never restored is a hope, not a backup.</p>
 <h2 id="common-failures">Common failures</h2>
-<ul><li><strong>Backup branch created after the bad migration:</strong> useless for that incident. Branch <em>before</em> deploying, every time.</li><li><strong>Restoring DB but not images (or vice versa):</strong> broken listings/orphans. Restore both from the same point in time.</li><li><strong>Two bots after recovery:</strong> old instance came back to life. Stop one; reset the token if you cannot control the old host.</li><li><strong>Backup files in git/website:</strong> they contain user data and possibly secrets. Move them to private storage and rotate anything exposed.</li></ul></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#database-backups-neon-branches">Database backups: Neon branches</a></li><li><a href="#storage-backups">Storage backups</a></li><li><a href="#configuration-backup">Configuration backup</a></li><li><a href="#recovery-scenarios">Recovery scenarios</a></li><li><a href="#restore-drill-do-this-once-calmly">Restore drill (do this once, calmly)</a></li><li><a href="#common-failures">Common failures</a></li></ul></nav>
+<ul><li><strong>Backup branch created after the bad migration:</strong> useless for that incident. Branch <em>before</em> deploying, every time.</li><li><strong>Restoring DB but not images (or vice versa):</strong> broken listings/orphans. Restore both from the same point in time.</li><li><strong>Two bots after recovery:</strong> old instance came back to life. Stop one; reset the token if you cannot control the old host.</li><li><strong>Backup files in git/website:</strong> they contain user data and possibly secrets. Move them to private storage and rotate anything exposed.</li></ul></article><nav class="docs-toc" aria-label="On this page"><p class="docs-side-title">On this page</p><ul><li><a href="#database-backups-neon-branches">Database backups: Neon branches</a></li><li><a href="#storage-backups">Storage backups</a></li><li><a href="#configuration-backup">Configuration backup</a></li><li><a href="#recovery-scenarios">Recovery scenarios</a></li><li><a href="#restore-drill-do-this-once-calmly">Restore drill (do this once, calmly)</a></li><li><a href="#common-failures">Common failures</a></li></ul></nav>
 </main>
 <footer class="docs-footer wrap">
   <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.

@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Updates &amp; rollback — KAT Market Docs</title>
 <meta name="description" content="Ship a new version safely and roll back if needed.">
+<meta name="theme-color" content="#0b0714">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="KAT Market">
+<meta property="og:title" content="Updates &amp; rollback — KAT Market Docs">
+<meta property="og:description" content="Ship a new version safely and roll back if needed.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../styles.css">
 <link rel="stylesheet" href="../docs.css">
 </head>
@@ -36,7 +43,7 @@
   </div>
 </header>
 <main id="main" class="wrap docs-layout">
-<nav class="docs-side" aria-label="Documentation"><h2>Deployment docs</h2><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html" aria-current="page" class="active">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
+<nav class="docs-side" aria-label="Documentation"><p class="docs-side-title">Deployment docs</p><ul><li><a href="index.html">Deployment overview</a></li><li><a href="hosting-comparison.html">Hosting comparison</a></li><li><a href="netlify.html">Netlify website</a></li><li><a href="github.html">GitHub deployment</a></li><li><a href="render.html">Render</a></li><li><a href="railway.html">Railway</a></li><li><a href="vps.html">Docker VPS</a></li><li><a href="discord-setup.html">Discord app setup</a></li><li><a href="database.html">Database & migrations</a></li><li><a href="whatsapp.html">WhatsApp</a></li><li><a href="security.html">Security</a></li><li><a href="backup-recovery.html">Backup & recovery</a></li><li><a href="updates.html" aria-current="page" class="active">Updates & rollback</a></li><li><a href="windows.html">Windows local setup</a></li></ul></nav>
 <article class="docs-article"><h1 id="update-guide">Update Guide</h1>
 <p>How to update a live KAT Market deployment to a new version without downtime surprises, duplicate bots, or unrecoverable migrations.</p>
 <p>Current live setup reminder: bot on <strong>bot-hosting.net</strong> (free tier, renewal click every 4 days), code in GitHub repo <code>adityaghatule30-alt/KATMarket</code>, database/storage on Neon, website on Netlify. The same procedure adapts to Render/Railway/VPS — differences are called out.</p>
@@ -79,7 +86,7 @@ git push</code></pre>
 <p>(Or redeploy the previous known-good deploy on Render/Railway/Netlify.)</p>
 <ol><li><strong>Database:</strong> if migrations were applied and the old code cannot run on the new schema, stop the bot and restore the pre-update Neon backup branch (<a href="backup-recovery.html">BACKUP_RECOVERY.md</a>).</li><li>Restart exactly one bot instance; run the verification checklist.</li><li>Investigate offline (local tests, disposable branch) before re-deploying.</li></ol>
 <h2 id="common-failures">Common failures</h2>
-<ul><li><strong>Bot crash-loops after update:</strong> read logs; usually a missing new env var or a migration that did not run. Fix forward quickly or roll back.</li><li><strong>Duplicate replies after update:</strong> an old instance is still running somewhere. Find and stop it; reset the token if you cannot.</li><li><strong>Commands missing/old:</strong> global propagation delay, or the deploy did not actually happen (check host deploy status and commit SHA).</li><li><strong>Images broken after update:</strong> check the four <code>AWS_*</code> vars and bucket name <code>kat-market-media</code> before changing code.</li><li><strong>Forgot the backup branch:</strong> stop, create one now (it still protects against further damage), and note the gap before proceeding.</li></ul></article><nav class="docs-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#before-you-start">Before you start</a></li><li><a href="#standard-update-procedure">Standard update procedure</a></li><li><a href="#verification-after-every-update">Verification after every update</a></li><li><a href="#rollback">Rollback</a></li><li><a href="#common-failures">Common failures</a></li></ul></nav>
+<ul><li><strong>Bot crash-loops after update:</strong> read logs; usually a missing new env var or a migration that did not run. Fix forward quickly or roll back.</li><li><strong>Duplicate replies after update:</strong> an old instance is still running somewhere. Find and stop it; reset the token if you cannot.</li><li><strong>Commands missing/old:</strong> global propagation delay, or the deploy did not actually happen (check host deploy status and commit SHA).</li><li><strong>Images broken after update:</strong> check the four <code>AWS_*</code> vars and bucket name <code>kat-market-media</code> before changing code.</li><li><strong>Forgot the backup branch:</strong> stop, create one now (it still protects against further damage), and note the gap before proceeding.</li></ul></article><nav class="docs-toc" aria-label="On this page"><p class="docs-side-title">On this page</p><ul><li><a href="#before-you-start">Before you start</a></li><li><a href="#standard-update-procedure">Standard update procedure</a></li><li><a href="#verification-after-every-update">Verification after every update</a></li><li><a href="#rollback">Rollback</a></li><li><a href="#common-failures">Common failures</a></li></ul></nav>
 </main>
 <footer class="docs-footer wrap">
   <p>KAT Market documentation — website on Netlify, bot on an always-on host, data on Neon.

@@ -191,7 +191,7 @@ def sidebar(active_slug, prefix):
         cur = ' aria-current="page" class="active"' if slug == active_slug else ""
         items.append(f'<li><a href="{prefix}{slug}.html"{cur}>{title}</a></li>')
     return ('<nav class="docs-side" aria-label="Documentation">'
-            "<h2>Deployment docs</h2><ul>" + "".join(items) + "</ul></nav>")
+            "<p class=\"docs-side-title\">Deployment docs</p><ul>" + "".join(items) + "</ul></nav>")
 
 
 def page(title, description, body, active_slug, prefix, root_prefix):
@@ -202,6 +202,13 @@ def page(title, description, body, active_slug, prefix, root_prefix):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} — KAT Market Docs</title>
 <meta name="description" content="{html.escape(description)}">
+<meta name="theme-color" content="#0b0714">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="KAT Market">
+<meta property="og:title" content="{html.escape(title)} — KAT Market Docs">
+<meta property="og:description" content="{html.escape(description)}">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="{root_prefix}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="{root_prefix}styles.css">
 <link rel="stylesheet" href="{root_prefix}docs.css">
 </head>
@@ -251,7 +258,7 @@ def main():
         toc_html = ""
         if toc:
             toc_html = ('<nav class="docs-toc" aria-label="On this page">'
-                        "<h2>On this page</h2><ul>" + "".join(
+                        "<p class=\"docs-side-title\">On this page</p><ul>" + "".join(
                             f'<li><a href="#{hid}">{html.escape(t)}</a></li>'
                             for hid, t in toc) + "</ul></nav>")
         body = (f'<article class="docs-article">{body_html}</article>'
@@ -261,7 +268,7 @@ def main():
         written.append(slug)
     cards = "".join(
         f'<a class="card docs-card" href="docs/{slug}.html">'
-        f"<h3>{title}</h3><p>{blurb}</p></a>"
+        f"<h2>{title}</h2><p>{blurb}</p></a>"
         for _f, slug, title, blurb in GUIDES)
     hub_body = (
         '<article class="docs-article"><p class="eyebrow">Documentation</p>'
