@@ -168,3 +168,9 @@ game-rule confirmation.
 Dynamic UPI QR (10/50/100, min 10, env-configured UPI),
 game-cash donations table, separate INR/GC leaderboards
 (confirmed only). Staff verification required.
+
+## V42 Premium Listings (2026-12-21)
+Packages Featured/Premium/Network/Spotlight, disabled with
+no prices until creator configures; campaigns table with
+payment reference uniqueness, sponsored labelling required,
+no bulk DM ads.
