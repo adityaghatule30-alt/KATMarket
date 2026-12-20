@@ -191,6 +191,29 @@ class MainView(KATView):
              ("Help", "❓", "Open `/help`.")])
 
 
+    @discord.ui.button(label="Security", emoji="🛡️", row=2)
+    async def security(self, interaction, button):
+        await self._section(
+            interaction, "🛡️ Security Center",
+            "Report scams safely. A report is not proof of "
+            "guilt — only staff-confirmed cases are public.",
+            [("Report a Scam", "🚨", "Use `/security report`."),
+             ("My Reports", "📋", "Use `/security my-reports`."),
+             ("Verified Records", "⛔",
+              "Use `/security scammers`."),
+             ("Safety Guide", "📚", "Use `/security guide`.")])
+
+    @discord.ui.button(label="Help", emoji="📚", row=2)
+    async def help_section(self, interaction, button):
+        await self._section(
+            interaction, "📚 Help",
+            "Open → Select → Fill → Preview → Confirm → Done.",
+            [("Guide", "📖", "Open `/guide`."),
+             ("Find a Record", "🔍",
+              "Use `/find record_id:KAT-DEAL-000001`."),
+             ("Apply for Server", "🌐", "Use `/apply`.")])
+
+
 class AddVehicleModal(KATModal,
                       title="Add Vehicle to Catalogue"):
     vehicle_name = discord.ui.TextInput(

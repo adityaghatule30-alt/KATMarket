@@ -104,3 +104,8 @@ permissions, /security admin + guide, anomaly alerts.
 ## V28 Access Control (2026-12-20)
 Applications, authorized_server_owners, delegations, transfers
 (0024), /apply /owner /creator-approve /owner-delegate.
+
+## V29 Interactive Experience (2026-12-20)
+/menu dashboard: Marketplace/Profile/Coins/Shop/Events/
+Notifications/Network/Community/Security/Help, Back/Home,
+shop select+confirm purchase, catalogue modal file upload.
