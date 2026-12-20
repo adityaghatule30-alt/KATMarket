@@ -154,3 +154,8 @@ never auto-alert.
 Central scammer_registry auto-added on CONFIRMED (unique
 per case), /kat Security -> Scammer List, alert DMs to
 subscribers. Cleared entries leave public list via status.
+
+## V39 Game Cash Exchange (2026-12-21, GATED OFF)
+1 coin = 100 GC, min 100, atomic debit, staff confirm/refund.
+Disabled via GAME_EXCHANGE pause until creator enables +
+game-rule confirmation.
