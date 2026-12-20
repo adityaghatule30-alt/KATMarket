@@ -3,368 +3,349 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KAT Market — Grand Mobile RP Marketplace for Discord</title>
-<meta name="description" content="KAT Market is a Discord marketplace bot for Grand Mobile RP communities: staff-approved listings, private evidence, permanent record IDs, KAT Network, coins, security, middleman deals, events and KAT AI.">
-<meta name="theme-color" content="#0b0714">
-<!-- Owner: replace YOUR-DOMAIN.example with the real domain in canonical,
-     og:url, robots.txt and sitemap.xml after choosing the Netlify domain. -->
-<link rel="canonical" href="https://YOUR-DOMAIN.example/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="KAT Market">
-<meta property="og:title" content="KAT Market — Grand Mobile RP Marketplace for Discord">
-<meta property="og:description" content="Staff-approved listings, private evidence, permanent record IDs and a full community economy — inside your Discord server.">
-<meta property="og:url" content="https://YOUR-DOMAIN.example/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="KAT Market — Grand Mobile RP Marketplace for Discord">
-<meta name="twitter:description" content="Staff-approved listings, private evidence, permanent record IDs and a full community economy — inside your Discord server.">
+<title>KAT Market — The Discord Marketplace for Grand Mobile RP</title>
+<meta name="description" content="KAT Market is a staff-approved Discord marketplace bot for Grand Mobile RP: cars, skins, houses, businesses and more — verified listings, permanent record IDs, anti-scam security and cross-server trading.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KAT Market — The Discord Marketplace for Grand Mobile RP">
+<meta property="og:description" content="Staff-approved listings, permanent IDs, anti-scam security and cross-server trading for Grand Mobile RP communities.">
+<meta name="twitter:card" content="summary">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"KAT Market",
-"applicationCategory":"BusinessApplication","operatingSystem":"Discord",
-"description":"Discord marketplace bot for Grand Mobile RP communities: staff-approved listings, private evidence, permanent record IDs, cross-server network, coins, security center, middleman deals, events and KAT AI."}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"KAT Market","applicationCategory":"BusinessApplication","operatingSystem":"Discord","description":"Staff-approved Discord marketplace bot for Grand Mobile RP communities."}
 </script>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to main content</a>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<!-- 1. Header / navigation -->
 <header class="site-header">
   <div class="wrap nav-bar">
-    <a class="logo" href="#home" aria-label="KAT Market home">
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#logo-g)"/><path d="M10 22V10l7 6-7 6Zm9-12 6 12h-4.4L15 12.4V10h4Z" fill="#fff"/></svg>
-      <span>KAT <em>Market</em></span>
-    </a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">Menu</button>
+    <a class="logo" href="#home" aria-label="KAT Market home"><span class="logo-mark" aria-hidden="true">K</span>KAT&nbsp;<em>Market</em></a>
+    <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav">Menu</button>
     <nav class="primary-nav" id="primary-nav" aria-label="Primary">
-      <a href="#home">Home</a>
       <a href="#features">Features</a>
-      <a href="#about">About</a>
+      <a href="#categories">Categories</a>
+      <a href="#how">Setup</a>
+      <a href="#commands">Commands</a>
+      <a href="#faq">FAQ</a>
       <a href="docs.html">Docs</a>
-      <a href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener noreferrer">Discord</a>
-      <a href="#contact">Contact</a>
-      <a class="btn btn-primary btn-small js-invite" href="#how">Add KAT Market to your server</a>
+      <a class="js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">Discord Server</a>
     </nav>
+    <a class="btn btn-primary btn-small nav-cta js-invite" href="https://discord.com/oauth2/authorize?client_id=1583500246388965542&amp;permissions=2147609680&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener">Add Bot</a>
   </div>
 </header>
 
 <main id="main">
-  <!-- 2. Hero -->
-  <section class="hero" id="home" aria-labelledby="hero-heading">
-    <div class="wrap">
-      <div class="hero-grid">
-        <div>
-          <p class="eyebrow">Grand Mobile RP · Discord marketplace</p>
-          <h1 id="hero-heading">Your roleplay market, <span class="grad">verified inside Discord.</span></h1>
-          <p class="lead">Cars, skins, houses, businesses and more — submitted with evidence, approved by your staff, recorded forever with a permanent KAT ID.</p>
-          <p class="lead">No screenshot chaos. No trust-me DMs.</p>
-          <div class="hero-cta">
-            <a class="btn btn-primary js-invite" href="#how">Add KAT Market to your server</a>
-            <a class="btn btn-secondary" href="#features">See how it works</a>
-          </div>
-          <p class="hero-note">One-click <code>/setup</code> onboarding · button dashboards with <code>/menu</code> · works across multiple servers</p>
-        </div>
-        <div class="mock glass" role="img" aria-label="Example KAT Market listing in Discord: a vehicle listing with permanent ID KAT-VEH-000145, pending verification badge, and staff Approve, Reject and View evidence buttons.">
-          <div class="mock-bar" aria-hidden="true">
-            <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
-            <span class="mock-channel"># vehicle-market</span>
-          </div>
-          <div class="mock-body" aria-hidden="true">
-            <div class="mock-msg">
-              <span class="mock-avatar">K</span>
-              <div>
-                <span class="mock-name">KAT Market</span><span class="mock-bot-tag">BOT</span><span class="mock-time">today</span>
-                <div>New listing submitted for staff review.</div>
-              </div>
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Live for Grand Mobile RP · Server 2</p>
+      <h1 id="hero-heading">Trade cars, skins &amp; houses — <span class="hl">without getting scammed.</span></h1>
+      <p class="lead">KAT Market is the staff-approved marketplace bot for Grand Mobile RP. Every listing is verified by staff, every deal gets a permanent record ID, and known scammers get flagged across every connected server.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary js-invite" href="https://discord.com/oauth2/authorize?client_id=1583500246388965542&amp;permissions=2147609680&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener">➕ Add KAT Market to your server</a>
+        <a class="btn btn-discord js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">💬 Join our Discord</a>
+      </div>
+      <p class="hero-note">Free to add · <strong>Least-privilege permissions</strong> (no Administrator) · One-click <strong>/setup</strong></p>
+    </div>
+
+    <div class="mock" aria-label="Example KAT Market listing">
+      <div class="mock-head"><span class="hash">#</span> kat-market-cars <span class="live">● LIVE</span></div>
+      <div class="mock-tabs" role="tablist" aria-label="Listing categories">
+        <button class="mock-tab" role="tab" aria-selected="true" data-cat="car">🚗 Cars</button>
+        <button class="mock-tab" role="tab" aria-selected="false" data-cat="skin">👕 Skins</button>
+        <button class="mock-tab" role="tab" aria-selected="false" data-cat="house">🏠 Houses</button>
+        <button class="mock-tab" role="tab" aria-selected="false" data-cat="business">🏢 Business</button>
+      </div>
+      <div class="mock-body">
+        <article class="listing">
+          <div class="listing-top">
+            <div>
+              <div class="id" id="mock-id">KAT-VEH-000145</div>
+              <h3 id="mock-title">BMW M4 Competition</h3>
             </div>
-            <div class="embed">
-              <div class="embed-id">KAT-VEH-000145</div>
-              <div class="embed-title">Benefactor Schafter V12</div>
-              <dl class="embed-fields">
-                <div><dt>Asking price</dt><dd>4,850,000</dd></div>
-                <div><dt>Previous owners</dt><dd>1</dd></div>
-                <div><dt>Status</dt><dd><span class="badge badge-pending">Pending verification</span></dd></div>
-                <div><dt>Evidence</dt><dd>Private · staff only</dd></div>
-              </dl>
-            </div>
-            <div class="mock-actions">
-              <span class="mock-btn mock-btn-approve">Approve</span>
-              <span class="mock-btn">Reject</span>
-              <span class="mock-btn">View evidence</span>
-            </div>
+            <span class="verified">✓ STAFF VERIFIED</span>
           </div>
-          <p class="mock-caption">Illustration of the staff-approval flow. Licence evidence is never published publicly.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. Social proof: real product facts only, no client logos or invented stats -->
-  <section class="proof" aria-labelledby="proof-heading">
-    <div class="wrap">
-      <h2 class="visually-hidden" id="proof-heading">KAT Market product facts</h2>
-      <div class="fact-strip">
-        <div class="fact glass"><strong>142</strong><span>slash commands, checked against the live command tree</span></div>
-        <div class="fact glass"><strong>5</strong><span>listing categories: cars, skins, houses, businesses, other</span></div>
-        <div class="fact glass"><strong>19</strong><span>modules: market, security, middleman, events, economy and more</span></div>
-        <div class="fact glass"><strong>Permanent IDs</strong><span>every record keeps its KAT ID for life, across servers</span></div>
-      </div>
-      <p class="small proof-note">Product facts from the shipped bot — not customer counts. KAT Market does not publish invented user or server numbers.</p>
-    </div>
-  </section>
-
-  <!-- 4. Core offerings -->
-  <section id="features" aria-labelledby="features-heading">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Core offerings</p>
-        <h2 id="features-heading">Three systems that run your whole market</h2>
-        <p class="lead">Listings, reach and records — one bot, one database, one permanent ID for everything.</p>
-      </div>
-      <div class="grid grid-3">
-        <article class="card glass">
-          <div class="card-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 17h14M6.5 17a2.5 2.5 0 1 0 0 .01M17.5 17a2.5 2.5 0 1 0 0 .01M4 17l1.5-6h13L20 17M7 11l1.5-4h7L17 11"/></svg></div>
-          <h3>Staff-Approved Marketplace</h3>
-          <p>Sellers submit cars, skins, houses, businesses and other items with private evidence.</p>
-          <p>Staff approve or reject with persistent buttons. Approval is atomic — a listing can never publish twice.</p>
-        </article>
-        <article class="card glass">
-          <div class="card-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.5 10.5 7-3M8.5 13.5l7 3"/></svg></div>
-          <h3>KAT Network</h3>
-          <p>Approved listings can syndicate across connected servers — only with seller consent.</p>
-          <p>Each server controls what it publishes and receives. Private evidence never travels.</p>
-        </article>
-        <article class="card glass">
-          <div class="card-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div>
-          <h3>Central HQ Registry</h3>
-          <p>Every listing, case, deal, event and server gets a permanent KAT ID, like <code>KAT-VEH-000145</code>.</p>
-          <p>IDs never change or get reused, so disputes, appeals and audits stay traceable.</p>
+          <dl>
+            <div><dt id="mock-k1">Mileage</dt><dd id="mock-v1">12,400 km</dd></div>
+            <div><dt id="mock-k2">Previous owners</dt><dd id="mock-v2">1</dd></div>
+            <div><dt>Seller</dt><dd id="mock-seller">@RacerKing</dd></div>
+            <div><dt>Price</dt><dd class="price" id="mock-price">$4,850,000</dd></div>
+          </dl>
+          <div class="mock-actions"><span>💬 Contact Seller</span><span>🤝 Middleman</span><span>❤️ Wishlist</span></div>
         </article>
       </div>
+      <div class="mock-foot"><span>Licence evidence checked privately by staff</span><span id="mock-foot-id">KAT-VEH-000145</span></div>
+    </div>
+  </div>
+</section>
 
-      <h3 class="subhead">Plus the community layer</h3>
-      <div class="grid grid-3 secondary-grid">
-        <article class="card glass card-small"><h3>KAT Coins &amp; shop</h3><p>Wallets, daily rewards, streaks, transfers, rewards shop, inventory and achievements on an immutable ledger.</p></article>
-        <article class="card glass card-small"><h3>Security Center</h3><p>Private scam reports, investigation workflow, appeals, and a public list of staff-confirmed cases only.</p></article>
-        <article class="card glass card-small"><h3>Middleman deals</h3><p>Verified middlemen, atomic assignment, private tickets and three-party confirmation.</p></article>
-        <article class="card glass card-small"><h3>Events &amp; auctions</h3><p>Host applications, registrations, reminders, giveaways and anti-snipe auctions.</p></article>
-        <article class="card glass card-small"><h3>KAT AI</h3><p>Answers with <code>/ask</code> from public data only. It can never approve or expose private records.</p></article>
-        <article class="card glass card-small"><h3>Button dashboards</h3><p><code>/menu</code> and <code>/home</code> open button-first dashboards, so members rarely memorise commands.</p></article>
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track" id="ticker-track">
+    <span><b>KAT-VEH-000145</b> BMW M4 · $4.85M · Verified</span>
+    <span><b>KAT-DEAL-000312</b> Middleman deal completed</span>
+    <span><b>KAT-CASE-000041</b> Scammer confirmed &amp; flagged</span>
+    <span><b>KAT-EVENT-000018</b> Car meet registrations open</span>
+    <span><b>KAT-TXN-001204</b> KAT Coins transferred</span>
+    <span><b>KAT-NET</b> Listing shared to partner servers</span>
+  </div>
+</div>
+
+<!-- PROOF -->
+<section class="section" aria-labelledby="proof-heading">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">Built, not promised</p>
+      <h2 id="proof-heading">Real numbers from the actual bot</h2>
+      <p>No invented user counts. These come straight from the running codebase.</p>
+    </div>
+    <div class="metrics">
+      <div class="metric reveal"><div class="num">140+</div><div class="lbl">Slash commands</div></div>
+      <div class="metric reveal"><div class="num">5</div><div class="lbl">Listing categories</div></div>
+      <div class="metric reveal"><div class="num">19</div><div class="lbl">Bot modules</div></div>
+      <div class="metric reveal"><div class="num">24/7</div><div class="lbl">Permanent record IDs</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section section-alt" id="features" aria-labelledby="features-heading">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">Core offerings</p>
+      <h2 id="features-heading">A marketplace with a security team built in</h2>
+      <p>Three systems work together so a listing is never just a screenshot and a promise.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card reveal">
+        <div class="icon" aria-hidden="true">🛡️</div>
+        <h3>Staff-Approved Marketplace</h3>
+        <p>Sellers submit with private evidence. Staff approve or reject with one click — only verified listings go public, and licence screenshots never do.</p>
+        <span class="tag">/sell · /market</span>
+      </article>
+      <article class="card reveal">
+        <div class="icon" aria-hidden="true">🌐</div>
+        <h3>KAT Network</h3>
+        <p>Approved listings can syndicate to partner servers with seller consent. One listing, many buyers — edits and sales sync everywhere automatically.</p>
+        <span class="tag">/network share</span>
+      </article>
+      <article class="card reveal">
+        <div class="icon" aria-hidden="true">🗂️</div>
+        <h3>Central HQ Registry</h3>
+        <p>Every vehicle, deal, ticket and case gets a permanent human ID like KAT-VEH-000145. Search any record instantly with visibility checks.</p>
+        <span class="tag">/find · /hq</span>
+      </article>
+      <article class="card reveal">
+        <div class="icon" aria-hidden="true">🚨</div>
+        <h3>Security Center</h3>
+        <p>Report scammers with private evidence. Only staff-confirmed cases reach the public list — a report alone never equals guilt.</p>
+        <span class="tag">/security report</span>
+      </article>
+      <article class="card reveal">
+        <div class="icon" aria-hidden="true">🤝</div>
+        <h3>Middleman Deals</h3>
+        <p>Approved middlemen, atomic assignment, private deal tickets and three-way confirmation before a sale is recorded as verified.</p>
+        <span class="tag">/middleman</span>
+      </article>
+      <article class="card reveal">
+        <div class="icon" aria-hidden="true">🪙</div>
+        <h3>KAT Coins, Shop &amp; Events</h3>
+        <p>Daily rewards, XP, achievements, a coin shop, giveaways, auctions and car meets — reasons to come back every day.</p>
+        <span class="tag">/daily · /shop · /events</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section" id="categories" aria-labelledby="categories-heading">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">What you can trade</p>
+      <h2 id="categories-heading">Five categories, one clean format</h2>
+      <p>Every category has its own form, evidence rules and staff review queue.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card cat-card reveal"><div class="emoji" aria-hidden="true">🚗</div><h3>Cars</h3><p>Catalogue-matched models with price history.</p><ul><li>Licence evidence, kept private</li><li>Owners &amp; mileage verified</li></ul></article>
+      <article class="card cat-card reveal"><div class="emoji" aria-hidden="true">👕</div><h3>Skins</h3><p>Name, ID, price and up to 10 images.</p><ul><li>Wishlist alerts on approval</li><li>Duplicate protection</li></ul></article>
+      <article class="card cat-card reveal"><div class="emoji" aria-hidden="true">🏠</div><h3>Houses &amp; Apartments</h3><p>Property number and asking price.</p><ul><li>House vs apartment distinction</li><li>Photo evidence reviewed</li></ul></article>
+      <article class="card cat-card reveal"><div class="emoji" aria-hidden="true">🏢</div><h3>Businesses</h3><p>10 business types with private profit proof.</p><ul><li>Profit evidence never public</li><li>Location-aware duplicates</li></ul></article>
+      <article class="card cat-card reveal"><div class="emoji" aria-hidden="true">📦</div><h3>Other Items</h3><p>Everything else worth trading.</p><ul><li>Same staff approval flow</li><li>Search &amp; My Listings</li></ul></article>
+      <article class="card cat-card reveal"><div class="emoji" aria-hidden="true">🔎</div><h3>Search &amp; Wishlist</h3><p>Find it before someone else does.</p><ul><li>15-day wishlist with DM alerts</li><li>Cross-server browse</li></ul></article>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="section section-alt" id="how" aria-labelledby="how-heading">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">Setup in minutes</p>
+      <h2 id="how-heading">From invite to first verified listing</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Add the bot</h3><p>Click <strong>Add Bot</strong> and pick your server. Least-privilege permissions — no Administrator needed.</p></div>
+      <div class="step reveal"><h3>Run one command</h3><p>Type <code>/setup</code> and KAT Market creates its channels, panels and review queues for you.</p></div>
+      <div class="step reveal"><h3>Assign your staff</h3><p>Pick reviewer roles with <code>/market_staff_setup</code>. Permissions fail closed — no role, no access.</p></div>
+      <div class="step reveal"><h3>Open the market</h3><p>Members tap <strong>Sell</strong>, staff approve with one click, verified listings go live instantly.</p></div>
+    </div>
+    <p style="margin-top:2rem" class="reveal">
+      <a class="btn btn-primary js-invite" href="https://discord.com/oauth2/authorize?client_id=1583500246388965542&amp;permissions=2147609680&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener">➕ Add KAT Market now</a>
+      <a class="btn btn-ghost" href="docs.html">Read the setup docs</a>
+    </p>
+  </div>
+</section>
+
+<!-- COMMANDS -->
+<section class="section" id="commands" aria-labelledby="commands-heading">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">Command explorer</p>
+      <h2 id="commands-heading">140+ commands. Start with these.</h2>
+      <p>Search the highlights — the full list lives in the docs.</p>
+    </div>
+    <input class="cmd-search" id="cmd-search" type="search" placeholder="Search commands… try “sell”, “coins”, “security”" aria-label="Search commands">
+    <div class="cmd-grid" id="cmd-grid">
+      <div class="cmd"><code>/setup</code><p>One-click server onboarding</p></div>
+      <div class="cmd"><code>/sell</code><p>Submit a listing for staff review</p></div>
+      <div class="cmd"><code>/market</code><p>Browse verified listings</p></div>
+      <div class="cmd"><code>/find</code><p>Look up any KAT record ID</p></div>
+      <div class="cmd"><code>/daily</code><p>Claim daily KAT Coins</p></div>
+      <div class="cmd"><code>/shop</code><p>Spend coins on perks &amp; badges</p></div>
+      <div class="cmd"><code>/security report</code><p>Report a scammer privately</p></div>
+      <div class="cmd"><code>/middleman</code><p>Safe deals with approved middlemen</p></div>
+      <div class="cmd"><code>/wishlist</code><p>Get DM'd when your item lists</p></div>
+      <div class="cmd"><code>/events</code><p>Giveaways, auctions &amp; car meets</p></div>
+      <div class="cmd"><code>/profile</code><p>Your trader card, XP &amp; reputation</p></div>
+      <div class="cmd"><code>/ask</code><p>KAT AI answers from public listings</p></div>
+    </div>
+    <p class="cmd-empty" id="cmd-empty">No match in the highlights — check the <a href="docs.html">full command docs</a>.</p>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section section-alt" id="about" aria-labelledby="about-heading">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">Why KAT Market</p>
+      <h2 id="about-heading">Built for one community, properly</h2>
+      <p>Generic economy bots don't know what a vehicle licence screenshot is. KAT Market was designed around Grand Mobile RP trading from day one: exact listing fields, private evidence, staff verification, permanent IDs and an audit trail for every decision. Money features stay gated until they're reviewed — safety first, always.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card reveal"><h3>🔒 Private by design</h3><p>Evidence, phone numbers and profit proof are staff-only. Public listings show only what buyers need.</p></article>
+      <article class="card reveal"><h3>🧾 Every action audited</h3><p>Approvals, rejections, deals and cases are recorded permanently. Disputes get resolved with receipts.</p></article>
+      <article class="card reveal"><h3>👑 Owner-controlled</h3><p>Server owners are registered and authorised by the Global Creator. Delegated staff can never seize ownership.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" id="testimonials" aria-labelledby="testimonials-heading">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">Community voices</p>
+      <h2 id="testimonials-heading">What traders say</h2>
+    </div>
+    <div class="grid grid-3">
+      <article class="card reveal"><p class="quote">Sold my car in one evening. Staff verified it, buyer used a middleman, zero drama.</p><p class="who">[Placeholder name] · Car seller</p><span class="placeholder-badge">Placeholder — replace me</span></article>
+      <article class="card reveal"><p class="quote">The wishlist DM caught a rare skin listing before it sold. Best feature in the server.</p><p class="who">[Placeholder name] · Skin collector</p><span class="placeholder-badge">Placeholder — replace me</span></article>
+      <article class="card reveal"><p class="quote">Scammer list actually works. Checked a seller, saw a confirmed case, walked away safe.</p><p class="who">[Placeholder name] · Buyer</p><span class="placeholder-badge">Placeholder — replace me</span></article>
+    </div>
+  </div>
+</section>
+
+<!-- HOSTING -->
+<section class="section section-alt" id="hosting" aria-labelledby="hosting-heading">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">Under the hood</p>
+      <h2 id="hosting-heading">Production-grade, documented end to end</h2>
+      <p>Python + discord.py, Neon PostgreSQL, object storage for evidence, durable job queues and idempotent everything. Full deployment guides for bot-hosting, Render, Railway and Docker VPS are in the docs.</p>
+    </div>
+    <p class="reveal"><a class="btn btn-ghost" href="docs.html">📚 Open documentation</a></p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq" aria-labelledby="faq-heading">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">FAQ</p>
+      <h2 id="faq-heading">Questions, answered straight</h2>
+    </div>
+    <details class="reveal"><summary>Is KAT Market free?</summary><p>Yes. Adding the bot and running the marketplace is free. KAT Coins are earned in-server; coin purchase pricing is not enabled.</p></details>
+    <details class="reveal"><summary>Does the bot need Administrator?</summary><p>No. The invite link requests only the permissions the bot actually uses — view/send messages, embeds, attachments, manage messages and channels for setup, and slash commands.</p></details>
+    <details class="reveal"><summary>How do I get KAT Market in my server?</summary><p>Click <strong>Add Bot</strong>, choose your server, then run <code>/setup</code>. Server owners are registered through the <code>/apply</code> flow approved by the Global Creator.</p></details>
+    <details class="reveal"><summary>What if someone scams me?</summary><p>Use <code>/security report</code> with your evidence. Staff investigate; confirmed scammers are flagged publicly and across partner servers. Use a middleman for big deals.</p></details>
+    <details class="reveal"><summary>Where do I get help?</summary><p>Join the <a class="js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">KAT Market Discord server</a> or use the contact form below.</p></details>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="section section-alt" id="contact" aria-labelledby="contact-heading">
+  <div class="wrap contact-grid">
+    <div class="reveal">
+      <p class="kicker">Contact</p>
+      <h2 id="contact-heading" style="font-size:clamp(1.8rem,3.6vw,2.6rem);margin:.4rem 0 .7rem">Talk to the KAT Market team</h2>
+      <p style="color:var(--text-2)">Fastest reply is in our Discord. For partnership or server-owner applications, use the form or join the server and run <code>/apply</code>.</p>
+      <div class="contact-links">
+        <a class="js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">💬 Join the Discord server <span>discord.gg/jEPJ9PzMfu →</span></a>
+        <a class="js-invite" href="https://discord.com/oauth2/authorize?client_id=1583500246388965542&amp;permissions=2147609680&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener">➕ Add the bot to your server <span>Invite →</span></a>
+        <a href="docs.html">📚 Documentation <span>Guides →</span></a>
       </div>
     </div>
-  </section>
+    <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="contact-form" class="reveal">
+      <input type="hidden" name="form-name" value="contact">
+      <p class="hp"><label>Don't fill this in: <input name="bot-field"></label></p>
+      <div class="field"><label for="contact-name">Name</label><input id="contact-name" name="name" type="text" required autocomplete="name" placeholder="Your name / Discord username"></div>
+      <div class="field"><label for="contact-email">Email</label><input id="contact-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+      <div class="field"><label for="contact-message">Message</label><textarea id="contact-message" name="message" required placeholder="Partnership, support, feedback…"></textarea></div>
+      <button class="btn btn-primary" type="submit">Send message</button>
+      <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
 
-  <!-- 5. About / value proposition -->
-  <section id="about" aria-labelledby="about-heading">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">About KAT Market</p>
-        <h2 id="about-heading">Why not a generic market bot?</h2>
-        <p class="lead">Generic bots post listings. KAT Market runs the trust layer around them.</p>
-      </div>
-      <div class="grid grid-2">
-        <article class="card glass"><h3>Evidence stays private</h3><p>Licence screenshots and proof go to staff-only review and private storage. The public post shows approved details and its KAT ID — nothing else.</p></article>
-        <article class="card glass"><h3>Approval cannot double-fire</h3><p>Staff decisions, daily claims, purchases, middleman assignment and bids are claimed atomically in the database. Two clicks, one outcome.</p></article>
-        <article class="card glass"><h3>Records outlive the post</h3><p>Permanent IDs and append-only audit history mean a deleted message never deletes the truth about a listing, case or deal.</p></article>
-        <article class="card glass"><h3>Setup is a wizard, not a wiki</h3><p>Invite, run <code>/setup</code>, select channels and staff roles, test, finish. Least-privilege permissions — never Administrator.</p></article>
-      </div>
-
-      <div id="hq" class="hq-block">
-        <h3>Central HQ, in practice</h3>
-        <p class="lead">Staff can trace any record across servers and across time. That is what makes disputes, appeals and audits actually resolvable.</p>
-        <div class="id-chips" aria-label="Example permanent record IDs">
-          <span class="id-chip">KAT-VEH-000145</span>
-          <span class="id-chip">KAT-SKN-000312</span>
-          <span class="id-chip">KAT-HSE-000078</span>
-          <span class="id-chip">KAT-CASE-000041</span>
-          <span class="id-chip">KAT-DEAL-000209</span>
-        </div>
-      </div>
-
-      <div id="how" class="how-block">
-        <h3>Live in your server in five steps</h3>
-        <ol class="steps">
-          <li><strong>Invite</strong>Add the bot to your server with the invite link.</li>
-          <li><strong>Run <code>/setup</code></strong>The onboarding wizard registers your server.</li>
-          <li><strong>Select</strong>Pick listing, review and log channels plus staff roles.</li>
-          <li><strong>Test</strong>The wizard verifies channels and permissions for you.</li>
-          <li><strong>Finish</strong>Members list with <code>/market</code>; staff approve from review.</li>
-        </ol>
+<!-- CTA -->
+<section class="section" aria-labelledby="cta-heading">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <h2 id="cta-heading">Your server's market opens today.</h2>
+      <p>Add KAT Market, run /setup, and let staff-verified trading replace screenshot chaos.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary js-invite" href="https://discord.com/oauth2/authorize?client_id=1583500246388965542&amp;permissions=2147609680&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener">➕ Add KAT Market to your server</a>
+        <a class="btn btn-discord js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">💬 Join our Discord</a>
       </div>
     </div>
-  </section>
-
-  <section id="commands" aria-labelledby="commands-heading">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Commands</p>
-        <h2 id="commands-heading">142 slash commands, grouped the way members think</h2>
-        <p class="lead">A preview — the full checked list lives in the repository documentation.</p>
-      </div>
-      <div class="cmd-groups">
-        <div class="card glass cmd-group"><h3>Marketplace</h3><ul class="cmd-list">
-          <li><code>/market</code> open the market</li><li><code>/menu</code> button dashboard</li>
-          <li><code>/catalogue search</code> vehicle catalogue</li><li><code>/wishlist add</code> track a vehicle</li></ul></div>
-        <div class="card glass cmd-group"><h3>Economy</h3><ul class="cmd-list">
-          <li><code>/daily</code> claim daily coins</li><li><code>/coins wallet</code> balance &amp; streak</li>
-          <li><code>/shop</code> rewards shop</li><li><code>/profile</code> your KAT profile</li></ul></div>
-        <div class="card glass cmd-group"><h3>Trust &amp; safety</h3><ul class="cmd-list">
-          <li><code>/security report</code> report a scam privately</li><li><code>/security scammers</code> confirmed list</li>
-          <li><code>/middleman request</code> start a safe deal</li><li><code>/support submit</code> report an issue</li></ul></div>
-        <div class="card glass cmd-group"><h3>Network</h3><ul class="cmd-list">
-          <li><code>/network join</code> connect your server</li><li><code>/network browse</code> cross-server listings</li>
-          <li><code>/network share</code> syndicate a listing</li><li><code>/servers</code> connected communities</li></ul></div>
-        <div class="card glass cmd-group"><h3>Events &amp; community</h3><ul class="cmd-list">
-          <li><code>/event list</code> upcoming events</li><li><code>/event bid</code> auction bidding</li>
-          <li><code>/community hub</code> tickets, ads, donations</li><li><code>/ask</code> ask KAT AI</li></ul></div>
-        <div class="card glass cmd-group"><h3>Staff &amp; setup</h3><ul class="cmd-list">
-          <li><code>/setup</code> onboarding wizard</li><li><code>/staff-center</code> staff dashboard</li>
-          <li><code>/set dashboard</code> configuration</li><li><code>/ops health</code> system health</li></ul></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="hosting" aria-labelledby="hosting-heading">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Hosting</p>
-        <h2 id="hosting-heading">How KAT Market is hosted — honestly</h2>
-        <p class="lead">Two different jobs, two different homes. The guides cover each path step by step.</p>
-      </div>
-      <div class="split">
-        <article class="card glass">
-          <h3>This website — Netlify</h3>
-          <p>Static pages and documentation. Fast, free to publish, nothing to maintain.</p>
-          <ul><li>Drag-and-drop zip or GitHub-connected deploy</li><li>No build step, no secrets, no database</li><li>Custom domain with automatic HTTPS</li></ul>
-          <p style="margin-top:1rem"><a href="docs/netlify.html">Netlify deployment guide</a></p>
-        </article>
-        <article class="card glass">
-          <h3>The bot — an always-on host</h3>
-          <p>A Discord bot holds a live gateway connection, so it runs as one always-on process — never on Netlify, and never duplicated.</p>
-          <ul><li>Render Background Worker, Railway, or Docker VPS</li><li>Neon PostgreSQL + object storage for data and evidence</li><li>Optional WhatsApp webhook as a separate service</li></ul>
-          <p style="margin-top:1rem"><a href="docs/hosting-comparison.html">Compare hosting options</a></p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. Testimonials: placeholders, clearly labelled -->
-  <section id="testimonials" aria-labelledby="testimonials-heading">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Testimonials</p>
-        <h2 id="testimonials-heading">What server owners say</h2>
-        <p class="lead">These cards are placeholders. Replace each one with a real, permissioned review before launch — KAT Market does not invent testimonials.</p>
-      </div>
-      <div class="grid grid-3">
-        <figure class="card glass testimonial">
-          <span class="badge badge-placeholder">Placeholder — replace with a real review</span>
-          <blockquote>“[Sample format: one or two sentences about what changed in your server after adding KAT Market.]”</blockquote>
-          <figcaption><strong>[Server Owner Name]</strong><span>[Server name · role]</span></figcaption>
-        </figure>
-        <figure class="card glass testimonial">
-          <span class="badge badge-placeholder">Placeholder — replace with a real review</span>
-          <blockquote>“[Sample format: what staff approval or permanent IDs fixed for your team.]”</blockquote>
-          <figcaption><strong>[Staff Member Name]</strong><span>[Server name · role]</span></figcaption>
-        </figure>
-        <figure class="card glass testimonial">
-          <span class="badge badge-placeholder">Placeholder — replace with a real review</span>
-          <blockquote>“[Sample format: how members use the market, network or events day to day.]”</blockquote>
-          <figcaption><strong>[Community Member Name]</strong><span>[Server name · role]</span></figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section id="faq" class="faq" aria-labelledby="faq-heading">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">FAQ</p>
-        <h2 id="faq-heading">Common questions</h2>
-      </div>
-      <details><summary>Is seller evidence public?</summary>
-        <p>No. Licence screenshots and other proof go to a private staff review channel and private storage. The public listing only shows the approved details and its permanent KAT ID.</p></details>
-      <details><summary>Can two staff approve the same listing?</summary>
-        <p>No. Approval claims the listing atomically in the database, so simultaneous clicks publish exactly once. The same protection covers daily claims, shop purchases, middleman assignment and auction bids.</p></details>
-      <details><summary>Does KAT Market handle real money?</summary>
-        <p>Real-cash marketplace features, fees and coin cash-out are gated off and stay off until explicitly approved with legal, payment and game-rule review. KAT Coins are a community economy, not a currency.</p></details>
-      <details><summary>Can one bot serve several servers?</summary>
-        <p>Yes. Commands register globally, each server configures its own channels and staff roles, and KAT Network can syndicate approved listings between connected servers with seller consent.</p></details>
-      <details><summary>What permissions does the bot need?</summary>
-        <p>Least-privilege permissions only — never Administrator. The Discord setup guide lists exactly what the code uses and how to generate the invite.</p></details>
-    </div>
-  </section>
-
-  <!-- 7. Contact -->
-  <section id="contact" aria-labelledby="contact-heading">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Contact</p>
-        <h2 id="contact-heading">Talk to the KAT Market team</h2>
-        <p class="lead">Questions about adding the bot, hosting, or the network? Send a message — or <a href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener noreferrer">join our Discord server</a> and use <code>/support submit</code>.</p>
-      </div>
-      <div class="split contact-split">
-        <!-- Netlify Forms: detected at deploy time when hosted on Netlify.
-             Submissions appear in Netlify dashboard > Forms. The form does
-             not deliver anywhere when opened as a local file. -->
-        <form class="card glass contact-form" name="contact" method="POST"
-              data-netlify="true" netlify-honeypot="bot-field" action="#contact">
-          <input type="hidden" name="form-name" value="contact">
-          <p class="honeypot" aria-hidden="true">
-            <label>Do not fill this in: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
-          </p>
-          <div class="field">
-            <label for="contact-name">Name</label>
-            <input id="contact-name" name="name" type="text" autocomplete="name" required>
-          </div>
-          <div class="field">
-            <label for="contact-email">Email</label>
-            <input id="contact-email" name="email" type="email" autocomplete="email" required>
-          </div>
-          <div class="field">
-            <label for="contact-message">Message</label>
-            <textarea id="contact-message" name="message" rows="5" required></textarea>
-          </div>
-          <button class="btn btn-primary" type="submit">Send message</button>
-          <p class="small form-status" id="form-status" role="status" aria-live="polite"></p>
-          <p class="small">Delivered via Netlify Forms when this site is hosted on Netlify. Please do not send passwords, tokens or private evidence here.</p>
-        </form>
-        <div class="card glass">
-          <h3>KAT Market</h3>
-          <p>A Grand Mobile RP community project: a Discord marketplace bot with staff approval, a cross-server network and a central HQ registry.</p>
-          <ul class="contact-links">
-            <li><a href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener noreferrer">Join the KAT Market Discord server</a></li>
-            <li><a href="docs.html">Documentation &amp; deployment guides</a></li>
-            <li><a href="#commands">Command preview</a></li>
-            <li><a href="https://github.com/adityaghatule30-alt/KATMarket" target="_blank" rel="noopener noreferrer">GitHub repository</a></li>
-            <li><a href="docs/hosting-comparison.html">Hosting comparison</a></li>
-            <li><a href="docs/discord-setup.html">Discord setup guide</a></li>
-          </ul>
-          <div class="hero-cta">
-            <a class="btn btn-primary js-invite" href="#how">Add KAT Market to your server</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  </div>
+</section>
 </main>
 
-<footer>
-  <div class="wrap footer-grid">
-    <div>
-      <p><strong>KAT Market</strong> — Grand Mobile RP marketplace for Discord.</p>
-      <p class="small">© <span id="year">2026</span> KAT Market. Not affiliated with Discord or Grand Mobile.</p>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="#home"><span class="logo-mark" aria-hidden="true">K</span>KAT&nbsp;<em>Market</em></a>
+        <p style="color:var(--text-2)">The staff-approved Discord marketplace for Grand Mobile RP communities.</p>
+      </div>
+      <nav aria-label="Product"><h3>Product</h3><ul>
+        <li><a href="#features">Features</a></li><li><a href="#categories">Categories</a></li>
+        <li><a href="#commands">Commands</a></li><li><a href="#how">Setup</a></li>
+      </ul></nav>
+      <nav aria-label="Resources"><h3>Resources</h3><ul>
+        <li><a href="docs.html">Documentation</a></li><li><a href="#faq">FAQ</a></li>
+        <li><a href="#hosting">Hosting</a></li><li><a href="#contact">Contact</a></li>
+      </ul></nav>
+      <nav aria-label="Community"><h3>Community</h3><ul>
+        <li><a class="js-invite" href="https://discord.com/oauth2/authorize?client_id=1583500246388965542&amp;permissions=2147609680&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener">Add Bot</a></li>
+        <li><a class="js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">Discord Server</a></li>
+      </ul></nav>
     </div>
-    <nav aria-label="Footer">
-      <a href="#home">Home</a>
-      <a href="#features">Features</a>
-      <a href="#about">About</a>
-      <a href="docs.html">Docs</a>
-      <a href="#contact">Contact</a>
-      <a href="https://github.com/adityaghatule30-alt/KATMarket" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </nav>
+    <p class="footer-note">© <span id="year">2026</span> KAT Market. Not affiliated with Discord Inc. or Grand Mobile. Trade safe — always verify, always use a middleman for big deals.</p>
   </div>
 </footer>
+
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>
