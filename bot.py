@@ -51,6 +51,18 @@ class KATMarket(commands.Bot):
         self.loaded_extensions = []
 
     async def setup_hook(self):
+        # Apply pending migrations automatically so hosted
+        # deployments (bot-hosting) never run against a stale
+        # schema. Idempotent; already-applied files are skipped.
+        try:
+            from kat_market.database.migrate import apply_migrations
+            applied = await apply_migrations()
+            print(f"[KAT] Migrations up to date "
+                  f"({len(applied)} applied now).")
+        except Exception:
+            logger.exception(
+                "[KAT] Auto-migration failed; continuing startup. "
+                "Run: python -m kat_market.database.migrate")
         # Connect Neon first.
         await initialize_database()
         print("[KAT] Connected to Neon PostgreSQL.")
