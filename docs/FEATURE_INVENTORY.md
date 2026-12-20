@@ -174,3 +174,7 @@ Packages Featured/Premium/Network/Spotlight, disabled with
 no prices until creator configures; campaigns table with
 payment reference uniqueness, sponsored labelling required,
 no bulk DM ads.
+
+## V43 Commercial Revenue (2026-12-21)
+Plans + revenue_ledger + server_subscriptions (0033),
+disabled/no prices until creator configures.
