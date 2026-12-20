@@ -57,3 +57,8 @@ catalogue seeded idempotently (migration 0016) fixing
 "Shop item not found" (guild-scoped, never seeded); atomic
 purchases, receipts KAT-COIN-000001, inventory equip/use, refunds
 via compensating ledger, ECONOMY_MANAGE shop admin.
+
+## V18 Experience overhaul (2026-12-20)
+Home dashboard /home, /daily, /achievements, /staff-center,
+RPG XP (idempotent xp_events, anti-farm), 10 seeded achievements,
+personality greetings/empty states, DESIGN_SYSTEM.md.

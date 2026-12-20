@@ -67,3 +67,25 @@ def paginate(items, page=0, per_page=8):
     pages = max(1, (len(items) + per_page - 1) // per_page)
     page = max(0, min(page, pages - 1))
     return items[page * per_page:(page + 1) * per_page], page, pages
+
+import random as _random
+
+GREETINGS = [
+    "Meow! Welcome back. 🐱",
+    "The marketplace is waiting!",
+    "Nice to see you, trader!",
+    "Your inventory is looking good.",
+]
+EMPTY_STATES = {
+    "cars": "No cars found. Maybe the perfect ride hasn't arrived yet. 🚗",
+    "generic": "No items found. Even the cats couldn't find this one. 🐾",
+    "shop": "Oops! I couldn't find that shop item. 🐾 Try browsing `/shop`.",
+}
+
+
+def greeting():
+    return _random.choice(GREETINGS)
+
+
+def empty_state(kind="generic"):
+    return EMPTY_STATES.get(kind, EMPTY_STATES["generic"])
