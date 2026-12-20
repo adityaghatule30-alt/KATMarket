@@ -325,6 +325,40 @@ class Security(commands.Cog):
                     exclude_guild_id=interaction.guild_id)
             except Exception:
                 pass
+            # Scammer alert DMs: reporter + Global Creator(s).
+            try:
+                from kat_market.services import notifications
+                from kat_market.services.access_control import (
+                    global_creator_ids)
+                alert_title = "🚨 Scammer Alert — Confirmed"
+                alert_body = (
+                    f"Case KAT-CASE-{case_id:06d} confirmed by "
+                    f"staff. Accused: "
+                    f"<@{row.get('accused_discord_id')}>. "
+                    "Avoid trading with this account. "
+                    "Check /kat → Security → Verified Records.")
+                recipients = set(global_creator_ids())
+                try:
+                    subs = await get_pool().fetch(
+                        "SELECT user_discord_id FROM "
+                        "security_alert_subscribers")
+                    recipients.update(
+                        r["user_discord_id"] for r in subs)
+                except Exception:
+                    pass
+                if row.get("reporter_discord_id"):
+                    recipients.add(str(row["reporter_discord_id"]))
+                for recipient in recipients:
+                    await notifications.notify(
+                        get_pool(),
+                        guild_id=interaction.guild_id,
+                        recipient_discord_id=int(recipient),
+                        category="SECURITY",
+                        title=alert_title, body=alert_body,
+                        idempotency_key=(
+                            f"scam-alert:{case_id}:{recipient}"))
+            except Exception:
+                pass
         await interaction.followup.send(
             f"✅ Case #{case_id} → "
             f"{STATUS_LABEL.get(row['status'], row['status'])}. "

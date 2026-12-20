@@ -144,3 +144,8 @@ checked, recorded KAT-ANN ID). No mass mentions by default.
 ## V36 Announcement Images (2026-12-21)
 Optional banner/thumbnail upload, validated (magic bytes),
 text-only always works, preview shows image.
+
+## V37 Global Scammer Alerts (2026-12-21)
+Opt-in subscribers (/kat Security), confirmed-case DM to
+subscribers+reporter+creator, deduped idempotency, reports
+never auto-alert.

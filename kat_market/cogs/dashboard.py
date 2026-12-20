@@ -204,15 +204,15 @@ class MainView(KATView):
 
     @discord.ui.button(label="Security", emoji="🛡️", row=2)
     async def security(self, interaction, button):
-        await self._section(
-            interaction, "🛡️ Security Center",
-            "Report scams safely. A report is not proof of "
-            "guilt — only staff-confirmed cases are public.",
-            [("Report a Scam", "🚨", "Use `/security report`."),
-             ("My Reports", "📋", "Use `/security my-reports`."),
-             ("Verified Records", "⛔",
-              "Use `/security scammers`."),
-             ("Safety Guide", "📚", "Use `/security guide`.")])
+        await safe_edit_message(
+            interaction,
+            embed=ui.embed(
+                "🛡️ Security Center",
+                "Report scams safely. A report is not proof "
+                "of guilt — only staff-confirmed cases are "
+                "public. Subscribe to get 🚨 scammer alert "
+                "DMs for confirmed cases."),
+            view=SecurityAlertsView())
 
     @discord.ui.button(label="Help", emoji="📚", row=2)
     async def help_section(self, interaction, button):
@@ -404,6 +404,42 @@ class EventsView(BackView):
                            "\n".join(lines)
                            or "No events yet. Host one!"),
             view=EventsView())
+
+
+class SecurityAlertsView(BackView):
+    @discord.ui.button(label="Subscribe to Scammer Alerts",
+                       emoji="🚨",
+                       style=discord.ButtonStyle.success)
+    async def subscribe(self, interaction, button):
+        await safe_defer(interaction, ephemeral=False)
+        async with get_pool().acquire() as conn:
+            await conn.execute(
+                "INSERT INTO security_alert_subscribers "
+                "(user_discord_id, guild_id) VALUES ($1,$2) "
+                "ON CONFLICT (user_discord_id) DO NOTHING",
+                str(interaction.user.id),
+                str(interaction.guild_id))
+        await safe_edit_original(
+            interaction,
+            embed=ui.success(
+                "Subscribed 🚨",
+                "You'll get a DM when staff confirm a "
+                "scammer. One alert per case, no spam."),
+            view=SecurityAlertsView())
+
+    @discord.ui.button(label="Unsubscribe", emoji="🔕")
+    async def unsubscribe(self, interaction, button):
+        await safe_defer(interaction, ephemeral=False)
+        async with get_pool().acquire() as conn:
+            await conn.execute(
+                "DELETE FROM security_alert_subscribers "
+                "WHERE user_discord_id=$1",
+                str(interaction.user.id))
+        await safe_edit_original(
+            interaction,
+            embed=ui.info("Unsubscribed",
+                          "Scammer alert DMs off."),
+            view=SecurityAlertsView())
 
 
 class Dashboard(commands.Cog):
