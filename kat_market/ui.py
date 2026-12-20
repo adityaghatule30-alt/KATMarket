@@ -1,0 +1,69 @@
+"""KAT Market design system (V17): one visual language everywhere."""
+
+import discord
+
+VIOLET = discord.Colour.from_rgb(139, 92, 246)
+DEEP_PURPLE = discord.Colour.from_rgb(76, 29, 149)
+GOLD = discord.Colour.from_rgb(245, 197, 66)
+GREEN = discord.Colour.from_rgb(46, 204, 113)
+RED = discord.Colour.from_rgb(231, 76, 60)
+GREY = discord.Colour.from_rgb(99, 110, 114)
+FOOTER = "🐱 KAT Market • Premium Gaming Marketplace"
+
+THEMES = {
+    "violet": VIOLET, "neon": discord.Colour.from_rgb(0, 255, 200),
+    "royal": GOLD, "dark_elite": discord.Colour.from_rgb(30, 30, 40),
+    "default": VIOLET,
+}
+
+
+def embed(title, description=None, colour=VIOLET, thumbnail=None,
+          image=None):
+    result = discord.Embed(title=title, description=description,
+                           colour=colour)
+    result.set_footer(text=FOOTER)
+    if thumbnail:
+        result.set_thumbnail(url=thumbnail)
+    if image:
+        result.set_image(url=image)
+    return result
+
+
+def success(title, description=None):
+    return embed(f"✅ {title}", description, GREEN)
+
+
+def error(title, description=None):
+    return embed(f"❌ {title}", description, RED)
+
+
+def info(title, description=None):
+    return embed(f"ℹ️ {title}", description, VIOLET)
+
+
+def dashboard(title, description, fields):
+    result = embed(title, description, VIOLET)
+    for name, value, inline in fields:
+        result.add_field(name=name, value=value, inline=inline)
+    return result
+
+
+def xp_bar(xp, level=None, width=12):
+    """Level = sqrt(xp/100); bar shows progress to next level."""
+    import math
+    lvl = level if level is not None else int(math.sqrt(max(xp, 0) / 100)) + 1
+    current_floor = 100 * (lvl - 1) ** 2
+    next_floor = 100 * lvl ** 2
+    span = max(next_floor - current_floor, 1)
+    filled = min(width, int(width * (xp - current_floor) / span))
+    return lvl, "▰" * filled + "▱" * (width - filled), next_floor - xp
+
+
+def coins(amount):
+    return f"🪙 {int(amount):,} KAT Coins"
+
+
+def paginate(items, page=0, per_page=8):
+    pages = max(1, (len(items) + per_page - 1) // per_page)
+    page = max(0, min(page, pages - 1))
+    return items[page * per_page:(page + 1) * per_page], page, pages

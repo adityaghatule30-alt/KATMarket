@@ -155,3 +155,9 @@ tokens, connection strings, or `.env` contents.
 - [ ] Global admin approves both; settings AUTO/AUTO both
 - [ ] Approve car in A, seller `/network share` -> mirror in B
 - [ ] I'm Interested from B -> seller DM; mark sold -> mirror SOLD
+
+## V17 checks
+- [ ] /shop shows 12 starter products with balance
+- [ ] /shop-buy violet_theme -> confirm -> receipt
+- [ ] /inventory-equip applies theme; /profile shows it
+- [ ] /coins buy violet_theme no longer "not found"

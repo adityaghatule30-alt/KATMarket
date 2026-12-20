@@ -49,3 +49,11 @@ Implemented in code, 69 tests pass on disposable PostgreSQL incl.
 19 three-guild network tests covering the 20 spec checks.
 Migration 0015. Not production-proven until disposable Neon branch
 + live Discord distribution test. Money remains gated.
+
+## V17 UI/UX + Shop + Profile (2026-12-20)
+Design system kat_market/ui.py (violet identity); premium profile
+with sections/stats/privacy/customisation; global starter shop
+catalogue seeded idempotently (migration 0016) fixing
+"Shop item not found" (guild-scoped, never seeded); atomic
+purchases, receipts KAT-COIN-000001, inventory equip/use, refunds
+via compensating ledger, ECONOMY_MANAGE shop admin.

@@ -71,103 +71,34 @@ class General(commands.Cog):
 
     @app_commands.command(
         name="profile",
-        description="View your KAT Market profile."
+        description="Your premium KAT Market profile."
     )
-    async def profile(self, interaction: discord.Interaction):
-
-        await interaction.response.defer(
-            ephemeral=True,
-            thinking=True
-        )
-
+    @app_commands.guild_only()
+    async def profile(self, interaction: discord.Interaction,
+                      user: discord.User = None):
+        target = user or interaction.user
+        await interaction.response.defer(ephemeral=True, thinking=True)
         try:
-            await ensure_member_profile(
-                interaction.user,
-                interaction.guild_id
-            )
-
-            pool = get_pool()
-
-            row = await pool.fetchrow(
-                """
-                SELECT
-                    discord_user_id,
-                    kat_member_code,
-                    username,
-                    global_name,
-                    account_status,
-                    reputation_points,
-                    created_at
-                FROM member_profiles
-                WHERE discord_user_id = $1
-                """,
-                str(interaction.user.id)
-            )
-
-            if row is None:
+            await ensure_member_profile(target, interaction.guild_id)
+            from kat_market.cogs.shop_ui import (
+                ProfileView, profile_embed)
+            from kat_market.services import profile as ps
+            data = await ps.profile_data(
+                get_pool(), guild_id=interaction.guild_id,
+                user_discord_id=target.id)
+            if target.id != interaction.user.id and not (
+                    data["custom"].get("is_public", True)):
                 await interaction.followup.send(
-                    "⚠️ Could not find your profile.",
-                    ephemeral=True
-                )
+                    "This profile is private.", ephemeral=True)
                 return
-
-            display_name = (
-                row["global_name"]
-                or row["username"]
-                or interaction.user.name
-            )
-
-            embed = discord.Embed(
-                title="🐱 KAT MARKET — MEMBER PROFILE",
-                color=discord.Color.blurple()
-            )
-
-            embed.set_thumbnail(
-                url=interaction.user.display_avatar.url
-            )
-
-            embed.add_field(
-                name="Member",
-                value=display_name,
-                inline=True
-            )
-
-            embed.add_field(
-                name="Member Code",
-                value=f"`{row['kat_member_code']}`",
-                inline=True
-            )
-
-            embed.add_field(
-                name="Reputation",
-                value=str(row["reputation_points"]),
-                inline=True
-            )
-
-            embed.add_field(
-                name="Account Status",
-                value=str(row["account_status"]),
-                inline=True
-            )
-
-            embed.add_field(
-                name="Registered",
-                value=f"<t:{int(row['created_at'].timestamp())}:D>",
-                inline=True
-            )
-
             await interaction.followup.send(
-                embed=embed,
-                ephemeral=True
-            )
-
+                embed=profile_embed(target, data),
+                view=ProfileView(target), ephemeral=True)
         except Exception:
             logger.exception("[KAT] Profile command failed")
-
             await interaction.followup.send(
-                "⚠️ Could not load your profile. Please try again.",
-                ephemeral=True
-            )
+                "Could not load profile. Please try again.",
+                ephemeral=True)
 
     # -------------------------
     # CONNECTED SERVERS COMMAND

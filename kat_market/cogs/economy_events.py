@@ -171,7 +171,7 @@ class EconomyEvents(commands.Cog):
     @app_commands.guild_only()
     async def shop(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True, thinking=True)
-        items = await economy.list_shop(
+        items = await __import__('kat_market.services.shop', fromlist=['list_products']).list_products(
             get_pool(), guild_id=interaction.guild_id)
         lines = [
             f"**#{i['id']} {i['name']}** — {i['price_coins']:,} coins"
@@ -188,20 +188,22 @@ class EconomyEvents(commands.Cog):
     @coins.command(name="buy", description="Buy a shop item with coins.")
     @app_commands.guild_only()
     async def buy(
-        self, interaction: discord.Interaction, item_id: int
+        self, interaction: discord.Interaction, item_id: str
     ):
         await interaction.response.defer(ephemeral=True, thinking=True)
         try:
-            await economy.buy_shop_item(
+            from kat_market.services import shop as _shop
+            await _shop.buy(
                 get_pool(), guild_id=interaction.guild_id,
-                user_discord_id=interaction.user.id, item_id=item_id,
+                user_discord_id=interaction.user.id,
+                identifier=item_id,
                 idempotency_key=f"shop:{secrets.token_hex(10)}")
         except ValueError as error:
             await interaction.followup.send(
                 f"⚠️ {error}", ephemeral=True)
             return
         await interaction.followup.send(
-            "✅ Purchased! Check `/coins inventory`.", ephemeral=True)
+            "✅ Purchased! Check `/inventory`.", ephemeral=True)
 
     @coins.command(name="inventory", description="Your inventory.")
     @app_commands.guild_only()

@@ -276,8 +276,9 @@ async def redeem_code(pool, *, guild_id, user_discord_id, code):
 async def list_shop(pool, *, guild_id):
     async with pool.acquire() as connection:
         rows = await connection.fetch(
-            "SELECT * FROM shop_items WHERE guild_id=$1 "
-            "AND is_active=TRUE ORDER BY price_coins",
+            "SELECT * FROM shop_items WHERE (guild_id IS NULL "
+            "OR guild_id=$1) AND status='ACTIVE' "
+            "ORDER BY price_coins",
             str(guild_id))
     return [dict(r) for r in rows]
 
@@ -302,8 +303,9 @@ async def buy_shop_item(pool, *, guild_id, user_discord_id, item_id,
     async with pool.acquire() as connection:
         async with connection.transaction():
             item = await connection.fetchrow(
-                "SELECT * FROM shop_items WHERE id=$1 AND guild_id=$2 "
-                "AND is_active=TRUE", item_id, str(guild_id))
+                "SELECT * FROM shop_items WHERE id=$1 AND "
+                "(guild_id IS NULL OR guild_id=$2) "
+                "AND status='ACTIVE'", item_id, str(guild_id))
             if item is None:
                 raise ValueError("Shop item not found.")
             ledger, applied = await _apply(
