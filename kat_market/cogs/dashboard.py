@@ -1,0 +1,303 @@
+"""Button-first KAT dashboard (V22). /menu is the main entry;
+existing commands remain as compatibility shortcuts."""
+
+import discord
+from discord import app_commands
+from discord.ext import commands
+
+from kat_market import ui
+from kat_market.database.connection import get_pool
+from kat_market.services import catalogue as catalogue_service
+from kat_market.services import shop as shop_service
+from kat_market.services.economy import get_wallet
+
+
+def main_embed(user):
+    return ui.embed(
+        "🐱 Welcome to KAT Market!",
+        f"{ui.greeting()}\nTap a button — no commands to memorise.",
+        thumbnail=user.display_avatar.url if user.display_avatar
+        else None)
+
+
+class BackView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=600)
+
+    @discord.ui.button(label="Back", emoji="⬅️")
+    async def back(self, interaction, button):
+        await interaction.response.edit_message(
+            embed=main_embed(interaction.user), view=MainView())
+
+    @discord.ui.button(label="Home", emoji="🏠")
+    async def home(self, interaction, button):
+        await interaction.response.edit_message(
+            embed=main_embed(interaction.user), view=MainView())
+
+
+class SectionView(BackView):
+    def __init__(self, buttons):
+        super().__init__()
+        for label, emoji, hint in buttons:
+            btn = discord.ui.Button(label=label, emoji=emoji)
+
+            async def callback(interaction, hint=hint):
+                await interaction.response.send_message(
+                    hint, ephemeral=True)
+
+            btn.callback = callback
+            self.add_item(btn)
+
+
+class ShopView(BackView):
+    def __init__(self, products):
+        super().__init__()
+        options = [
+            discord.SelectOption(
+                label=p["name"][:100],
+                value=p.get("product_key") or str(p["id"]),
+                description=f"{p['price_coins']:,} KAT Coins")
+            for p in products[:25]]
+        if options:
+            select = discord.ui.Select(
+                placeholder="Select a shop item", options=options)
+            select.callback = self._selected
+            self.add_item(select)
+
+    async def _selected(self, interaction):
+        from kat_market.cogs.shop_ui import BuyConfirmView
+        product_key = interaction.data["values"][0]
+        pool = get_pool()
+        item = await shop_service.get_product(
+            pool, guild_id=interaction.guild_id,
+            identifier=product_key)
+        wallet = await get_wallet(
+            pool, guild_id=interaction.guild_id,
+            user_discord_id=interaction.user.id)
+        embed = ui.embed(
+            f"{item.get('icon') or '🎁'} {item['name']}",
+            f"{item.get('description') or ''}\n"
+            f"**Price:** {ui.coins(item['price_coins'])}\n"
+            f"**Your balance:** {ui.coins(wallet['balance'])}")
+        await interaction.response.edit_message(
+            embed=embed,
+            view=BuyConfirmView(item, interaction.guild_id,
+                                interaction.user.id))
+
+
+class MainView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=600)
+
+    async def _section(self, interaction, title, description,
+                       buttons):
+        await interaction.response.edit_message(
+            embed=ui.embed(title, description),
+            view=SectionView(buttons))
+
+    @discord.ui.button(label="Marketplace", emoji="🛒",
+                       style=discord.ButtonStyle.primary, row=0)
+    async def marketplace(self, interaction, button):
+        await self._section(
+            interaction, "🛒 Marketplace",
+            "Choose a category. Selling is guided step-by-step; "
+            "licence evidence stays private.",
+            [("Cars", "🚗", "Open `/market` → Cars → Sell a Car."),
+             ("Skins", "👕", "Open `/market` → Skins."),
+             ("Houses", "🏠", "Open `/market` → Houses & Apartments."),
+             ("Businesses", "🏬", "Open `/market` → Businesses."),
+             ("Other Items", "📦", "Open `/market` → Other Items."),
+             ("Search", "🔍", "Use `/network search` or category search."),
+             ("Wishlist", "❤️", "Use `/wishlist list`."),
+             ("My Listings", "📋", "Use `/market` → My Listings.")])
+
+    @discord.ui.button(label="My Profile", emoji="👤", row=0)
+    async def profile(self, interaction, button):
+        await self._section(
+            interaction, "👤 My Profile",
+            "Your gaming identity card.",
+            [("Profile Card", "🐱", "Open `/profile`."),
+             ("Inventory", "🎒", "Open `/inventory`."),
+             ("Achievements", "🏅", "Open `/achievements`."),
+             ("Customise", "🎨", "Use `/profile-customise`.")])
+
+    @discord.ui.button(label="KAT Coins", emoji="🪙", row=0)
+    async def coins(self, interaction, button):
+        wallet = await get_wallet(
+            get_pool(), guild_id=interaction.guild_id,
+            user_discord_id=interaction.user.id)
+        await self._section(
+            interaction, "🪙 KAT Coins",
+            f"Balance: **{ui.coins(wallet['balance'])}**\n"
+            f"🔥 Streak: {wallet.get('daily_streak') or 0}",
+            [("Daily Reward", "🎁", "Claim with `/daily`."),
+             ("Transfer", "💸", "Use `/coins transfer`."),
+             ("History", "🧾", "Use `/notifications history`.")])
+
+    @discord.ui.button(label="Shop", emoji="🛍️",
+                       style=discord.ButtonStyle.success, row=1)
+    async def shop(self, interaction, button):
+        products = await shop_service.list_products(
+            get_pool(), guild_id=interaction.guild_id)
+        lines = [
+            f"{p.get('icon') or '🎁'} **{p['name']}** — "
+            f"{ui.coins(p['price_coins'])}" for p in products[:12]]
+        await interaction.response.edit_message(
+            embed=ui.embed(
+                "🛍️ KAT Coins Shop",
+                "\n".join(lines) + "\n\nSelect an item below:"),
+            view=ShopView(products))
+
+    @discord.ui.button(label="Events", emoji="🎉", row=1)
+    async def events(self, interaction, button):
+        await self._section(
+            interaction, "🎉 Events",
+            "Missions, competitions and giveaways.",
+            [("Upcoming", "📅", "Use `/event list`."),
+             ("Giveaway", "🎁", "Enter with `/giveaway-enter`."),
+             ("Host", "🎤", "Use `/event host`.")])
+
+    @discord.ui.button(label="Notifications", emoji="📬", row=1)
+    async def notifications(self, interaction, button):
+        await self._section(
+            interaction, "📬 Notifications",
+            "Control your DMs.",
+            [("Preferences", "🔔",
+              "Open `/notifications preferences`."),
+             ("History", "📬", "Open `/notifications history`.")])
+
+    @discord.ui.button(label="KAT Network", emoji="🌐", row=2)
+    async def network(self, interaction, button):
+        await self._section(
+            interaction, "🌐 KAT Network",
+            "Listings across connected servers.",
+            [("Browse", "🔍", "Use `/network browse`."),
+             ("Search", "🔎", "Use `/network search`."),
+             ("My Inquiries", "📨", "Use `/network inquiries`.")])
+
+    @discord.ui.button(label="Community & Help", emoji="💜", row=2)
+    async def community(self, interaction, button):
+        await self._section(
+            interaction, "💜 Community & Help",
+            "Need a hand? We got you.",
+            [("Community Hub", "🏠", "Open `/community hub`."),
+             ("Support Ticket", "🎫", "Use `/community ticket`."),
+             ("Guide", "📚", "Open `/guide`."),
+             ("Help", "❓", "Open `/help`.")])
+
+
+class AddVehicleModal(discord.ui.Modal,
+                      title="Add Vehicle to Catalogue"):
+    vehicle_name = discord.ui.TextInput(
+        label="Vehicle name", placeholder="e.g. BMW M5",
+        required=True, max_length=160)
+    state_price = discord.ui.TextInput(
+        label="Vehicle's official state price",
+        placeholder="e.g. 1500000", required=True)
+    alias = discord.ui.TextInput(
+        label="Alias (optional)", required=False, max_length=160)
+    image_label = discord.ui.Label(
+        text="Reference car image (required)",
+        description="Shared catalogue image, not ownership proof.",
+        component=discord.ui.FileUpload(required=True,
+                                        max_values=1))
+
+    async def on_submit(self, interaction):
+        await interaction.response.defer(ephemeral=True,
+                                         thinking=True)
+        try:
+            price = int(str(self.state_price.value).replace(",", ""))
+            if price <= 0:
+                raise ValueError("State price must be positive.")
+            uploads = self.image_label.component.values
+            if not uploads:
+                raise ValueError("Reference image is required.")
+            attachment = uploads[0]
+            pool = get_pool()
+            entry, conflict = await catalogue_service.\
+                get_or_create_catalogue(
+                    pool, guild_id=interaction.guild_id,
+                    name=str(self.vehicle_name.value),
+                    state_price=price,
+                    actor_discord_id=interaction.user.id)
+            if conflict:
+                entry = await catalogue_service.\
+                    staff_correct_catalogue(
+                        pool, guild_id=interaction.guild_id,
+                        catalogue_id=entry["id"],
+                        actor_discord_id=interaction.user.id,
+                        state_price=price)
+            if self.alias.value:
+                await catalogue_service.add_alias(
+                    pool, guild_id=interaction.guild_id,
+                    catalogue_id=entry["id"],
+                    alias=str(self.alias.value),
+                    actor_discord_id=interaction.user.id)
+            entry = await catalogue_service.set_reference_image(
+                pool, catalogue_id=entry["id"],
+                guild_id=interaction.guild_id,
+                filename=attachment.filename,
+                content_type=attachment.content_type,
+                data=await attachment.read(),
+                actor_discord_id=interaction.user.id)
+        except (ValueError, TypeError) as exc:
+            await interaction.followup.send(
+                embed=ui.error("Could not add vehicle", str(exc)),
+                ephemeral=True)
+            return
+        await interaction.followup.send(
+            embed=ui.success(
+                "Vehicle added 🚗",
+                f"**#{entry['id']} {entry['name']}** — "
+                f"reference image saved permanently."),
+            ephemeral=True)
+
+
+class CatalogueView(BackView):
+    @discord.ui.button(label="Add Vehicle", emoji="➕",
+                       style=discord.ButtonStyle.success)
+    async def add(self, interaction, button):
+        await interaction.response.send_modal(AddVehicleModal())
+
+    @discord.ui.button(label="Browse Catalogue", emoji="📖")
+    async def browse(self, interaction, button):
+        rows = await catalogue_service.search_catalogue(
+            get_pool(), guild_id=interaction.guild_id, query="")
+        lines = [
+            f"**#{r['id']} {r['name']}** — "
+            f"${int(r['state_price']):,}" if r.get("state_price")
+            else f"**#{r['id']} {r['name']}**"
+            for r in rows]
+        await interaction.response.edit_message(
+            embed=ui.embed("📖 Vehicle Catalogue",
+                           "\n".join(lines)
+                           or "No vehicles yet."),
+            view=CatalogueView())
+
+
+class Dashboard(commands.Cog):
+    def __init__(self, bot):
+        self.bot = bot
+
+    @app_commands.command(
+        name="menu", description="🐱 KAT Market main menu")
+    @app_commands.guild_only()
+    async def menu(self, interaction):
+        await interaction.response.send_message(
+            embed=main_embed(interaction.user), view=MainView(),
+            ephemeral=True)
+
+    @app_commands.command(
+        name="catalogue-dashboard",
+        description="🚗 Catalogue dashboard")
+    @app_commands.guild_only()
+    async def catalogue_dashboard(self, interaction):
+        await interaction.response.send_message(
+            embed=ui.embed(
+                "🚗 Vehicle Catalogue",
+                "Add, browse and manage reference vehicles."),
+            view=CatalogueView(), ephemeral=True)
+
+
+async def setup(bot):
+    await bot.add_cog(Dashboard(bot))

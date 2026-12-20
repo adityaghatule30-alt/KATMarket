@@ -85,6 +85,7 @@ class KATMarket(commands.Bot):
             "kat_market.cogs.experience",
             "kat_market.cogs.notifications",
             "kat_market.cogs.set_config",
+            "kat_market.cogs.dashboard",
             # Staff approval buttons/commands. Loaded after the
             # marketplace cog; re-registers pending review views
             # from Neon in cog_load.

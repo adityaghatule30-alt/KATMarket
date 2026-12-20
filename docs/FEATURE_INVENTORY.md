@@ -79,3 +79,10 @@ magic/size), stored in Neon Object Storage at
 catalogue/vehicles/{id}/reference-image.*, metadata + history,
 /catalogue view + replace-image. Reference image != ownership
 proof; seller licence stays private on listings.
+
+## V22 Button UX (2026-12-20)
+/menu main dashboard (Marketplace/Profile/Coins/Shop/Events/
+Notifications/Network/Community), Back/Home navigation, shop
+product select + confirmation, /catalogue-dashboard with modal
+FileUpload (discord.py 2.7 Label+FileUpload) add vehicle.
+Existing commands retained as shortcuts; none removed.
