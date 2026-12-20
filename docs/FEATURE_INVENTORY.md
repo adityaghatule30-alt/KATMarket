@@ -66,3 +66,9 @@ personality greetings/empty states, DESIGN_SYSTEM.md.
 ## V19 Notifications (2026-12-20)
 Central notification service + DM worker, preferences/history/admin,
 giveaway create/enter/end/claim with winner DM + coin prize.
+
+## V20 Central Admin (2026-12-20)
+/set dashboard|channels|admin-server|admin-review|status|test|reset
+with Discord channel selects; one central Admin Server (global
+owner only); vehicle review routing to central when configured,
+publication stays local; config audit log.

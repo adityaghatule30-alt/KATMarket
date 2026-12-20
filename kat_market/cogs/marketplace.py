@@ -444,16 +444,38 @@ class VehicleEvidenceModal(discord.ui.Modal):
             review_channel_id = channels.get("VEHICLE_REVIEW")
             listings_channel_id = channels.get("VEHICLE_LISTINGS")
 
-            if not review_channel_id or not listings_channel_id:
+            if not listings_channel_id:
                 raise ValueError(
                     "Marketplace channels are not configured. "
-                    "An administrator must run /market_setup first."
+                    "An administrator must run /set channels first."
                 )
 
-            review_channel, listings_channel = await asyncio.gather(
-                resolve_text_channel(guild, review_channel_id),
-                resolve_text_channel(guild, listings_channel_id),
-            )
+            listings_channel = await resolve_text_channel(
+                guild, listings_channel_id)
+            # Central Admin routing (V20): if configured, review
+            # card goes to the central Admin Server; publication
+            # stays in this guild's listings channel.
+            review_channel = None
+            try:
+                from kat_market.services import central_admin
+                route = await central_admin.resolve_review_channel(
+                    pool, category="CARS")
+                if route and route.get("channel_id"):
+                    admin_guild = interaction.client.get_guild(
+                        route["admin_guild_id"])
+                    if admin_guild is not None:
+                        review_channel = await resolve_text_channel(
+                            admin_guild, str(route["channel_id"]))
+            except Exception:
+                review_channel = None
+            if review_channel is None:
+                if not review_channel_id:
+                    raise ValueError(
+                        "No review channel configured locally or "
+                        "centrally. Run /set channels or configure "
+                        "the central Admin Server.")
+                review_channel = await resolve_text_channel(
+                    guild, review_channel_id)
 
             # Channel privacy and permissions are managed manually in Discord.
 
