@@ -159,3 +159,7 @@ subscribers. Cleared entries leave public list via status.
 1 coin = 100 GC, min 100, atomic debit, staff confirm/refund.
 Disabled via GAME_EXCHANGE pause until creator enables +
 game-rule confirmation.
+
+## V40 Contribution Rewards (2026-12-21)
+100 KAT catalogue contribution, 50 KAT approved car listing
+(auto on approval), idempotent ledger keys, no double-pay.

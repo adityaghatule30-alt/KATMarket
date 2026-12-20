@@ -421,6 +421,17 @@ async def decide_listing(
                 str(reviewer_discord_id),
             )
 
+    if decision == DECISION_APPROVED:
+        # 50 KAT approved-listing reward (idempotent).
+        try:
+            from kat_market.services.rewards import (
+                award_approved_listing)
+            await award_approved_listing(
+                pool, guild_id=guild_id,
+                user_discord_id=listing.get("seller_discord_id"),
+                listing_id=listing_id)
+        except Exception:
+            logger.exception("Listing reward failed")
     logger.info(
         "[KAT] Vehicle listing %s %s by reviewer %s",
         listing_id,
