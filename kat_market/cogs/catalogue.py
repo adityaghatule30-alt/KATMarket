@@ -22,6 +22,8 @@ from kat_market.services.catalogue import (
     staff_correct_catalogue,
 )
 from kat_market.services.staff_permissions import has_permission
+from kat_market.utils.interactions import (
+    safe_defer)
 
 logger = logging.getLogger("kat_market.catalogue_cog")
 
@@ -93,7 +95,7 @@ class Catalogue(commands.Cog):
     async def catalogue_search(
         self, interaction: discord.Interaction, query: str = ""
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             rows = await search_catalogue(
                 get_pool(), guild_id=interaction.guild_id, query=query)
@@ -131,7 +133,7 @@ class Catalogue(commands.Cog):
         state_price: int, image: discord.Attachment,
         alias: Optional[str] = None,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -174,7 +176,7 @@ class Catalogue(commands.Cog):
     @app_commands.guild_only()
     async def catalogue_view(
         self, interaction: discord.Interaction, query: str):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         rows = await search_catalogue(
             get_pool(), guild_id=interaction.guild_id,
             query=query, limit=1)
@@ -213,7 +215,7 @@ class Catalogue(commands.Cog):
     async def catalogue_replace_image(
         self, interaction: discord.Interaction, catalogue_id: int,
         image: discord.Attachment):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -242,7 +244,7 @@ class Catalogue(commands.Cog):
         self, interaction: discord.Interaction, vehicle: str,
         max_price: Optional[int] = None,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             entry = await add_wishlist(
                 get_pool(), guild_id=interaction.guild_id,
@@ -262,7 +264,7 @@ class Catalogue(commands.Cog):
         name="list", description="Show your wishlist.")
     @app_commands.guild_only()
     async def wishlist_list(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         rows = await list_wishlist(
             get_pool(), guild_id=interaction.guild_id,
             user_discord_id=interaction.user.id)
@@ -285,7 +287,7 @@ class Catalogue(commands.Cog):
     async def wishlist_remove(
         self, interaction: discord.Interaction, entry_id: int
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         removed = await remove_wishlist(
             get_pool(), guild_id=interaction.guild_id,
             user_discord_id=interaction.user.id, entry_id=entry_id)
@@ -299,7 +301,7 @@ class Catalogue(commands.Cog):
     async def wishlist_renew(
         self, interaction: discord.Interaction, entry_id: int
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             entry = await renew_wishlist(
                 get_pool(), guild_id=interaction.guild_id,

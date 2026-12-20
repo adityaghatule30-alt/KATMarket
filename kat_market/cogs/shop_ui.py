@@ -12,15 +12,13 @@ from kat_market.services import profile as profile_service
 from kat_market.services import shop as shop_service
 from kat_market.services.economy import get_wallet
 from kat_market.services.staff_permissions import has_permission
+from kat_market.utils.interactions import (
+    KATView, safe_defer, safe_edit_original, safe_error)
 
 
 async def _deny(interaction, message):
-    embed = ui.error("Something went wrong", message)
-    if interaction.response.is_done():
-        await interaction.followup.send(embed=embed, ephemeral=True)
-    else:
-        await interaction.response.send_message(
-            embed=embed, ephemeral=True)
+    await safe_error(
+        interaction, embed=ui.error("Something went wrong", message))
 
 
 def profile_embed(user, data, section="Overview"):
@@ -81,16 +79,17 @@ def profile_embed(user, data, section="Overview"):
     return embed
 
 
-class ProfileView(discord.ui.View):
+class ProfileView(KATView):
     def __init__(self, user):
         super().__init__(timeout=600)
         self.user = user
 
     async def _show(self, interaction, section):
+        await safe_defer(interaction, ephemeral=False, thinking=False)
         data = await profile_service.profile_data(
             get_pool(), guild_id=interaction.guild_id,
             user_discord_id=self.user.id)
-        await interaction.response.edit_message(
+        await safe_edit_original(interaction, 
             embed=profile_embed(self.user, data, section),
             view=self)
 
@@ -119,7 +118,7 @@ class ProfileView(discord.ui.View):
             ephemeral=True)
 
 
-class BuyConfirmView(discord.ui.View):
+class BuyConfirmView(KATView):
     def __init__(self, product, guild_id, user_id):
         super().__init__(timeout=180)
         self.product = product
@@ -130,6 +129,7 @@ class BuyConfirmView(discord.ui.View):
     @discord.ui.button(label="Confirm Purchase", emoji="✅",
                        style=discord.ButtonStyle.success)
     async def confirm(self, interaction, button):
+        await safe_defer(interaction, ephemeral=False, thinking=False)
         if interaction.user.id != self.user_id:
             return await _deny(interaction, "Not your purchase.")
         try:
@@ -149,7 +149,7 @@ class BuyConfirmView(discord.ui.View):
             f"**Remaining Balance:** "
             f"{ui.coins(result['balance_after'])}\n"
             "Equip it from `/inventory`.")
-        await interaction.response.edit_message(
+        await safe_edit_original(interaction, 
             embed=embed, view=None)
 
     @discord.ui.button(label="Cancel", emoji="✖️",
@@ -169,6 +169,7 @@ class ShopUI(commands.Cog):
     @app_commands.describe(category="Filter by category")
     async def shop(self, interaction,
                    category: str = None):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         pool = get_pool()
         wallet = await get_wallet(
             pool, guild_id=interaction.guild_id,
@@ -193,14 +194,15 @@ class ShopUI(commands.Cog):
                        f" • {product.get('category')}{stock}\n"
                        f"{product.get('description') or ''}"),
                 inline=False)
-        await interaction.response.send_message(
-            embed=embed, ephemeral=True)
+        await safe_edit_original(interaction, 
+            embed=embed)
 
     @app_commands.command(
         name="shop-buy", description="Buy a KAT Coins shop product")
     @app_commands.guild_only()
     @app_commands.describe(product="Product ID, e.g. violet_theme")
     async def shop_buy(self, interaction, product: str):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         pool = get_pool()
         item = await shop_service.get_product(
             pool, guild_id=interaction.guild_id, identifier=product)
@@ -222,16 +224,16 @@ class ShopUI(commands.Cog):
             f"**Your balance:** {ui.coins(wallet['balance'])}\n"
             f"**Category:** {item.get('category')}\n"
             f"**Type:** {'Permanent unlock' if item.get('is_permanent') else 'Consumable'}")
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             embed=embed,
             view=BuyConfirmView(item, interaction.guild_id,
-                                interaction.user.id),
-            ephemeral=True)
+                                interaction.user.id))
 
     @app_commands.command(
         name="inventory", description="Your KAT inventory")
     @app_commands.guild_only()
     async def inventory(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         items = await shop_service.inventory(
             get_pool(), guild_id=interaction.guild_id,
             user_discord_id=interaction.user.id)
@@ -250,13 +252,14 @@ class ShopUI(commands.Cog):
         embed.set_footer(
             text="Equip: /inventory-equip id:<id> • "
                  "Use token: /inventory-use id:<id>")
-        await interaction.response.send_message(
-            embed=embed, ephemeral=True)
+        await safe_edit_original(interaction, 
+            embed=embed)
 
     @app_commands.command(
         name="inventory-equip", description="Equip a cosmetic")
     @app_commands.guild_only()
     async def inventory_equip(self, interaction, id: int):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             item = await shop_service.equip(
                 get_pool(), guild_id=interaction.guild_id,
@@ -264,15 +267,15 @@ class ShopUI(commands.Cog):
                 inventory_id=id, equip=True)
         except ValueError as exc:
             return await _deny(interaction, str(exc))
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             embed=ui.success(f"Equipped {item['item_name']}",
-                             "See it on `/profile`."),
-            ephemeral=True)
+                             "See it on `/profile`."))
 
     @app_commands.command(
         name="inventory-use", description="Use a consumable token")
     @app_commands.guild_only()
     async def inventory_use(self, interaction, id: int):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             item = await shop_service.use_item(
                 get_pool(), guild_id=interaction.guild_id,
@@ -280,12 +283,11 @@ class ShopUI(commands.Cog):
                 inventory_id=id)
         except ValueError as exc:
             return await _deny(interaction, str(exc))
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             embed=ui.success(
                 f"Used {item['item_name']}",
                 "Presentation boost applied. Staff review and "
-                "cooldowns still apply."),
-            ephemeral=True)
+                "cooldowns still apply."))
 
     @app_commands.command(
         name="profile-customise",
@@ -301,6 +303,7 @@ class ShopUI(commands.Cog):
                                 theme: str = None,
                                 is_public: bool = None,
                                 wallet_visible: bool = None):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             await profile_service.update_customisation(
                 get_pool(), guild_id=interaction.guild_id,
@@ -309,10 +312,9 @@ class ShopUI(commands.Cog):
                 is_public=is_public, wallet_visible=wallet_visible)
         except ValueError as exc:
             return await _deny(interaction, str(exc))
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             embed=ui.success("Profile updated",
-                             "Preview with `/profile`."),
-            ephemeral=True)
+                             "Preview with `/profile`."))
 
     @app_commands.command(
         name="shop-admin",
@@ -325,6 +327,7 @@ class ShopUI(commands.Cog):
     async def shop_admin(self, interaction, action: str,
                          product: str = None, price: int = None,
                          purchase_id: int = None):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         pool = get_pool()
         member = interaction.user
         allowed = await has_permission(
@@ -383,8 +386,8 @@ class ShopUI(commands.Cog):
                 raise ValueError("Unknown or incomplete action.")
         except ValueError as exc:
             return await _deny(interaction, str(exc))
-        await interaction.response.send_message(
-            embed=ui.success("Shop admin", text), ephemeral=True)
+        await safe_edit_original(interaction, 
+            embed=ui.success("Shop admin", text))
 
 
 async def setup(bot):

@@ -7,6 +7,8 @@ from discord.ext import commands
 
 from kat_market.database.connection import get_pool
 from kat_market.services.profiles import ensure_member_profile
+from kat_market.utils.interactions import (
+    safe_defer)
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +79,7 @@ class General(commands.Cog):
     async def profile(self, interaction: discord.Interaction,
                       user: discord.User = None):
         target = user or interaction.user
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             await ensure_member_profile(target, interaction.guild_id)
             from kat_market.cogs.shop_ui import (
@@ -110,7 +112,7 @@ class General(commands.Cog):
     )
     async def servers(self, interaction: discord.Interaction):
 
-        await interaction.response.defer(
+        await safe_defer(interaction, 
             ephemeral=True,
             thinking=True
         )

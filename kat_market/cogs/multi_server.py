@@ -9,6 +9,8 @@ from kat_market.services import multi_server as ms
 from kat_market.services.staff_permissions import (
     PERMISSIONS, configure_role_permission,
 )
+from kat_market.utils.interactions import (
+    KATModal, KATView, metrics_lines, safe_defer, safe_edit_original, safe_error)
 
 
 def _is_admin(interaction: discord.Interaction) -> bool:
@@ -22,14 +24,12 @@ def _is_admin(interaction: discord.Interaction) -> bool:
 
 
 async def _deny(interaction, message):
-    if interaction.response.is_done():
-        await interaction.followup.send(message, ephemeral=True)
-    else:
-        await interaction.response.send_message(
-            message, ephemeral=True)
+    # Ack-aware: edits the deferred thinking response, follow-up
+    # after a plain component defer, initial send otherwise.
+    await safe_error(interaction, message)
 
 
-class InfoModal(discord.ui.Modal, title="Server information"):
+class InfoModal(KATModal, title="Server information"):
     display_name = discord.ui.TextInput(
         label="Server display name", required=False, max_length=120)
     description = discord.ui.TextInput(
@@ -43,6 +43,7 @@ class InfoModal(discord.ui.Modal, title="Server information"):
         max_length=64)
 
     async def on_submit(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         await ms.update_settings(
@@ -51,9 +52,9 @@ class InfoModal(discord.ui.Modal, title="Server information"):
             description=str(self.description) or None,
             language=str(self.language) or None,
             timezone=str(self.timezone) or None)
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             "Server information saved. Continue setup with the "
-            "wizard buttons.", ephemeral=True)
+            "wizard buttons.")
 
 
 class ChannelKeySelect(discord.ui.Select):
@@ -78,6 +79,7 @@ class ChannelPick(discord.ui.ChannelSelect):
         self.key = key
 
     async def callback(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         channel = self.values[0]
@@ -90,12 +92,11 @@ class ChannelPick(discord.ui.ChannelSelect):
             get_pool(), guild_id=interaction.guild_id,
             channel_key=self.key, channel_id=channel.id,
             actor_discord_id=interaction.user.id)
-        await interaction.response.send_message(
-            f"**{self.key}** → {channel.mention} saved.",
-            ephemeral=True)
+        await safe_edit_original(interaction, 
+            f"**{self.key}** → {channel.mention} saved.")
 
 
-class ChannelPickView(discord.ui.View):
+class ChannelPickView(KATView):
     def __init__(self, key):
         super().__init__(timeout=300)
         self.add_item(ChannelPick(key))
@@ -115,6 +116,7 @@ class FeatureSelect(discord.ui.Select):
         self.current = current
 
     async def callback(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         pool = get_pool()
@@ -126,8 +128,8 @@ class FeatureSelect(discord.ui.Select):
                 enabled=new_state,
                 actor_discord_id=interaction.user.id)
             changed.append(f"{key}: {'ON' if new_state else 'OFF'}")
-        await interaction.response.send_message(
-            "Updated — " + ", ".join(changed), ephemeral=True)
+        await safe_edit_original(interaction, 
+            "Updated — " + ", ".join(changed))
 
 
 class StaffPermissionSelect(discord.ui.Select):
@@ -138,7 +140,7 @@ class StaffPermissionSelect(discord.ui.Select):
                      for k in sorted(PERMISSIONS)[:25]])
 
     async def callback(self, interaction):
-        view = discord.ui.View(timeout=300)
+        view = KATView(timeout=300)
         view.add_item(StaffRolePick(self.values[0]))
         await interaction.response.send_message(
             f"2) Pick the role that gets **{self.values[0]}**:",
@@ -151,6 +153,7 @@ class StaffRolePick(discord.ui.RoleSelect):
         self.permission = permission
 
     async def callback(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         role = self.values[0]
@@ -163,12 +166,12 @@ class StaffRolePick(discord.ui.RoleSelect):
             actor_hierarchy=100, discord_role_id=role.id,
             role_key=f"ROLE_{role.id}", display_name=role.name,
             permission_key=self.permission, hierarchy_level=50)
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             f"{role.mention} now has **{self.permission}** "
-            "in this server only.", ephemeral=True)
+            "in this server only.")
 
 
-class CreateChannelsView(discord.ui.View):
+class CreateChannelsView(KATView):
     def __init__(self, plan):
         super().__init__(timeout=300)
         self.plan = plan
@@ -176,6 +179,7 @@ class CreateChannelsView(discord.ui.View):
     @discord.ui.button(label="Create channels",
                        style=discord.ButtonStyle.success)
     async def create(self, interaction, button):
+        await safe_defer(interaction, ephemeral=False, thinking=False)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         from kat_market.services import central_admin
@@ -191,7 +195,7 @@ class CreateChannelsView(discord.ui.View):
                 channel_key=key, channel_id=channel.id,
                 actor_discord_id=interaction.user.id)
             created.append(channel.mention)
-        await interaction.response.edit_message(
+        await safe_edit_original(interaction, 
             content="✅ Created: " + (", ".join(created)
                     or "nothing (already existed)"), view=None)
 
@@ -202,7 +206,7 @@ class CreateChannelsView(discord.ui.View):
             content="Cancelled — nothing created.", view=None)
 
 
-class SetupView(discord.ui.View):
+class SetupView(KATView):
     def __init__(self):
         super().__init__(timeout=900)
 
@@ -218,7 +222,7 @@ class SetupView(discord.ui.View):
     async def channels(self, interaction, button):
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
-        view = discord.ui.View(timeout=300)
+        view = KATView(timeout=300)
         view.add_item(ChannelKeySelect())
         await interaction.response.send_message(
             "Configure channels for this server:", view=view,
@@ -229,7 +233,7 @@ class SetupView(discord.ui.View):
     async def staff(self, interaction, button):
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
-        view = discord.ui.View(timeout=300)
+        view = KATView(timeout=300)
         view.add_item(StaffPermissionSelect())
         await interaction.response.send_message(
             "Grant a permission to a role (this server only):",
@@ -238,15 +242,15 @@ class SetupView(discord.ui.View):
     @discord.ui.button(label="4. Features",
                        style=discord.ButtonStyle.primary)
     async def features(self, interaction, button):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         current = await ms.list_features(
             get_pool(), interaction.guild_id)
-        view = discord.ui.View(timeout=300)
+        view = KATView(timeout=300)
         view.add_item(FeatureSelect(current))
-        await interaction.response.send_message(
-            "Toggle features for this server:", view=view,
-            ephemeral=True)
+        await safe_edit_original(interaction, 
+            "Toggle features for this server:", view=view)
 
     @discord.ui.button(label="✨ Create Recommended Channels",
                        style=discord.ButtonStyle.secondary)
@@ -270,6 +274,7 @@ class SetupView(discord.ui.View):
     @discord.ui.button(label="🧪 Quick Test",
                        style=discord.ButtonStyle.secondary)
     async def quick_test(self, interaction, button):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         from kat_market.services import central_admin
@@ -307,12 +312,13 @@ class SetupView(discord.ui.View):
             if route and route.get("channel_id") else
             "⚠️ Central review not configured — listings stay "
             "safely pending, never auto-approved")
-        await interaction.response.send_message(
-            "\n".join(lines), ephemeral=True)
+        await safe_edit_original(interaction, 
+            "\n".join(lines))
 
     @discord.ui.button(label="📚 Publish Welcome Guide",
                        style=discord.ButtonStyle.secondary)
     async def publish_guide(self, interaction, button):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         bindings = await ms.list_channel_bindings(
@@ -322,9 +328,9 @@ class SetupView(discord.ui.View):
         channel = interaction.guild.get_channel(
             int(channel_id)) if channel_id else None
         if channel is None:
-            return await interaction.response.send_message(
+            return await safe_edit_original(interaction, 
                 "Configure a notifications/marketplace channel "
-                "first (Channels step).", ephemeral=True)
+                "first (Channels step).")
         embed = discord.Embed(
             title="🐱 Welcome to KAT Market!",
             description=(
@@ -337,13 +343,13 @@ class SetupView(discord.ui.View):
                 "🪙 Earn KAT Coins daily with `/daily`"),
             color=discord.Color.violet())
         await channel.send(embed=embed)
-        await interaction.response.send_message(
-            f"Guide published in {channel.mention}.",
-            ephemeral=True)
+        await safe_edit_original(interaction, 
+            f"Guide published in {channel.mention}.")
 
     @discord.ui.button(label="5. Review & Confirm",
                        style=discord.ButtonStyle.success)
     async def confirm(self, interaction, button):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         pool = get_pool()
@@ -363,25 +369,25 @@ class SetupView(discord.ui.View):
                 "Not every feature/channel is required. "
                 "Press Confirm to activate."))
         view = ConfirmView()
-        await interaction.response.send_message(
-            embed=embed, view=view, ephemeral=True)
+        await safe_edit_original(interaction, 
+            embed=embed, view=view)
 
 
-class ConfirmView(discord.ui.View):
+class ConfirmView(KATView):
     def __init__(self):
         super().__init__(timeout=300)
 
     @discord.ui.button(label="Confirm setup",
                        style=discord.ButtonStyle.success)
     async def confirm(self, interaction, button):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         await ms.complete_setup(
             get_pool(), guild_id=interaction.guild_id)
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             "✅ Setup complete — this server is now ACTIVE. "
-            "Re-run `/setup` anytime to change settings.",
-            ephemeral=True)
+            "Re-run `/setup` anytime to change settings.")
 
 
 class MultiServer(commands.Cog):
@@ -392,6 +398,7 @@ class MultiServer(commands.Cog):
         name="setup", description="Set up KAT Market for this server")
     @app_commands.guild_only()
     async def setup(self, interaction: discord.Interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(
                 interaction,
@@ -410,8 +417,8 @@ class MultiServer(commands.Cog):
                 "channels, staff roles, features, then confirm. "
                 "Nothing is created or changed in your server "
                 "automatically."))
-        await interaction.response.send_message(
-            embed=embed, view=SetupView(), ephemeral=True)
+        await safe_edit_original(interaction, 
+            embed=embed, view=SetupView())
 
     server = app_commands.Group(
         name="server", description="This server's KAT configuration",
@@ -420,6 +427,7 @@ class MultiServer(commands.Cog):
     @server.command(name="settings",
                     description="View this server's settings")
     async def server_settings(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         server = await ms.get_server(
             get_pool(), interaction.guild_id)
         if not server:
@@ -433,27 +441,28 @@ class MultiServer(commands.Cog):
             embed.add_field(
                 name=label, value=str(server.get(key) or "—"),
                 inline=True)
-        await interaction.response.send_message(
-            embed=embed, ephemeral=True)
+        await safe_edit_original(interaction, 
+            embed=embed)
 
     @server.command(name="features",
                     description="Toggle this server's features")
     async def server_features(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         current = await ms.list_features(
             get_pool(), interaction.guild_id)
-        view = discord.ui.View(timeout=300)
+        view = KATView(timeout=300)
         view.add_item(FeatureSelect(current))
-        await interaction.response.send_message(
-            "Toggle features:", view=view, ephemeral=True)
+        await safe_edit_original(interaction, 
+            "Toggle features:", view=view)
 
     @server.command(name="channels",
                     description="Configure this server's channels")
     async def server_channels(self, interaction):
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
-        view = discord.ui.View(timeout=300)
+        view = KATView(timeout=300)
         view.add_item(ChannelKeySelect())
         await interaction.response.send_message(
             "Configure channels:", view=view, ephemeral=True)
@@ -463,7 +472,7 @@ class MultiServer(commands.Cog):
     async def server_roles(self, interaction):
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
-        view = discord.ui.View(timeout=300)
+        view = KATView(timeout=300)
         view.add_item(StaffPermissionSelect())
         await interaction.response.send_message(
             "Grant permission to a role:", view=view, ephemeral=True)
@@ -471,28 +480,29 @@ class MultiServer(commands.Cog):
     @server.command(name="status",
                     description="This server's connection status")
     async def server_status(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         server = await ms.get_server(
             get_pool(), interaction.guild_id)
         if not server:
             return await _deny(interaction, "Not registered yet.")
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             f"**{server['guild_name']}** — status "
             f"**{server['server_status']}**, registered "
             f"{server.get('registered_at')}, last seen "
-            f"{server.get('last_seen_at')}.", ephemeral=True)
+            f"{server.get('last_seen_at')}.")
 
     @server.command(
         name="reset",
         description="Reset configuration (records are preserved)")
     async def server_reset(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         await ms.reset_configuration(
             get_pool(), guild_id=interaction.guild_id)
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             "Configuration reset. Listings, tickets and records "
-            "were preserved. Run `/setup` to configure again.",
-            ephemeral=True)
+            "were preserved. Run `/setup` to configure again.")
 
     kat = app_commands.Group(
         name="kat", description="Global KAT owner tools")
@@ -510,6 +520,7 @@ class MultiServer(commands.Cog):
     @kat.command(name="servers",
                  description="List registered servers (global owner)")
     async def kat_servers(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._global_only(interaction):
             return
         servers = await ms.list_servers(get_pool())
@@ -518,13 +529,14 @@ class MultiServer(commands.Cog):
             f"{s['server_status']}, "
             f"{s['approximate_member_count'] or '?'} members"
             for s in servers] or ["No servers registered."]
-        await interaction.response.send_message(
-            "\n".join(lines)[:1900], ephemeral=True)
+        await safe_edit_original(interaction, 
+            "\n".join(lines)[:1900])
 
     @kat.command(name="server-inspect",
                  description="Inspect a server (global owner)")
     @app_commands.describe(guild_id="Discord server ID")
     async def kat_inspect(self, interaction, guild_id: str):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._global_only(interaction):
             return
         try:
@@ -535,12 +547,12 @@ class MultiServer(commands.Cog):
         if not server:
             return await _deny(interaction, "Server not found.")
         # Aggregate/config only — no private member data.
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             f"**{server['guild_name']}** (`{gid}`) — "
             f"{server['server_status']}, "
             f"{server['approximate_member_count'] or '?'} members, "
             f"language {server.get('language')}, "
-            f"timezone {server.get('timezone')}.", ephemeral=True)
+            f"timezone {server.get('timezone')}.")
 
     @kat.command(name="server-suspend",
                  description="Suspend a server (global owner)")
@@ -548,6 +560,7 @@ class MultiServer(commands.Cog):
                            reason="Reason")
     async def kat_suspend(self, interaction, guild_id: str,
                           reason: str):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._global_only(interaction):
             return
         try:
@@ -557,14 +570,14 @@ class MultiServer(commands.Cog):
         await ms.suspend_server(
             get_pool(), guild_id=gid,
             actor_discord_id=interaction.user.id, reason=reason)
-        await interaction.response.send_message(
-            f"Server `{gid}` suspended. Records preserved.",
-            ephemeral=True)
+        await safe_edit_original(interaction, 
+            f"Server `{gid}` suspended. Records preserved.")
 
     @kat.command(name="server-reactivate",
                  description="Reactivate a server (global owner)")
     @app_commands.describe(guild_id="Discord server ID")
     async def kat_reactivate(self, interaction, guild_id: str):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._global_only(interaction):
             return
         try:
@@ -572,8 +585,8 @@ class MultiServer(commands.Cog):
         except ValueError:
             return await _deny(interaction, "Invalid server ID.")
         await ms.reactivate_server(get_pool(), guild_id=gid)
-        await interaction.response.send_message(
-            f"Server `{gid}` reactivated.", ephemeral=True)
+        await safe_edit_original(interaction, 
+            f"Server `{gid}` reactivated.")
 
     @kat.command(
         name="diagnose_commands",
@@ -613,6 +626,9 @@ class MultiServer(commands.Cog):
             f"{check('embed_links')}, manage_channels="
             f"{check('manage_channels')}",
             "",
+            "**Interaction reliability (since restart)**",
+            *metrics_lines(),
+            "",
             "Note: global commands can take up to ~1 hour to "
             "propagate in Discord clients after first sync; the "
             "bot cannot verify client-side propagation.",
@@ -629,14 +645,14 @@ class MultiServer(commands.Cog):
                  description="Toggle global maintenance (owner)")
     @app_commands.describe(enabled="True = maintenance on")
     async def kat_maintenance(self, interaction, enabled: bool):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._global_only(interaction):
             return
         await ms.set_maintenance(
             get_pool(), enabled=enabled,
             actor_discord_id=interaction.user.id)
-        await interaction.response.send_message(
-            f"Maintenance mode {'ON' if enabled else 'OFF'}.",
-            ephemeral=True)
+        await safe_edit_original(interaction, 
+            f"Maintenance mode {'ON' if enabled else 'OFF'}.")
 
 
 async def setup(bot):

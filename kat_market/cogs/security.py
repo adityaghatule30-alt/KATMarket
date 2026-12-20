@@ -31,6 +31,8 @@ from kat_market.services.security import (
     submit_report,
 )
 from kat_market.services.staff_permissions import has_permission
+from kat_market.utils.interactions import (
+    KATModal, safe_defer)
 
 logger = logging.getLogger("kat_market.security_cog")
 STATUS_LABEL = {
@@ -56,7 +58,7 @@ def case_line(row) -> str:
     )
 
 
-class ReportEvidenceModal(discord.ui.Modal, title="Scam Report Evidence"):
+class ReportEvidenceModal(KATModal, title="Scam Report Evidence"):
     evidence = discord.ui.Label(
         text="Evidence screenshots (optional, private)",
         component=discord.ui.FileUpload(
@@ -70,7 +72,7 @@ class ReportEvidenceModal(discord.ui.Modal, title="Scam Report Evidence"):
         self.fields = fields
 
     async def on_submit(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         from kat_market.cogs.marketplace import read_uploaded_image
         uploaded = []
         evidence = []
@@ -180,7 +182,7 @@ class Security(commands.Cog):
         description="Confirmed scammer list (staff-verified only).")
     @app_commands.guild_only()
     async def scammers(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         rows = await public_scammer_list(
             get_pool(), guild_id=interaction.guild_id)
         embed = discord.Embed(
@@ -198,7 +200,7 @@ class Security(commands.Cog):
     async def research(
         self, interaction: discord.Interaction, query: str
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         staff = await self._is_staff(interaction)
         rows = await research_player(
             get_pool(), guild_id=interaction.guild_id,
@@ -216,7 +218,7 @@ class Security(commands.Cog):
         name="my-reports", description="Your submitted reports.")
     @app_commands.guild_only()
     async def my_reports_cmd(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         rows = await my_reports(
             get_pool(), guild_id=interaction.guild_id,
             reporter_discord_id=interaction.user.id)
@@ -238,7 +240,7 @@ class Security(commands.Cog):
         self, interaction: discord.Interaction, case_id: int,
         reason: str,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             appeal = await submit_appeal(
                 get_pool(), guild_id=interaction.guild_id,
@@ -265,7 +267,7 @@ class Security(commands.Cog):
         ingame_name: Optional[str] = None,
         ingame_id: Optional[str] = None,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             row = await submit_intel(
                 get_pool(), guild_id=interaction.guild_id,
@@ -296,7 +298,7 @@ class Security(commands.Cog):
         self, interaction: discord.Interaction, case_id: int,
         status: app_commands.Choice[str], reason: str,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -337,7 +339,7 @@ class Security(commands.Cog):
         self, interaction: discord.Interaction, appeal_id: int,
         overturn: bool, reason: str,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -364,7 +366,7 @@ class Security(commands.Cog):
         self, interaction: discord.Interaction, intel_id: int,
         accept: bool, note: str,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)

@@ -161,3 +161,13 @@ tokens, connection strings, or `.env` contents.
 - [ ] /shop-buy violet_theme -> confirm -> receipt
 - [ ] /inventory-equip applies theme; /profile shows it
 - [ ] /coins buy violet_theme no longer "not found"
+
+## V25 interaction reliability (live Discord)
+
+- [ ] `/home` and `/daily` respond (no "interaction failed" / 10062
+      in console); repeat `/daily` shows already-claimed.
+- [ ] `/setup` wizard buttons, `/shop` buy confirm, review
+      Approve/Reject/View Evidence, and a modal upload all complete.
+- [ ] `/ops health` shows interaction metrics; 10062 count stays 0
+      during normal use.
+- [ ] Restart bot; old market-panel/hub/review buttons still work.

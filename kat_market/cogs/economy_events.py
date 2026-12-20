@@ -12,6 +12,8 @@ from discord.ext import commands, tasks
 from kat_market.database.connection import get_pool
 from kat_market.services import economy, events
 from kat_market.services.staff_permissions import has_permission
+from kat_market.utils.interactions import (
+    safe_defer)
 
 logger = logging.getLogger("kat_market.economy_events")
 
@@ -86,7 +88,7 @@ class EconomyEvents(commands.Cog):
     @coins.command(name="wallet", description="Your KAT Coins wallet.")
     @app_commands.guild_only()
     async def wallet(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         wallet = await economy.get_wallet(
             get_pool(), guild_id=interaction.guild_id,
             user_discord_id=interaction.user.id)
@@ -115,7 +117,7 @@ class EconomyEvents(commands.Cog):
     @coins.command(name="daily", description="Claim daily coins.")
     @app_commands.guild_only()
     async def daily(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             result = await economy.claim_daily(
                 get_pool(), guild_id=interaction.guild_id,
@@ -134,7 +136,7 @@ class EconomyEvents(commands.Cog):
         self, interaction: discord.Interaction,
         user: discord.User, amount: int,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             await economy.transfer(
                 get_pool(), guild_id=interaction.guild_id,
@@ -154,7 +156,7 @@ class EconomyEvents(commands.Cog):
     async def redeem(
         self, interaction: discord.Interaction, code: str
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             ledger = await economy.redeem_code(
                 get_pool(), guild_id=interaction.guild_id,
@@ -170,7 +172,7 @@ class EconomyEvents(commands.Cog):
     @coins.command(name="shop", description="Browse the rewards shop.")
     @app_commands.guild_only()
     async def shop(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         items = await __import__('kat_market.services.shop', fromlist=['list_products']).list_products(
             get_pool(), guild_id=interaction.guild_id)
         lines = [
@@ -190,7 +192,7 @@ class EconomyEvents(commands.Cog):
     async def buy(
         self, interaction: discord.Interaction, item_id: str
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             from kat_market.services import shop as _shop
             await _shop.buy(
@@ -208,7 +210,7 @@ class EconomyEvents(commands.Cog):
     @coins.command(name="inventory", description="Your inventory.")
     @app_commands.guild_only()
     async def inventory_cmd(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         items = await economy.inventory(
             get_pool(), guild_id=interaction.guild_id,
             user_discord_id=interaction.user.id)
@@ -228,7 +230,7 @@ class EconomyEvents(commands.Cog):
         self, interaction: discord.Interaction, user: discord.User,
         amount: int, reason: str,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -254,7 +256,7 @@ class EconomyEvents(commands.Cog):
         self, interaction: discord.Interaction, amount: int,
         max_uses: int = 1,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -274,7 +276,7 @@ class EconomyEvents(commands.Cog):
         self, interaction: discord.Interaction, user: discord.User,
         frozen: bool, reason: str,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -301,7 +303,7 @@ class EconomyEvents(commands.Cog):
         rewards: Optional[str] = None,
         description: Optional[str] = None,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             starts_at = datetime.fromisoformat(
                 starts_at_iso.replace("Z", "+00:00"))
@@ -327,7 +329,7 @@ class EconomyEvents(commands.Cog):
         name="list", description="Upcoming approved events.")
     @app_commands.guild_only()
     async def list_cmd(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         rows = await events.list_events(
             get_pool(), guild_id=interaction.guild_id)
         lines = [
@@ -348,7 +350,7 @@ class EconomyEvents(commands.Cog):
     async def register(
         self, interaction: discord.Interaction, event_id: int
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             event = await events.register(
                 get_pool(), guild_id=interaction.guild_id,
@@ -369,7 +371,7 @@ class EconomyEvents(commands.Cog):
         self, interaction: discord.Interaction, event_id: int,
         amount: int,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             bid = await events.place_bid(
                 get_pool(), guild_id=interaction.guild_id,
@@ -390,7 +392,7 @@ class EconomyEvents(commands.Cog):
         self, interaction: discord.Interaction, event_id: int,
         approve: bool,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction, "EVENT_APPROVE"):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -428,7 +430,7 @@ class EconomyEvents(commands.Cog):
         winner: Optional[discord.User] = None,
         result_note: str = "",
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction, "EVENT_MANAGE"):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -454,7 +456,7 @@ class EconomyEvents(commands.Cog):
     async def cancel(
         self, interaction: discord.Interaction, event_id: int
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         staff = await self._is_staff(interaction)
         try:
             await events.cancel_event(

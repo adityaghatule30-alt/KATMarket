@@ -42,6 +42,8 @@ from kat_market.services.object_storage import (
 )
 from kat_market.services.staff_permissions import has_permission
 from kat_market.services.vehicle_reviews import get_channel_binding
+from kat_market.utils.interactions import (
+    KATModal, KATView, safe_defer)
 
 logger = logging.getLogger("kat_market.marketplace_categories")
 
@@ -111,7 +113,7 @@ def listing_embed(listing: Dict[str, Any], *, staff: bool = False,
     return embed
 
 
-class ReviewView(discord.ui.View):
+class ReviewView(KATView):
     def __init__(self, listing_id: int, disabled: bool = False):
         super().__init__(timeout=None)
         self.listing_id = listing_id
@@ -161,7 +163,7 @@ class _DynamicReviewButton(
                 interaction, self.listing_id, self.action)
 
 
-class RejectModal(discord.ui.Modal, title="Reject Listing"):
+class RejectModal(KATModal, title="Reject Listing"):
     reason = discord.ui.TextInput(
         label="Rejection reason", max_length=500,
         style=discord.TextStyle.paragraph)
@@ -172,14 +174,14 @@ class RejectModal(discord.ui.Modal, title="Reject Listing"):
         self.listing_id = listing_id
 
     async def on_submit(self, interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         message = await self.cog.apply_decision(
             interaction, self.listing_id, "REJECTED",
             self.reason.value)
         await interaction.followup.send(message, ephemeral=True)
 
 
-class SearchModal(discord.ui.Modal, title="Search Listings"):
+class SearchModal(KATModal, title="Search Listings"):
     query = discord.ui.TextInput(
         label="Search text (optional)", required=False, max_length=80)
     max_price = discord.ui.TextInput(
@@ -192,7 +194,7 @@ class SearchModal(discord.ui.Modal, title="Search Listings"):
         self.category = category
 
     async def on_submit(self, interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             cap = (int(self.max_price.value.replace(",", ""))
                    if self.max_price.value.strip() else None)
@@ -205,7 +207,7 @@ class SearchModal(discord.ui.Modal, title="Search Listings"):
             max_price=cap, page=0, mine=False)
 
 
-class ResultsView(discord.ui.View):
+class ResultsView(KATView):
     def __init__(self, cog, category, query, max_price, page, mine,
                  total):
         super().__init__(timeout=300)
@@ -223,7 +225,7 @@ class ResultsView(discord.ui.View):
 
     def _go(self, delta):
         async def callback(interaction):
-            await interaction.response.defer(ephemeral=True)
+            await safe_defer(interaction, ephemeral=True)
             await self.cog.send_results(
                 interaction, self.category, query=self.query,
                 max_price=self.max_price, page=self.page + delta,
@@ -231,7 +233,7 @@ class ResultsView(discord.ui.View):
         return callback
 
 
-class ManageModal(discord.ui.Modal, title="Manage Listing"):
+class ManageModal(KATModal, title="Manage Listing"):
     listing_id = discord.ui.TextInput(label="Listing ID", max_length=12)
     value = discord.ui.TextInput(
         label="New asking / sold price (as applicable)",
@@ -242,7 +244,7 @@ class ManageModal(discord.ui.Modal, title="Manage Listing"):
         self.cog, self.category, self.action = cog, category, action
 
     async def on_submit(self, interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             listing_id = int(self.listing_id.value)
             price = (int(self.value.value.replace(",", ""))
@@ -255,7 +257,7 @@ class ManageModal(discord.ui.Modal, title="Manage Listing"):
         await interaction.followup.send(message, ephemeral=True)
 
 
-class CategoryMenu(discord.ui.View):
+class CategoryMenu(KATView):
     def __init__(self, cog, category):
         super().__init__(timeout=300)
         self.cog, self.category = cog, category
@@ -276,7 +278,7 @@ class CategoryMenu(discord.ui.View):
             elif action == "sell":
                 await self.cog.start_sell(interaction, self.category)
             else:
-                await interaction.response.defer(
+                await safe_defer(interaction, 
                     ephemeral=True, thinking=True)
                 await self.cog.send_results(
                     interaction, self.category, query="",
@@ -284,7 +286,7 @@ class CategoryMenu(discord.ui.View):
         return callback
 
 
-class TypeSelectView(discord.ui.View):
+class TypeSelectView(KATView):
     def __init__(self, cog, category, options):
         super().__init__(timeout=300)
         select = discord.ui.Select(
@@ -297,7 +299,7 @@ class TypeSelectView(discord.ui.View):
         self.add_item(select)
 
 
-class DetailsModal(discord.ui.Modal):
+class DetailsModal(KATModal):
     def __init__(self, cog, category, subcategory):
         super().__init__(
             title=f"Sell — {CATEGORY_LABELS[category]}", timeout=300)
@@ -357,7 +359,7 @@ class DetailsModal(discord.ui.Modal):
             view=view, ephemeral=True)
 
 
-class UploadPromptView(discord.ui.View):
+class UploadPromptView(KATView):
     def __init__(self, cog, category, subcategory, title, price,
                  details, seller_id, guild_id):
         super().__init__(timeout=300)
@@ -378,7 +380,7 @@ class UploadPromptView(discord.ui.View):
         self.add_item(button)
 
 
-class UploadModal(discord.ui.Modal, title="Upload Screenshots"):
+class UploadModal(KATModal, title="Upload Screenshots"):
     def __init__(self, cog, category, subcategory, title, price,
                  details, seller_id, guild_id):
         super().__init__(timeout=300)
@@ -403,7 +405,7 @@ class UploadModal(discord.ui.Modal, title="Upload Screenshots"):
                 component=self.profit_upload))
 
     async def on_submit(self, interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         message = await self.cog.submit_listing(
             interaction, self)
         await interaction.followup.send(message, ephemeral=True)
@@ -742,7 +744,7 @@ class MarketplaceCategories(commands.Cog):
             await interaction.response.send_modal(
                 RejectModal(self, listing_id))
             return
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._can_review(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)

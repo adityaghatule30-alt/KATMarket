@@ -10,6 +10,8 @@ from kat_market.database.connection import get_pool
 from kat_market.services import catalogue as catalogue_service
 from kat_market.services import shop as shop_service
 from kat_market.services.economy import get_wallet
+from kat_market.utils.interactions import (
+    KATModal, KATView, safe_defer, safe_edit_message, safe_edit_original)
 
 
 def main_embed(user):
@@ -20,7 +22,7 @@ def main_embed(user):
         else None)
 
 
-class BackView(discord.ui.View):
+class BackView(KATView):
     def __init__(self):
         super().__init__(timeout=600)
 
@@ -65,6 +67,7 @@ class ShopView(BackView):
             self.add_item(select)
 
     async def _selected(self, interaction):
+        await safe_defer(interaction, ephemeral=False, thinking=False)
         from kat_market.cogs.shop_ui import BuyConfirmView
         product_key = interaction.data["values"][0]
         pool = get_pool()
@@ -79,20 +82,20 @@ class ShopView(BackView):
             f"{item.get('description') or ''}\n"
             f"**Price:** {ui.coins(item['price_coins'])}\n"
             f"**Your balance:** {ui.coins(wallet['balance'])}")
-        await interaction.response.edit_message(
+        await safe_edit_original(interaction, 
             embed=embed,
             view=BuyConfirmView(item, interaction.guild_id,
                                 interaction.user.id))
 
 
-class MainView(discord.ui.View):
+class MainView(KATView):
     def __init__(self):
         super().__init__(timeout=600)
 
     async def _section(self, interaction, title, description,
                        buttons):
-        await interaction.response.edit_message(
-            embed=ui.embed(title, description),
+        await safe_edit_message(
+            interaction, embed=ui.embed(title, description),
             view=SectionView(buttons))
 
     @discord.ui.button(label="Marketplace", emoji="🛒",
@@ -123,6 +126,7 @@ class MainView(discord.ui.View):
 
     @discord.ui.button(label="KAT Coins", emoji="🪙", row=0)
     async def coins(self, interaction, button):
+        await safe_defer(interaction, ephemeral=False, thinking=False)
         wallet = await get_wallet(
             get_pool(), guild_id=interaction.guild_id,
             user_discord_id=interaction.user.id)
@@ -137,12 +141,13 @@ class MainView(discord.ui.View):
     @discord.ui.button(label="Shop", emoji="🛍️",
                        style=discord.ButtonStyle.success, row=1)
     async def shop(self, interaction, button):
+        await safe_defer(interaction, ephemeral=False, thinking=False)
         products = await shop_service.list_products(
             get_pool(), guild_id=interaction.guild_id)
         lines = [
             f"{p.get('icon') or '🎁'} **{p['name']}** — "
             f"{ui.coins(p['price_coins'])}" for p in products[:12]]
-        await interaction.response.edit_message(
+        await safe_edit_original(interaction, 
             embed=ui.embed(
                 "🛍️ KAT Coins Shop",
                 "\n".join(lines) + "\n\nSelect an item below:"),
@@ -186,7 +191,7 @@ class MainView(discord.ui.View):
              ("Help", "❓", "Open `/help`.")])
 
 
-class AddVehicleModal(discord.ui.Modal,
+class AddVehicleModal(KATModal,
                       title="Add Vehicle to Catalogue"):
     vehicle_name = discord.ui.TextInput(
         label="Vehicle name", placeholder="e.g. BMW M5",
@@ -203,7 +208,7 @@ class AddVehicleModal(discord.ui.Modal,
                                         max_values=1))
 
     async def on_submit(self, interaction):
-        await interaction.response.defer(ephemeral=True,
+        await safe_defer(interaction, ephemeral=True,
                                          thinking=True)
         try:
             price = int(str(self.state_price.value).replace(",", ""))
@@ -261,6 +266,7 @@ class CatalogueView(BackView):
 
     @discord.ui.button(label="Browse Catalogue", emoji="📖")
     async def browse(self, interaction, button):
+        await safe_defer(interaction, ephemeral=False, thinking=False)
         rows = await catalogue_service.search_catalogue(
             get_pool(), guild_id=interaction.guild_id, query="")
         lines = [
@@ -268,7 +274,7 @@ class CatalogueView(BackView):
             f"${int(r['state_price']):,}" if r.get("state_price")
             else f"**#{r['id']} {r['name']}**"
             for r in rows]
-        await interaction.response.edit_message(
+        await safe_edit_original(interaction, 
             embed=ui.embed("📖 Vehicle Catalogue",
                            "\n".join(lines)
                            or "No vehicles yet."),

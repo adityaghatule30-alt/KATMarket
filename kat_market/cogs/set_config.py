@@ -8,13 +8,15 @@ from kat_market import ui
 from kat_market.database.connection import get_pool
 from kat_market.services import central_admin
 from kat_market.services.multi_server import is_global_owner
+from kat_market.utils.interactions import (
+    KATView, safe_defer, safe_edit_original, safe_error)
 
 
 def _is_admin(interaction):
     return interaction.user.guild_permissions.administrator
 
 
-class ChannelSelectView(discord.ui.View):
+class ChannelSelectView(KATView):
     """Channel picker limited to the current guild by Discord."""
 
     def __init__(self, channel_key, label):
@@ -29,18 +31,20 @@ class ChannelSelectView(discord.ui.View):
         self.add_item(select)
 
     async def _selected(self, interaction):
+        # Plain defer: success edits this picker message; errors go
+        # out as ephemeral follow-ups (safe_error handles that).
+        await safe_defer(interaction, thinking=False)
         if not _is_admin(interaction):
-            return await interaction.response.send_message(
-                embed=ui.error("Admins only"), ephemeral=True)
+            return await safe_error(
+                interaction, embed=ui.error("Admins only"))
         channel = interaction.data["values"][0]
         # Resolve + verify channel belongs to this guild.
         resolved = interaction.guild.get_channel(int(channel))
         if resolved is None:
-            return await interaction.response.send_message(
-                embed=ui.error(
+            return await safe_error(
+                interaction, embed=ui.error(
                     "Channel not in this server",
-                    "Pick a channel from this guild."),
-                ephemeral=True)
+                    "Pick a channel from this guild."))
         perms = resolved.permissions_for(interaction.guild.me)
         await central_admin.set_binding(
             get_pool(), guild_id=interaction.guild_id,
@@ -48,8 +52,8 @@ class ChannelSelectView(discord.ui.View):
             actor_discord_id=interaction.user.id)
         warning = "" if (perms.send_messages and perms.embed_links) \
             else "\n⚠️ Bot lacks Send/Embed permission there."
-        await interaction.response.edit_message(
-            embed=ui.success(
+        await safe_edit_original(
+            interaction, embed=ui.success(
                 f"{self.label} → {resolved.mention}",
                 "Saved." + warning), view=None)
 
@@ -63,8 +67,8 @@ class SetConfig(commands.Cog):
 
     async def _guard(self, interaction):
         if not _is_admin(interaction):
-            await interaction.response.send_message(
-                embed=ui.error("Admins only"), ephemeral=True)
+            await safe_error(
+                interaction, embed=ui.error("Admins only"))
             return False
         return True
 
@@ -72,6 +76,7 @@ class SetConfig(commands.Cog):
                    description="Configuration dashboard")
     @app_commands.guild_only()
     async def dashboard(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._guard(interaction):
             return
         status = await central_admin.config_status(
@@ -85,8 +90,8 @@ class SetConfig(commands.Cog):
             f"{' (this server)' if status['is_central_admin'] else ''}\n"
             "Use `/set channels`, `/set status`, "
             "`/set admin-review`, `/set test`.")
-        await interaction.response.send_message(
-            embed=embed, ephemeral=True)
+        await safe_edit_original(interaction, 
+            embed=embed)
 
     @group.command(name="channels",
                    description="Configure a channel for a section")
@@ -96,49 +101,48 @@ class SetConfig(commands.Cog):
                 "SUPPORT, EVENTS, ADVERTISEMENTS, DONATIONS, "
                 "SECURITY, PARTNER, NOTIFICATIONS")
     async def channels(self, interaction, section: str):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._guard(interaction):
             return
         mapping = {**central_admin.MARKETPLACE_CHANNELS,
                    **central_admin.COMMUNITY_CHANNELS}
         key = mapping.get(section.upper())
         if not key:
-            return await interaction.response.send_message(
+            return await safe_edit_original(interaction, 
                 embed=ui.error(
                     "Unknown section",
-                    "Choose: " + ", ".join(mapping)),
-                ephemeral=True)
+                    "Choose: " + ", ".join(mapping)))
         current = (await central_admin.bindings(
             get_pool(), interaction.guild_id)).get(key)
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             embed=ui.embed(
                 f"⚙️ {section.upper()} channel",
                 f"Current: {f'<#{current}>' if current else 'MISSING'}"
                 "\nPick a text channel from this server:"),
-            view=ChannelSelectView(key, section.upper()),
-            ephemeral=True)
+            view=ChannelSelectView(key, section.upper()))
 
     @group.command(
         name="admin-server",
         description="Global owner: set central Admin Server")
     @app_commands.guild_only()
     async def admin_server(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         pool = get_pool()
         if not await is_global_owner(pool, interaction.user.id):
-            return await interaction.response.send_message(
+            return await safe_edit_original(interaction, 
                 embed=ui.error(
                     "Global KAT owner only",
                     "Partner admins cannot change the central "
-                    "Admin Server."), ephemeral=True)
+                    "Admin Server."))
         await central_admin.set_admin_guild(
             pool, guild_id=interaction.guild_id,
             actor_discord_id=interaction.user.id)
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             embed=ui.success(
                 "Central Admin Server set",
                 f"**{interaction.guild.name}** is now the "
                 "central moderation hub. Configure review "
-                "channels with `/set admin-review`."),
-            ephemeral=True)
+                "channels with `/set admin-review`."))
 
     @group.command(
         name="admin-review",
@@ -148,33 +152,32 @@ class SetConfig(commands.Cog):
         section="MAIN, CARS, SKINS, PROPERTIES, BUSINESSES, "
                 "OTHER, SECURITY, ESCALATION, ADMIN_NOTIFICATIONS")
     async def admin_review(self, interaction, section: str = "MAIN"):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         pool = get_pool()
         admin_guild = await central_admin.get_admin_guild(pool)
         if admin_guild != interaction.guild_id:
-            return await interaction.response.send_message(
+            return await safe_edit_original(interaction, 
                 embed=ui.error(
                     "Central Admin Server only",
                     "Review channels can only be configured "
-                    "inside the designated Admin Server."),
-                ephemeral=True)
+                    "inside the designated Admin Server."))
         if not await self._guard(interaction):
             return
         key = central_admin.REVIEW_CHANNELS.get(section.upper())
         if not key:
-            return await interaction.response.send_message(
-                embed=ui.error("Unknown review section"),
-                ephemeral=True)
-        await interaction.response.send_message(
+            return await safe_edit_original(interaction, 
+                embed=ui.error("Unknown review section"))
+        await safe_edit_original(interaction, 
             embed=ui.embed(
                 f"🛡️ Review channel: {section.upper()}",
                 "Pick a private staff text channel:"),
-            view=ChannelSelectView(key, f"Review {section.upper()}"),
-            ephemeral=True)
+            view=ChannelSelectView(key, f"Review {section.upper()}"))
 
     @group.command(name="status",
                    description="Configuration status summary")
     @app_commands.guild_only()
     async def status(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._guard(interaction):
             return
         status = await central_admin.config_status(
@@ -188,13 +191,14 @@ class SetConfig(commands.Cog):
             f"Review routing: "
             f"{'CONFIGURED' if status['review_routing'] else 'MISSING'}\n\n"
             + "\n".join(lines))
-        await interaction.response.send_message(
-            embed=embed, ephemeral=True)
+        await safe_edit_original(interaction, 
+            embed=embed)
 
     @group.command(name="test",
                    description="Test configured channels")
     @app_commands.guild_only()
     async def test(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._guard(interaction):
             return
         bindings = await central_admin.bindings(
@@ -211,15 +215,15 @@ class SetConfig(commands.Cog):
             lines.append(
                 f"{'✅' if ok else '⚠️'} {key}: {channel.mention} "
                 f"{'CONFIGURED' if ok else 'PERMISSION_ERROR'}")
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             embed=ui.embed("🧪 Channel Test",
-                           "\n".join(lines) or "Nothing configured."),
-            ephemeral=True)
+                           "\n".join(lines) or "Nothing configured."))
 
     @group.command(name="reset",
                    description="Clear a channel binding")
     @app_commands.guild_only()
     async def reset(self, interaction, section: str):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._guard(interaction):
             return
         mapping = {**central_admin.MARKETPLACE_CHANNELS,
@@ -227,15 +231,14 @@ class SetConfig(commands.Cog):
                    **central_admin.REVIEW_CHANNELS}
         key = mapping.get(section.upper())
         if not key:
-            return await interaction.response.send_message(
-                embed=ui.error("Unknown section"), ephemeral=True)
+            return await safe_edit_original(interaction, 
+                embed=ui.error("Unknown section"))
         await central_admin.clear_binding(
             get_pool(), guild_id=interaction.guild_id,
             channel_key=key,
             actor_discord_id=interaction.user.id)
-        await interaction.response.send_message(
-            embed=ui.success(f"{section.upper()} cleared"),
-            ephemeral=True)
+        await safe_edit_original(interaction, 
+            embed=ui.success(f"{section.upper()} cleared"))
 
 
 async def setup(bot):

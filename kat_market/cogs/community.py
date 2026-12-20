@@ -10,6 +10,8 @@ from kat_market.database.connection import get_pool
 from kat_market.services import community
 from kat_market.services import support as support_service
 from kat_market.services.staff_permissions import has_permission
+from kat_market.utils.interactions import (
+    KATView, safe_defer, safe_edit_original)
 
 logger = logging.getLogger("kat_market.community")
 
@@ -26,13 +28,14 @@ SECTIONS = (
 )
 
 
-class HubView(discord.ui.View):
+class HubView(KATView):
     def __init__(self):
         super().__init__(timeout=None)
 
     @discord.ui.button(label="💖 Donate", style=discord.ButtonStyle.success,
                        custom_id="kat:hub:donate")
     async def donate(self, interaction, button):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         config = await community.get_config(
             get_pool(), guild_id=interaction.guild_id)
         upi = config.get("donation_upi_id")
@@ -44,19 +47,20 @@ class HubView(discord.ui.View):
                "Payment methods are not configured yet.\n")
             + "After paying, submit proof with "
               "`/community donate-submit`.")
-        await interaction.response.send_message(text, ephemeral=True)
+        await safe_edit_original(interaction, text)
 
     @discord.ui.button(label="🆘 Help", style=discord.ButtonStyle.primary,
                        custom_id="kat:hub:help")
     async def help_button(self, interaction, button):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         articles = await community.help_articles(
             get_pool(), guild_id=interaction.guild_id)
         text = "\n".join(
             f"• **{a['title']}** ({a['category']})"
             for a in articles[:14])
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             f"🆘 **Help Center**\n{text}\nUse `/community help "
-            "<topic>` for details.", ephemeral=True)
+            "<topic>` for details.")
 
     @discord.ui.button(label="🎫 Ticket", style=discord.ButtonStyle.primary,
                        custom_id="kat:hub:ticket")
@@ -69,11 +73,12 @@ class HubView(discord.ui.View):
                        style=discord.ButtonStyle.secondary,
                        custom_id="kat:hub:mine")
     async def mine(self, interaction, button):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         data = await community.my_requests(
             get_pool(), guild_id=interaction.guild_id,
             user_id=interaction.user.id)
-        await interaction.response.send_message(
-            _format_my_requests(data), ephemeral=True)
+        await safe_edit_original(interaction, 
+            _format_my_requests(data))
 
 
 def _format_my_requests(data):
@@ -129,17 +134,18 @@ class Community(commands.Cog):
         @group.command(name="donate", description="Donation info.")
         @app_commands.guild_only()
         async def donate(interaction: discord.Interaction):
+            await safe_defer(interaction, ephemeral=True, thinking=True)
             config = await community.get_config(
                 get_pool(), guild_id=interaction.guild_id)
             upi = config.get("donation_upi_id")
-            await interaction.response.send_message(
+            await safe_edit_original(
+                interaction,
                 "💖 **Donate to KAT** — voluntary support, separate "
                 "from KAT Coins/fees/Guarantee Fund. No coins are "
                 "generated. Not claimed tax-deductible.\n"
                 + (f"UPI: `{upi}`\n" if upi else
                    "Payment methods not configured yet.\n")
-                + "Submit proof: `/community donate-submit`.",
-                ephemeral=True)
+                + "Submit proof: `/community donate-submit`.")
 
         @group.command(name="donate-submit",
                        description="Submit donation proof.")
@@ -149,7 +155,7 @@ class Community(commands.Cog):
             payment_reference: str, anonymous: bool = False,
             proof: discord.Attachment = None,
         ):
-            await interaction.response.defer(ephemeral=True)
+            await safe_defer(interaction, ephemeral=True)
             proof_key = None
             if proof is not None:
                 try:
@@ -191,7 +197,7 @@ class Community(commands.Cog):
             interaction: discord.Interaction, donation_id: int,
             status: str, note: str = None,
         ):
-            await interaction.response.defer(ephemeral=True)
+            await safe_defer(interaction, ephemeral=True)
             if not await self._staff(interaction, "DONATION_REVIEW"):
                 await interaction.followup.send(
                     "⛔ DONATION_REVIEW required.", ephemeral=True)
@@ -215,12 +221,13 @@ class Community(commands.Cog):
         async def help_cmd(
             interaction: discord.Interaction, topic: str = None
         ):
+            await safe_defer(interaction, ephemeral=True, thinking=True)
             articles = await community.help_articles(
                 get_pool(), guild_id=interaction.guild_id,
                 query=topic)
             if not articles:
-                await interaction.response.send_message(
-                    "No help article matched.", ephemeral=True)
+                await safe_edit_original(
+                    interaction, "No help article matched.")
                 return
             if topic and len(articles) == 1:
                 a = articles[0]
@@ -229,8 +236,7 @@ class Community(commands.Cog):
                 text = "🆘 **Help Center**\n" + "\n\n".join(
                     f"**{a['title']}** — {a['body']}"
                     for a in articles[:6])
-            await interaction.response.send_message(
-                text[:1900], ephemeral=True)
+            await safe_edit_original(interaction, text[:1900])
 
         @group.command(name="help-set",
                        description="Staff: create/update help article.")
@@ -239,7 +245,7 @@ class Community(commands.Cog):
             interaction: discord.Interaction, slug: str, title: str,
             body: str, category: str = "General",
         ):
-            await interaction.response.defer(ephemeral=True)
+            await safe_defer(interaction, ephemeral=True)
             if not await self._staff(interaction, "COMMUNITY_CONFIG"):
                 await interaction.followup.send(
                     "⛔ COMMUNITY_CONFIG required.", ephemeral=True)
@@ -258,7 +264,7 @@ class Community(commands.Cog):
             interaction: discord.Interaction, category: str,
             title: str, description: str,
         ):
-            await interaction.response.defer(ephemeral=True)
+            await safe_defer(interaction, ephemeral=True)
             if category not in community.TICKET_CATEGORIES:
                 await interaction.followup.send(
                     "⚠️ Categories: "
@@ -317,7 +323,7 @@ class Community(commands.Cog):
         async def ticket_claim(
             interaction: discord.Interaction, ticket_id: int
         ):
-            await interaction.response.defer(ephemeral=True)
+            await safe_defer(interaction, ephemeral=True)
             if not await self._staff(interaction, "TICKET_MANAGE"):
                 await interaction.followup.send(
                     "⛔ TICKET_MANAGE required.", ephemeral=True)
@@ -342,7 +348,7 @@ class Community(commands.Cog):
             destination_url: str = None, placement: str = None,
             contact: str = None,
         ):
-            await interaction.response.defer(ephemeral=True)
+            await safe_defer(interaction, ephemeral=True)
             try:
                 row = await community.submit_advertisement(
                     get_pool(), guild_id=interaction.guild_id,
@@ -367,7 +373,7 @@ class Community(commands.Cog):
             interaction: discord.Interaction, advertisement_id: int,
             approve: bool, sponsored: bool = False,
         ):
-            await interaction.response.defer(ephemeral=True)
+            await safe_defer(interaction, ephemeral=True)
             permission = ("ADVERTISEMENT_PUBLISH" if approve
                           else "ADVERTISEMENT_REVIEW")
             if not await self._staff(interaction, permission):
@@ -419,11 +425,12 @@ class Community(commands.Cog):
                        description="Your tickets/donations/ads.")
         @app_commands.guild_only()
         async def my_requests(interaction: discord.Interaction):
+            await safe_defer(interaction, ephemeral=True, thinking=True)
             data = await community.my_requests(
                 get_pool(), guild_id=interaction.guild_id,
                 user_id=interaction.user.id)
-            await interaction.response.send_message(
-                _format_my_requests(data), ephemeral=True)
+            await safe_edit_original(
+                interaction, _format_my_requests(data))
 
         @group.command(name="config",
                        description="Staff: configure Community Hub.")
@@ -435,7 +442,7 @@ class Community(commands.Cog):
             event_channel: discord.TextChannel = None,
             supporter_role: discord.Role = None,
         ):
-            await interaction.response.defer(ephemeral=True)
+            await safe_defer(interaction, ephemeral=True)
             if not await self._staff(interaction, "COMMUNITY_CONFIG"):
                 await interaction.followup.send(
                     "⛔ COMMUNITY_CONFIG required.", ephemeral=True)

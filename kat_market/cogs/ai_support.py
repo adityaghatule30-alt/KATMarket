@@ -11,6 +11,8 @@ from kat_market.ai.companion import ask_kat, get_settings, update_settings
 from kat_market.database.connection import get_pool
 from kat_market.services import support as support_service
 from kat_market.services.staff_permissions import has_permission
+from kat_market.utils.interactions import (
+    safe_defer)
 
 logger = logging.getLogger("kat_market.ai_support_cog")
 
@@ -46,7 +48,7 @@ class AiSupport(commands.Cog):
     async def ask(
         self, interaction: discord.Interaction, question: str
     ):
-        await interaction.response.defer(thinking=True)
+        await safe_defer(interaction, thinking=True)
         try:
             reply = await ask_kat(
                 get_pool(), guild_id=interaction.guild_id,
@@ -117,7 +119,7 @@ class AiSupport(commands.Cog):
         monthly_budget: Optional[int] = None,
         personality_note: Optional[str] = None,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -141,7 +143,7 @@ class AiSupport(commands.Cog):
         self, interaction: discord.Interaction, title: str,
         description: str,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             report = await support_service.submit_report(
                 get_pool(), guild_id=interaction.guild_id,
@@ -164,7 +166,7 @@ class AiSupport(commands.Cog):
         self, interaction: discord.Interaction, report_id: int,
         message: str,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         staff = await self._is_staff(interaction)
         try:
             await support_service.add_message(
@@ -187,7 +189,7 @@ class AiSupport(commands.Cog):
         self, interaction: discord.Interaction, report_id: int,
         worked: bool,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             row = await support_service.member_confirm(
                 get_pool(), guild_id=interaction.guild_id,
@@ -207,7 +209,7 @@ class AiSupport(commands.Cog):
         name="my-reports", description="Your support reports.")
     @app_commands.guild_only()
     async def support_mine(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         rows = await support_service.my_reports(
             get_pool(), guild_id=interaction.guild_id,
             reporter_discord_id=interaction.user.id)
@@ -232,7 +234,7 @@ class AiSupport(commands.Cog):
         status: app_commands.Choice[str],
         resolution: Optional[str] = None,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)

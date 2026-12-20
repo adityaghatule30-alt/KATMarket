@@ -30,6 +30,8 @@ from kat_market.services.object_storage import (
     upload_object,
     delete_object,
 )
+from kat_market.utils.interactions import (
+    KATModal, KATView, safe_defer)
 
 logger = logging.getLogger(__name__)
 
@@ -141,7 +143,7 @@ def parse_vehicle_details(
     )
 
 
-class VehicleModal(discord.ui.Modal, title="Vehicle Details"):
+class VehicleModal(KATModal, title="Vehicle Details"):
 
     def __init__(self):
         super().__init__(timeout=300)
@@ -232,7 +234,7 @@ class VehicleModal(discord.ui.Modal, title="Vehicle Details"):
 # BUTTON BETWEEN THE TWO MODALS
 # ============================================================
 
-class VehicleEvidencePromptView(discord.ui.View):
+class VehicleEvidencePromptView(KATView):
 
     def __init__(
         self,
@@ -295,7 +297,7 @@ class VehicleEvidencePromptView(discord.ui.View):
 # STEP 2 — SCREENSHOTS, STORAGE, DATABASE, AND DUAL POSTING
 # ============================================================
 
-class VehicleEvidenceModal(discord.ui.Modal):
+class VehicleEvidenceModal(KATModal):
 
     def __init__(
         self,
@@ -347,7 +349,7 @@ class VehicleEvidenceModal(discord.ui.Modal):
         )
 
     async def on_submit(self, interaction: discord.Interaction):
-        await interaction.response.defer(
+        await safe_defer(interaction, 
             ephemeral=True,
             thinking=True,
         )
@@ -847,7 +849,7 @@ class VehicleEvidenceModal(discord.ui.Modal):
 # CARS MENU
 # ============================================================
 
-class CarsMenu(discord.ui.View):
+class CarsMenu(KATView):
 
     def __init__(self):
         super().__init__(timeout=180)
@@ -897,7 +899,7 @@ class CarsMenu(discord.ui.View):
             await interaction.response.send_message(
                 "My Listings is unavailable.", ephemeral=True)
             return
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         await cog.send_results(
             interaction, "CAR", query="", max_price=None, page=0,
             mine=True)
@@ -907,7 +909,7 @@ class CarsMenu(discord.ui.View):
 # MAIN MARKET PANEL
 # ============================================================
 
-class MarketView(discord.ui.View):
+class MarketView(KATView):
 
     def __init__(self):
         super().__init__(timeout=None)
@@ -1096,7 +1098,7 @@ class Marketplace(commands.Cog):
         review_channel: discord.TextChannel,
         listings_channel: discord.TextChannel,
     ):
-        await interaction.response.defer(
+        await safe_defer(interaction, 
             ephemeral=True,
             thinking=True,
         )

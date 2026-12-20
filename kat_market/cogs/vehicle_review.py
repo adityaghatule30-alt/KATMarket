@@ -65,6 +65,8 @@ from kat_market.services.vehicle_reviews import (
     record_message_ids,
     validate_decision,
 )
+from kat_market.utils.interactions import (
+    KATModal, KATView, safe_defer)
 
 logger = logging.getLogger("kat_market.vehicle_review")
 
@@ -213,7 +215,7 @@ def build_review_embed(
 # PERSISTENT REVIEW BUTTONS
 # ============================================================
 
-class VehicleReviewView(discord.ui.View):
+class VehicleReviewView(KATView):
     """Approve / Reject / View Evidence with stable custom IDs."""
 
     def __init__(self, listing_id: int, *, disabled: bool = False):
@@ -368,7 +370,7 @@ class EvidenceVehicleButton(
         await cog.evidence_button(interaction, self.listing_id)
 
 
-class RejectVehicleModal(discord.ui.Modal, title="Reject Vehicle Listing"):
+class RejectVehicleModal(KATModal, title="Reject Vehicle Listing"):
     reason = discord.ui.TextInput(
         label="Rejection reason (sent to the seller)",
         style=discord.TextStyle.paragraph,
@@ -384,7 +386,7 @@ class RejectVehicleModal(discord.ui.Modal, title="Reject Vehicle Listing"):
         self.listing_id = int(listing_id)
 
     async def on_submit(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         message = await self.cog.handle_decision(
             interaction,
             self.listing_id,
@@ -507,7 +509,7 @@ class VehicleReview(commands.Cog):
         interaction: discord.Interaction,
         role: discord.Role,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
 
         if interaction.guild_id is None or not self._is_administrator(
             interaction
@@ -568,7 +570,7 @@ class VehicleReview(commands.Cog):
         interaction: discord.Interaction,
         listing_id: int,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
 
         if not await self._can_review(interaction):
             await interaction.followup.send(
@@ -614,7 +616,7 @@ class VehicleReview(commands.Cog):
     async def approve_button(
         self, interaction: discord.Interaction, listing_id: int
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         message = await self.handle_decision(
             interaction, listing_id, DECISION_APPROVED
         )
@@ -640,7 +642,7 @@ class VehicleReview(commands.Cog):
     async def evidence_button(
         self, interaction: discord.Interaction, listing_id: int
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._can_review(interaction):
             await interaction.followup.send(
                 "⛔ Only vehicle review staff or administrators can "
@@ -800,7 +802,7 @@ class VehicleReview(commands.Cog):
         listing_id: int,
     ):
         """Staff reconciliation: repair Discord state, no new decision."""
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._can_review(interaction):
             await interaction.followup.send(
                 "⛔ Only vehicle review staff or administrators can "

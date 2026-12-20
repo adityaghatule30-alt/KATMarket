@@ -15,6 +15,8 @@ from kat_market.services.staff_permissions import (
     has_permission,
     set_member_override,
 )
+from kat_market.utils.interactions import (
+    safe_defer)
 
 logger = logging.getLogger("kat_market.partner_staff_cog")
 
@@ -95,7 +97,7 @@ class PartnerStaff(commands.Cog):
         channel: discord.TextChannel, categories: str,
         enabled: bool = True,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         chosen = [c.strip().upper() for c in categories.split(",")
                   if c.strip()]
         try:
@@ -120,7 +122,7 @@ class PartnerStaff(commands.Cog):
         name="status", description="Partner feed status.")
     @app_commands.guild_only()
     async def partner_status(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         row = await service.partner_status(
             get_pool(), guild_id=interaction.guild_id)
         if row is None:
@@ -138,7 +140,7 @@ class PartnerStaff(commands.Cog):
         name="analytics", description="Staff: KAT analytics summary.")
     @app_commands.guild_only()
     async def analytics(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(
                 interaction, "COMMUNITY_ANALYTICS"):
             await interaction.followup.send(
@@ -179,7 +181,7 @@ class PartnerStaff(commands.Cog):
     async def audit(
         self, interaction: discord.Interaction, query: str = ""
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -211,7 +213,7 @@ class PartnerStaff(commands.Cog):
         self, interaction: discord.Interaction, user: discord.User,
         role: app_commands.Choice[str],
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -245,7 +247,7 @@ class PartnerStaff(commands.Cog):
         self, interaction: discord.Interaction, guild_id: str,
         verified: bool = True,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction, "PARTNER_REVIEW"):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -271,7 +273,7 @@ class PartnerStaff(commands.Cog):
         self, interaction: discord.Interaction,
         role: discord.Role, permission: str, grant: bool = True,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction, "STAFF_MANAGE"):
             await interaction.followup.send(
                 "⛔ STAFF_MANAGE permission required.", ephemeral=True)
@@ -309,7 +311,7 @@ class PartnerStaff(commands.Cog):
         self, interaction: discord.Interaction,
         user: discord.User, permission: str, effect: str,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction, "STAFF_MANAGE"):
             await interaction.followup.send(
                 "⛔ STAFF_MANAGE permission required.", ephemeral=True)

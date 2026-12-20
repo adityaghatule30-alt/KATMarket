@@ -10,6 +10,8 @@ from kat_market.database.connection import get_pool
 from kat_market.services import multi_server as ms
 from kat_market.services import network as net
 from kat_market.services.vehicle_reviews import get_channel_binding
+from kat_market.utils.interactions import (
+    KATView, safe_defer, safe_edit_original, safe_error)
 
 logger = logging.getLogger("kat_market.network")
 
@@ -30,11 +32,7 @@ def _is_admin(interaction) -> bool:
 
 
 async def _deny(interaction, message):
-    if interaction.response.is_done():
-        await interaction.followup.send(message, ephemeral=True)
-    else:
-        await interaction.response.send_message(
-            message, ephemeral=True)
+    await safe_error(interaction, message)
 
 
 def listing_embed(ctx, status_note=None):
@@ -52,7 +50,7 @@ def listing_embed(ctx, status_note=None):
     return embed
 
 
-class NetworkListingView(discord.ui.View):
+class NetworkListingView(KATView):
     """Persistent buttons on syndicated posts."""
 
     def __init__(self, public_id_value=None):
@@ -73,6 +71,7 @@ class NetworkListingView(discord.ui.View):
                        style=discord.ButtonStyle.success,
                        custom_id="katnet:interested")
     async def interested(self, interaction, button):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         pid = self._pid(interaction)
         try:
             inquiry = await net.create_inquiry(
@@ -81,24 +80,24 @@ class NetworkListingView(discord.ui.View):
                 buyer_guild_id=interaction.guild_id)
         except ValueError as exc:
             return await _deny(interaction, str(exc))
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             f"✅ Inquiry **#{inquiry['id']}** sent to the seller "
             f"for `{pid}`. They'll be notified; use "
-            "`/network inquiries` to track it.", ephemeral=True)
+            "`/network inquiries` to track it.")
 
     @discord.ui.button(label="Report Listing",
                        style=discord.ButtonStyle.danger,
                        custom_id="katnet:report")
     async def report(self, interaction, button):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         pid = self._pid(interaction)
         await net.report_listing(
             get_pool(), public_id_value=pid,
             reporter_discord_id=interaction.user.id,
             reporter_guild_id=interaction.guild_id,
             reason="Reported from syndicated post")
-        await interaction.response.send_message(
-            "Report recorded for network staff review.",
-            ephemeral=True)
+        await safe_edit_original(interaction, 
+            "Report recorded for network staff review.")
 
 
 class Network(commands.Cog):
@@ -244,6 +243,7 @@ class Network(commands.Cog):
     @app_commands.describe(
         accept_terms="Accept network sharing terms")
     async def join(self, interaction, accept_terms: bool):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         try:
@@ -253,38 +253,38 @@ class Network(commands.Cog):
                 accept_terms=accept_terms)
         except ValueError as exc:
             return await _deny(interaction, str(exc))
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             f"Membership status: **{member['status']}**. "
-            "A global network admin approves new servers.",
-            ephemeral=True)
+            "A global network admin approves new servers.")
 
     @network.command(name="leave",
                      description="Leave KAT Network")
     async def leave(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         await net.leave_network(
             get_pool(), guild_id=interaction.guild_id,
             actor_discord_id=interaction.user.id)
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             "Left KAT Network. Future sharing stopped; existing "
-            "mirrors are being removed; history preserved.",
-            ephemeral=True)
+            "mirrors are being removed; history preserved.")
 
     @network.command(name="status",
                      description="This server's network status")
     async def status(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         pool = get_pool()
         member = await net.get_membership(
             pool, interaction.guild_id)
         settings = await net.get_settings(
             pool, interaction.guild_id)
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             f"Status: **{member['status'] if member else 'NOT_JOINED'}**\n"
             f"Publish: {settings['publish_mode']} "
             f"{settings['publish_categories']}\n"
             f"Receive: {settings['receive_mode']} "
-            f"{settings['receive_categories']}", ephemeral=True)
+            f"{settings['receive_categories']}")
 
     @network.command(name="settings",
                      description="Configure publish/receive modes")
@@ -298,6 +298,7 @@ class Network(commands.Cog):
                            receive_mode: str = None,
                            publish_categories: str = None,
                            receive_categories: str = None):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
 
@@ -318,20 +319,20 @@ class Network(commands.Cog):
                 receive_categories=parse(receive_categories))
         except ValueError as exc:
             return await _deny(interaction, str(exc))
-        await interaction.response.send_message(
-            "Network settings saved for this server.",
-            ephemeral=True)
+        await safe_edit_original(interaction, 
+            "Network settings saved for this server.")
 
     @network.command(name="connections",
                      description="Network servers and activity")
     async def connections(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         pool = get_pool()
         stats = await net.analytics(pool)
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             f"Active network servers: {stats['active_servers']}\n"
             f"Original listings: {stats['original_listings']}\n"
             f"Publications: {stats['publications']}\n"
-            f"Inquiries: {stats['inquiries']}", ephemeral=True)
+            f"Inquiries: {stats['inquiries']}")
 
     @network.command(name="invite",
                      description="How to invite another server")
@@ -354,14 +355,15 @@ class Network(commands.Cog):
         guild_id="Target server ID")
     async def admin(self, interaction, action: str,
                     guild_id: str = None):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         pool = get_pool()
         if not await ms.is_global_owner(pool, interaction.user.id):
             return await _deny(
                 interaction, "Global network admin only.")
         if action == "analytics":
             stats = await net.analytics(pool)
-            return await interaction.response.send_message(
-                str(stats), ephemeral=True)
+            return await safe_edit_original(interaction, 
+                str(stats))
         try:
             gid = int(guild_id)
         except (TypeError, ValueError):
@@ -376,8 +378,8 @@ class Network(commands.Cog):
                 actor_discord_id=interaction.user.id)
         else:
             return await _deny(interaction, "Unknown action.")
-        await interaction.response.send_message(
-            f"Server `{gid}`: {action} done.", ephemeral=True)
+        await safe_edit_original(interaction, 
+            f"Server `{gid}`: {action} done.")
 
     @network.command(name="share",
                      description="Share/unshare your listing")
@@ -386,6 +388,7 @@ class Network(commands.Cog):
         share="True = share with KAT Network")
     async def share(self, interaction, kind: str, listing_id: int,
                     share: bool):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         source_table = ("VEHICLE" if kind.upper() == "CAR"
                         else "MARKETPLACE")
         pool = get_pool()
@@ -398,21 +401,20 @@ class Network(commands.Cog):
             result = await net.syndicate_listing(
                 pool, source_table=source_table,
                 listing_id=listing_id)
-            await interaction.response.send_message(
+            await safe_edit_original(interaction, 
                 f"Sharing on. Syndicated to "
                 f"{result.get('syndicated', 0)} server(s)"
                 + (f" ({result['reason']})"
                    if result.get("reason") else "")
-                + ".", ephemeral=True)
+                + ".")
         else:
             await net.withdraw_consent(
                 pool, source_table=source_table,
                 listing_id=listing_id,
                 guild_id=interaction.guild_id,
                 seller_discord_id=interaction.user.id)
-            await interaction.response.send_message(
-                "Sharing off; network mirrors are being removed.",
-                ephemeral=True)
+            await safe_edit_original(interaction, 
+                "Sharing off; network mirrors are being removed.")
 
     @network.command(name="search",
                      description="Search network listings")
@@ -423,6 +425,7 @@ class Network(commands.Cog):
     async def search(self, interaction, query: str = None,
                      category: str = None, min_price: int = None,
                      max_price: int = None):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         results = await net.search(
             get_pool(), query=query,
             category=category.upper() if category else None,
@@ -434,8 +437,8 @@ class Network(commands.Cog):
             f"{r['asking_price']:,} — {r['category']} — from "
             f"{r['origin_guild_name'] or r['origin_guild_id']}"
             for r in results]
-        await interaction.response.send_message(
-            "\n".join(lines)[:1900], ephemeral=True)
+        await safe_edit_original(interaction, 
+            "\n".join(lines)[:1900])
 
     @network.command(name="browse",
                      description="Browse latest network listings")
@@ -446,6 +449,7 @@ class Network(commands.Cog):
                      description="View a network listing")
     @app_commands.describe(public_id="e.g. KAT-VEH-000145")
     async def listing(self, interaction, public_id: str):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         results = await net.search(get_pool(), limit=100)
         match = [r for r in results
                  if r["public_id"] == public_id.upper()]
@@ -453,16 +457,17 @@ class Network(commands.Cog):
             return await _deny(
                 interaction, "Listing not found or unavailable.")
         r = match[0]
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             f"**{r['title']}** (`{r['public_id']}`) — "
             f"{r['asking_price']:,} — {r['category']} — origin "
             f"{r['origin_guild_name'] or r['origin_guild_id']}. "
             "Use I'm Interested on its post or "
-            "`/network inquiries`.", ephemeral=True)
+            "`/network inquiries`.")
 
     @network.command(name="inquiries",
                      description="Your network inquiries")
     async def inquiries(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         rows = await net.list_inquiries(
             get_pool(), discord_id=interaction.user.id)
         if not rows:
@@ -470,13 +475,14 @@ class Network(commands.Cog):
         lines = [
             f"• #{r['id']} **{r['title']}** (`{r['public_id']}`) "
             f"— {r['status']}" for r in rows]
-        await interaction.response.send_message(
-            "\n".join(lines)[:1900], ephemeral=True)
+        await safe_edit_original(interaction, 
+            "\n".join(lines)[:1900])
 
     @network.command(name="hide",
                      description="Hide a syndicated post locally")
     @app_commands.describe(publication_id="Publication ID")
     async def hide(self, interaction, publication_id: int):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         try:
@@ -486,9 +492,9 @@ class Network(commands.Cog):
                 actor_discord_id=interaction.user.id)
         except ValueError as exc:
             return await _deny(interaction, str(exc))
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             "Hidden in this server only. Source listing "
-            "unchanged.", ephemeral=True)
+            "unchanged.")
 
     @network.command(name="block",
                      description="Block a source server")
@@ -496,6 +502,7 @@ class Network(commands.Cog):
                            category="Optional category")
     async def block(self, interaction, guild_id: str,
                     category: str = None):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not _is_admin(interaction):
             return await _deny(interaction, "Admins only.")
         try:
@@ -506,8 +513,8 @@ class Network(commands.Cog):
                 actor_discord_id=interaction.user.id)
         except (ValueError, TypeError) as exc:
             return await _deny(interaction, str(exc))
-        await interaction.response.send_message(
-            "Source blocked for this server.", ephemeral=True)
+        await safe_edit_original(interaction, 
+            "Source blocked for this server.")
 
 
 async def setup(bot):

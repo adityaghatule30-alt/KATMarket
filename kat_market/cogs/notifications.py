@@ -11,6 +11,8 @@ from kat_market import ui
 from kat_market.database.connection import get_pool
 from kat_market.services import giveaways, notifications
 from kat_market.services.staff_permissions import has_permission
+from kat_market.utils.interactions import (
+    safe_defer, safe_edit_original)
 
 logger = logging.getLogger("kat_market.notifications")
 
@@ -77,42 +79,43 @@ class Notifications(commands.Cog):
                    description="View notification preferences")
     @app_commands.guild_only()
     async def prefs(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         prefs = await notifications.preferences(
             get_pool(), guild_id=interaction.guild_id,
             user_discord_id=interaction.user.id)
         lines = [
             f"{'🔔' if v['discord_dm'] else '🔕'} {k}"
             for k, v in prefs.items()]
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             embed=ui.embed(
                 "🔔 Notification Preferences",
                 "\n".join(lines)
                 + "\n\nChange: `/notifications set "
-                  "category:EVENTS enabled:false`"),
-            ephemeral=True)
+                  "category:EVENTS enabled:false`"))
 
     @group.command(name="set", description="Enable/disable a category")
     @app_commands.guild_only()
     async def set_pref(self, interaction, category: str,
                        enabled: bool):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             await notifications.set_preference(
                 get_pool(), guild_id=interaction.guild_id,
                 user_discord_id=interaction.user.id,
                 category=category.upper(), discord_dm=enabled)
         except ValueError as exc:
-            return await interaction.response.send_message(
-                embed=ui.error("Invalid", str(exc)), ephemeral=True)
-        await interaction.response.send_message(
+            return await safe_edit_original(interaction, 
+                embed=ui.error("Invalid", str(exc)))
+        await safe_edit_original(interaction, 
             embed=ui.success(
                 f"{category.upper()} "
-                f"{'enabled 🔔' if enabled else 'disabled 🔕'}"),
-            ephemeral=True)
+                f"{'enabled 🔔' if enabled else 'disabled 🔕'}"))
 
     @group.command(name="history",
                    description="Your notification history")
     @app_commands.guild_only()
     async def history(self, interaction, page: int = 1):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         rows = await notifications.history(
             get_pool(), user_discord_id=interaction.user.id,
             limit=10, offset=max(0, page - 1) * 10)
@@ -121,11 +124,10 @@ class Notifications(commands.Cog):
             f"({r['category']}, {r.get('delivery_status') or '—'}, "
             f"{str(r['created_at'])[:10]})"
             for r in rows]
-        await interaction.response.send_message(
+        await safe_edit_original(interaction, 
             embed=ui.embed(
                 "📬 Notification History",
-                "\n".join(lines) or "No notifications yet."),
-            ephemeral=True)
+                "\n".join(lines) or "No notifications yet."))
         await notifications.mark_all_read(
             get_pool(), user_discord_id=interaction.user.id)
 
@@ -133,6 +135,7 @@ class Notifications(commands.Cog):
                    description="Staff: notification queue stats")
     @app_commands.guild_only()
     async def admin(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         member = interaction.user
         allowed = await has_permission(
             get_pool(), guild_id=interaction.guild_id,
@@ -141,48 +144,46 @@ class Notifications(commands.Cog):
             permission_key="SYSTEM_MANAGE",
             is_administrator=member.guild_permissions.administrator)
         if not allowed:
-            return await interaction.response.send_message(
-                embed=ui.error("SYSTEM_MANAGE required"),
-                ephemeral=True)
+            return await safe_edit_original(interaction, 
+                embed=ui.error("SYSTEM_MANAGE required"))
         stats = await notifications.stats(
             get_pool(), guild_id=interaction.guild_id)
-        await interaction.response.send_message(
-            embed=ui.embed("🔔 Notification Queue", str(stats)),
-            ephemeral=True)
+        await safe_edit_original(interaction, 
+            embed=ui.embed("🔔 Notification Queue", str(stats)))
 
     @app_commands.command(name="giveaway-enter",
                           description="Enter a giveaway")
     @app_commands.guild_only()
     async def giveaway_enter(self, interaction, id: int):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             giveaway = await giveaways.enter(
                 get_pool(), giveaway_id=id,
                 user_discord_id=interaction.user.id)
         except ValueError as exc:
-            return await interaction.response.send_message(
-                embed=ui.error("Giveaway", str(exc)), ephemeral=True)
-        await interaction.response.send_message(
+            return await safe_edit_original(interaction, 
+                embed=ui.error("Giveaway", str(exc)))
+        await safe_edit_original(interaction, 
             embed=ui.success(
                 "You're in! 🎉",
-                f"**{giveaway['title']}** — {giveaway['prize']}"),
-            ephemeral=True)
+                f"**{giveaway['title']}** — {giveaway['prize']}"))
 
     @app_commands.command(name="giveaway-claim",
                           description="Claim your giveaway prize")
     @app_commands.guild_only()
     async def giveaway_claim(self, interaction, id: int):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             giveaway = await giveaways.claim(
                 get_pool(), giveaway_id=id,
                 user_discord_id=interaction.user.id)
         except ValueError as exc:
-            return await interaction.response.send_message(
-                embed=ui.error("Claim", str(exc)), ephemeral=True)
-        await interaction.response.send_message(
+            return await safe_edit_original(interaction, 
+                embed=ui.error("Claim", str(exc)))
+        await safe_edit_original(interaction, 
             embed=ui.success(
                 "Prize delivered ✅",
-                f"{giveaway['prize']} from {giveaway['title']}"),
-            ephemeral=True)
+                f"{giveaway['prize']} from {giveaway['title']}"))
 
     @app_commands.command(
         name="giveaway-create",
@@ -195,9 +196,10 @@ class Notifications(commands.Cog):
     async def giveaway_create(self, interaction, action: str,
                               title: str = None, prize: str = None,
                               prize_coins: int = 0, id: int = None):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not interaction.user.guild_permissions.administrator:
-            return await interaction.response.send_message(
-                embed=ui.error("Admins only"), ephemeral=True)
+            return await safe_edit_original(interaction, 
+                embed=ui.error("Admins only"))
         pool = get_pool()
         try:
             if action == "create":
@@ -219,10 +221,10 @@ class Notifications(commands.Cog):
             else:
                 raise ValueError("Unknown action.")
         except ValueError as exc:
-            return await interaction.response.send_message(
-                embed=ui.error("Giveaway", str(exc)), ephemeral=True)
-        await interaction.response.send_message(
-            embed=ui.success("Giveaway", text), ephemeral=True)
+            return await safe_edit_original(interaction, 
+                embed=ui.error("Giveaway", str(exc)))
+        await safe_edit_original(interaction, 
+            embed=ui.success("Giveaway", text))
 
 
 async def setup(bot):

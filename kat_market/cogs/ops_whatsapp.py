@@ -10,6 +10,8 @@ from kat_market.database.connection import get_pool
 from kat_market.services import ops as ops_service
 from kat_market.services import whatsapp as whatsapp_service
 from kat_market.services.staff_permissions import has_permission
+from kat_market.utils.interactions import (
+    metrics_lines, safe_defer)
 
 logger = logging.getLogger("kat_market.ops_cog")
 
@@ -44,7 +46,7 @@ class OpsWhatsapp(commands.Cog):
         name="health", description="Staff: system health check.")
     @app_commands.guild_only()
     async def health(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -55,7 +57,9 @@ class OpsWhatsapp(commands.Cog):
             title="🩺 KAT Health",
             description="\n".join(
                 [f"Discord latency: {latency}ms"]
-                + [f"{k}: {v}" for k, v in health.items()]),
+                + [f"{k}: {v}" for k, v in health.items()]
+                + ["", "**Interaction reliability (since restart)**"]
+                + metrics_lines()),
             color=discord.Color.green())
         await interaction.followup.send(embed=embed, ephemeral=True)
 
@@ -63,7 +67,7 @@ class OpsWhatsapp(commands.Cog):
         name="stuck", description="Staff: stuck pending listings.")
     @app_commands.guild_only()
     async def stuck(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -88,7 +92,7 @@ class OpsWhatsapp(commands.Cog):
     async def opt_in(
         self, interaction: discord.Interaction, phone_number: str
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             await whatsapp_service.set_optin(
                 get_pool(), guild_id=interaction.guild_id,
@@ -110,7 +114,7 @@ class OpsWhatsapp(commands.Cog):
         name="opt-out", description="Opt out of WhatsApp updates.")
     @app_commands.guild_only()
     async def opt_out(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         await whatsapp_service.set_optin(
             get_pool(), guild_id=interaction.guild_id,
             discord_user_id=interaction.user.id,

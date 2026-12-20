@@ -27,11 +27,13 @@ from kat_market.services.object_storage import (
     upload_object,
 )
 from kat_market.services.staff_permissions import has_permission
+from kat_market.utils.interactions import (
+    KATModal, KATView, safe_defer)
 
 logger = logging.getLogger("kat_market.middleman_cog")
 
 
-class ApplyModal(discord.ui.Modal, title="Middleman Application"):
+class ApplyModal(KATModal, title="Middleman Application"):
     phone = discord.ui.TextInput(
         label="Phone number (private, staff only)", max_length=32)
     deposit = discord.ui.TextInput(
@@ -44,7 +46,7 @@ class ApplyModal(discord.ui.Modal, title="Middleman Application"):
     )
 
     async def on_submit(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         from kat_market.cogs.marketplace import read_uploaded_image
         uploaded = []
         try:
@@ -86,7 +88,7 @@ class ApplyModal(discord.ui.Modal, title="Middleman Application"):
             ephemeral=True)
 
 
-class OfferView(discord.ui.View):
+class OfferView(KATView):
     """I'm In button; first eligible middleman wins atomically."""
 
     def __init__(self, cog, deal_id: int):
@@ -178,7 +180,7 @@ class Middleman(commands.Cog):
     async def available(
         self, interaction: discord.Interaction, available: bool
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             await set_availability(
                 get_pool(), guild_id=interaction.guild_id,
@@ -201,7 +203,7 @@ class Middleman(commands.Cog):
         seller: discord.User, amount: Optional[int] = None,
         listing_id: Optional[int] = None,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             deal = await request_deal(
                 get_pool(), guild_id=interaction.guild_id,
@@ -246,7 +248,7 @@ class Middleman(commands.Cog):
     async def offer(
         self, interaction: discord.Interaction, deal_id: int
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -279,7 +281,7 @@ class Middleman(commands.Cog):
 
     async def _accept(self, interaction, deal_id: int):
         if not interaction.response.is_done():
-            await interaction.response.defer(
+            await safe_defer(interaction, 
                 ephemeral=True, thinking=True)
         guild_id = interaction.guild_id
         if guild_id is None:
@@ -361,7 +363,7 @@ class Middleman(commands.Cog):
         self, interaction: discord.Interaction, deal_id: int,
         role: app_commands.Choice[str],
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if role.value == "staff" and not await self._is_staff(
                 interaction):
             await interaction.followup.send(
@@ -392,7 +394,7 @@ class Middleman(commands.Cog):
         self, interaction: discord.Interaction, deal_id: int,
         reason: str,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         try:
             await dispute_deal(
                 get_pool(), guild_id=interaction.guild_id,
@@ -414,7 +416,7 @@ class Middleman(commands.Cog):
         self, interaction: discord.Interaction, deal_id: int,
         reason: str,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         staff = await self._is_staff(interaction)
         try:
             await cancel_deal(
@@ -436,7 +438,7 @@ class Middleman(commands.Cog):
         self, interaction: discord.Interaction, application_id: int,
         approve: bool, reason: str,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -464,7 +466,7 @@ class Middleman(commands.Cog):
         self, interaction: discord.Interaction, user: discord.User,
         suspended: bool, reason: str,
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
@@ -490,7 +492,7 @@ class Middleman(commands.Cog):
     async def staff_ticket_retry(
         self, interaction: discord.Interaction, deal_id: int
     ):
-        await interaction.response.defer(ephemeral=True, thinking=True)
+        await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._is_staff(interaction):
             await interaction.followup.send(
                 "⛔ Staff only.", ephemeral=True)
