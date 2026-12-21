@@ -191,3 +191,11 @@ achievements, customise modal, notification prefs/history,
 network browse/search/inquiries, quests, leaderboards,
 guide, find modal, apply modal. No dead command hints.
 Verified 17 handlers against disposable PostgreSQL.
+
+## V46 Sell from /kat (2026-12-21)
+Marketplace section gained a Sell an Item button opening the
+existing category sell panels (MarketView -> CarsMenu /
+CategoryMenu). Five-command mode removes /market, so before
+this the dashboard could browse but never sell. No new fields;
+evidence upload and staff approval unchanged. Regression
+tests in tests/test_dashboard_sell.py.

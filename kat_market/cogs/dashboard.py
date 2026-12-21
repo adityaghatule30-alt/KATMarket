@@ -99,6 +99,22 @@ async def browse_category(interaction, category, label):
                "No approved listings yet. Be the first seller!")
 
 
+async def sell_menu(interaction):
+    """Open the existing category sell panels from /kat (V46).
+
+    Five-command mode removes /market, so without this the
+    dashboard could browse but never sell. Reuses MarketView ->
+    CarsMenu/CategoryMenu, so listing fields, evidence upload
+    and staff approval stay exactly as already built."""
+    from kat_market.cogs.marketplace import MarketView
+    await interaction.response.send_message(
+        embed=ui.embed(
+            "💰 Sell on KAT Market",
+            "Choose a category, then tap Sell. "
+            "Licence evidence stays private to staff."),
+        view=MarketView(), ephemeral=True)
+
+
 async def my_listings(interaction):
     pool = get_pool()
     cars = await pool.fetch(
@@ -538,7 +554,8 @@ class MainView(KATView):
             interaction, "🛒 Marketplace",
             "Choose a category. Selling is guided step-by-step; "
             "licence evidence stays private.",
-            [("Cars", "🚗", lambda i: browse_category(i, "CAR", "Cars")),
+            [("Sell an Item", "💰", sell_menu),
+             ("Cars", "🚗", lambda i: browse_category(i, "CAR", "Cars")),
              ("Skins", "👕", lambda i: browse_category(i, "SKIN", "Skins")),
              ("Houses", "🏠", lambda i: browse_category(i, "PROPERTY", "Houses & Apartments")),
              ("Businesses", "🏬", lambda i: browse_category(i, "BUSINESS", "Businesses")),
