@@ -11,8 +11,7 @@ import secrets
 
 CHANNEL_KEYS = ("announcements", "notifications", "logs",
                 "verification")
-ROLE_KEYS = ("administrator", "moderator",
-             "verified", "member")
+ROLE_KEYS = ("verified", "member", "notification")
 
 
 def _hash(code):

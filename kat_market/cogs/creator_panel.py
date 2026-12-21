@@ -171,9 +171,6 @@ class CreatorPanel(commands.Cog):
             except Exception:
                 pass
 
-    @commands.command(name="owner", hidden=True)
-    async def dot_owner(self, ctx):
-        await self._panel(ctx)
 
     @commands.command(name="status", hidden=True)
     async def dot_status(self, ctx):

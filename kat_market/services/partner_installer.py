@@ -18,10 +18,9 @@ CHANNELS = {
     "logs": "📜・kat-logs",
 }
 ROLES = {
-    "administrator": "🛡️・PARTNER ADMIN",
-    "moderator": "🔨・PARTNER MOD",
     "verified": "💎・KAT VERIFIED",
     "member": "🐾・KAT MEMBER",
+    "notification": "🔔・KAT NOTIFICATIONS",
 }
 READ_ONLY = {"announcements", "notifications", "information"}
 
@@ -129,7 +128,7 @@ async def install(pool, *, guild, actor_id, progress=None):
     try:
         await channel_objs["logs"].set_permissions(
             everyone, view_channel=False)
-        for key in ("administrator", "moderator"):
+        for key in ("verified", "member"):
             await channel_objs["logs"].set_permissions(
                 role_objs[key], view_channel=True,
                 send_messages=True)
@@ -137,7 +136,7 @@ async def install(pool, *, guild, actor_id, progress=None):
             await channel_objs[key].set_permissions(
                 everyone, view_channel=True, send_messages=False)
             await channel_objs[key].set_permissions(
-                role_objs["administrator"], send_messages=True)
+                guild.me, send_messages=True)
     except Exception:
         pass  # partial failure: repair can re-run safely
     await mark("Configuring permissions")
@@ -145,7 +144,8 @@ async def install(pool, *, guild, actor_id, progress=None):
 
     config = await partner_setup.save_setup(
         pool, guild_id=guild.id, actor_id=actor_id,
-        channels=channels, roles=roles,
+        channels={**channels, "category": str(category.id)},
+        roles=roles,
         features={"notifications": True, "announcements": True,
                   "verification": True})
     await mark("Saving configuration")

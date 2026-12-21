@@ -234,3 +234,9 @@ role without Administrator, /staff admin-revoke owner-only.
 Removed /staff commands, /owner dashboard/delegate, Partner
 Owner role. Commands now /kat /admin /set /guide. /admin
 redeem/revoke/approve-application. DB data preserved.
+
+## V54 .owner Partner Commands (2026-12-21)
+Dot-prefix .owner setup/dashboard/configure/settings/
+channels/roles/notifications/status/repair/reset for guild
+owner or Manage Server in ACTIVE partner guilds. No partner
+owner role. Confirmations for remove/reset.
