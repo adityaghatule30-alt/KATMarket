@@ -207,3 +207,9 @@ V48: partner activation codes (hashed, guild-bound, 24h,
 single-use, migration 0035), /set partner-activate/setup/
 dashboard/status/disable, AUTO SETUP creates/reuses channels
 + roles, completion %, activity logs, approval DMs code.
+
+## V49 Universal One-Click Installer (2026-12-21)
+Activation auto-installs: category, 5 exact channels, 5 exact
+roles, log/read-only permissions, Partner Owner role to
+guild.owner_id, progress checklist embed, /set partner-repair
+restores missing resources without duplicates.
