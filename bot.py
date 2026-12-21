@@ -59,6 +59,13 @@ class KATMarket(commands.Bot):
             intents.message_content = True
         print("[KAT] V44.2 message_content intent:",
               "ON" if intents.message_content else "OFF")
+        from kat_market.services.access_control import (
+            global_creator_ids)
+        _owners = global_creator_ids()
+        print("[KAT] Owner IDs configured:",
+              len(_owners),
+              [f"…{i[-4:]}" for i in sorted(_owners)]
+              or "NONE — set KAT_OWNER_DISCORD_ID")
 
         super().__init__(
             command_prefix=".",

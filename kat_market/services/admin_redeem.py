@@ -9,7 +9,9 @@ server ownership or Discord Administrator.
 import hashlib
 import os
 
-from kat_market.services.access_control import is_global_creator
+from kat_market.services.access_control import (
+    global_creator_ids, is_global_creator,
+    normalize_discord_id)
 
 
 def _hash(code):
@@ -23,10 +25,19 @@ def main_guild_id():
 
 
 async def redeem(pool, *, code, user_id, guild_id):
+    if not global_creator_ids():
+        raise PermissionError(
+            "Owner ID is not configured on the bot host. "
+            "Set KAT_OWNER_DISCORD_ID to your Discord user "
+            f"ID (yours: {normalize_discord_id(user_id)}) "
+            "in bot-hosting Environment, then restart.")
     if not is_global_creator(user_id):
         raise PermissionError(
-            "This invitation is bound to the configured "
-            "KAT owner Discord ID.")
+            "Unauthorized user: this invitation is bound to "
+            "the configured KAT owner. Your Discord ID is "
+            f"{normalize_discord_id(user_id)} — if that is "
+            "you, KAT_OWNER_DISCORD_ID on the host is set to "
+            "a different ID; fix it and restart.")
     expected_guild = main_guild_id()
     if expected_guild and str(guild_id) != expected_guild:
         raise PermissionError(

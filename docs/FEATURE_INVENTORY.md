@@ -240,3 +240,8 @@ Dot-prefix .owner setup/dashboard/configure/settings/
 channels/roles/notifications/status/repair/reset for guild
 owner or Manage Server in ACTIVE partner guilds. No partner
 owner role. Confirmations for remove/reset.
+
+## V55 Admin Redeem Owner-ID Fix (2026-12-21)
+ID normalization (<@id>, quotes), distinct config vs
+unauthorized errors with attempted ID, startup owner-ID
+diagnostic (masked).

@@ -14,19 +14,27 @@ DELEGATABLE = (
 )
 
 
+def normalize_discord_id(value) -> str:
+    """Extract digits from IDs pasted as <@123>, "123", 123."""
+    import re
+    digits = re.sub(r"\D", "", str(value or ""))
+    return digits
+
+
 def global_creator_ids() -> set:
     ids = set()
     for raw in (os.getenv("KAT_GLOBAL_OWNER_IDS", ""),
                 os.getenv("KAT_OWNER_DISCORD_ID", "")):
         for part in raw.replace(";", ",").split(","):
-            part = part.strip()
-            if part.isdigit():
-                ids.add(part)
+            normalized = normalize_discord_id(part)
+            if normalized:
+                ids.add(normalized)
     return ids
 
 
 def is_global_creator(user_discord_id) -> bool:
-    return str(user_discord_id) in global_creator_ids()
+    return normalize_discord_id(user_discord_id) in \
+        global_creator_ids()
 
 
 async def apply_for_server(pool, *, applicant_discord_id,
