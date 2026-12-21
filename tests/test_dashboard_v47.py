@@ -66,12 +66,12 @@ class DashboardV47Tests(unittest.IsolatedAsyncioTestCase):
             [o.value for o in selects[0].options],
             SCAM_CATEGORIES)
 
-    def test_staff_group_has_middleman_and_security(self):
+    def test_admin_group_after_cleanup(self):
+        # V53: staff system removed; only admin commands remain.
         names = [c.name for c in PartnerStaff.staff.commands]
-        for expected in ("middleman-application",
-                         "middleman-offer", "middleman-suspend",
-                         "security-decide"):
-            self.assertIn(expected, names)
+        self.assertEqual(
+            sorted(names),
+            ["approve-application", "redeem", "revoke"])
 
     def test_parse_user_id(self):
         self.assertEqual(parse_user_id("<@123>"), 123)

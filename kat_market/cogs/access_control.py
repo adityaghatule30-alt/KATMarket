@@ -42,54 +42,6 @@ class AccessControl(commands.Cog):
                 "approval until confirmed."))
 
     @app_commands.command(
-        name="owner", description="Your KAT server owner dashboard")
-    @app_commands.guild_only()
-    async def owner(self, interaction):
-        if not await safe_defer(interaction, ephemeral=True):
-            return
-        pool = get_pool()
-        record = await ac.get_owner_record(
-            pool, guild_id=interaction.guild_id)
-        if ac.is_global_creator(interaction.user.id):
-            servers = await ac.list_servers(pool)
-            pending = await ac.pending_applications(pool)
-            lines = [f"🌐 Registered servers: {len(servers)}",
-                     f"📨 Pending applications: {len(pending)}"]
-            for app in pending[:10]:
-                lines.append(
-                    f"• KAT-APP-{app['id']:06d} "
-                    f"{app['guild_name']} by "
-                    f"<@{app['applicant_discord_id']}>")
-            lines.append(
-                "Approve: `/creator-approve application_id:<id>`")
-            return await safe_respond(
-                interaction,
-                embed=ui.embed("👑 Global Creator Dashboard",
-                               "\n".join(lines)))
-        if not record:
-            return await safe_respond(
-                interaction,
-                embed=ui.info(
-                    "Not registered yet",
-                    "This server has no authorised KAT owner. "
-                    "Apply with `/apply`."))
-        if record["owner_discord_id"] != str(interaction.user.id):
-            return await safe_respond(
-                interaction,
-                embed=ui.error(
-                    "Not the registered owner",
-                    "Only the database-registered KAT Server "
-                    "Owner can manage this guild."))
-        await safe_respond(
-            interaction,
-            embed=ui.embed(
-                "🐱 Server Owner Dashboard",
-                f"Server: **{record['guild_name']}**\n"
-                f"Status: {record['status']}\n"
-                "Use `/setup` and `/set` to configure. "
-                "Delegate with `/owner-delegate`."))
-
-    @app_commands.command(
         name="creator-approve",
         description="Global Creator: approve/reject application")
     @app_commands.guild_only()
@@ -136,35 +88,6 @@ class AccessControl(commands.Cog):
             embed=ui.success("Application decided",
                              f"KAT-APP-{application_id:06d}: "
                              f"{status}" + note))
-
-    @app_commands.command(
-        name="owner-delegate",
-        description="Owner: delegate a local permission")
-    @app_commands.guild_only()
-    @app_commands.choices(permission=[
-        app_commands.Choice(name=p, value=p)
-        for p in ac.DELEGATABLE])
-    async def owner_delegate(
-            self, interaction, user: discord.User,
-            permission: app_commands.Choice[str]):
-        if not await safe_defer(interaction, ephemeral=True):
-            return
-        try:
-            await ac.delegate(
-                get_pool(), guild_id=interaction.guild_id,
-                owner_id=interaction.user.id,
-                user_discord_id=user.id,
-                permission=permission.value)
-        except (PermissionError, ValueError) as exc:
-            return await safe_respond(
-                interaction, embed=ui.error("Cannot delegate",
-                                            str(exc)))
-        await safe_respond(
-            interaction,
-            embed=ui.success(
-                "Delegated",
-                f"{user.mention} now has {permission.value} "
-                "in this server only."))
 
 
 async def setup(bot):

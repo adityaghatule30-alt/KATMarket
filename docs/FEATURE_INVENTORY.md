@@ -229,3 +229,8 @@ main + partner dashboards, UI guide updated.
 Single-use hashed invitation (0037), /staff admin-redeem
 bound to owner ID + main guild, assigns KAT Market Admin
 role without Administrator, /staff admin-revoke owner-only.
+
+## V53 Staff & Partner-Owner Cleanup (2026-12-21)
+Removed /staff commands, /owner dashboard/delegate, Partner
+Owner role. Commands now /kat /admin /set /guide. /admin
+redeem/revoke/approve-application. DB data preserved.

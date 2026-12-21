@@ -46,7 +46,7 @@ class General(commands.Cog):
             "Security, KAT LIFE\n"
             "\u2022 `/kat` \u2192 Help \u2192 Ask KAT AI\n"
             "\u2022 `/guide` \u2014 getting started\n"
-            "Staff: `/staff` \u00b7 Admins: `/set` configures "
+            "Admin: `/admin` \u00b7 Admins: `/set` configures "
             "this server.",
             ephemeral=True)
 

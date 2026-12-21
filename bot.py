@@ -139,11 +139,11 @@ class KATMarket(commands.Bot):
         # restore shortcut commands.
         import os as _os
         if _os.getenv("KAT_FIVE_COMMAND_MODE", "1") != "0":
-            _keep = {"kat", "owner", "staff", "set", "guide"}
+            _keep = {"kat", "admin", "set", "guide"}
             for _cmd in list(self.tree.get_commands()):
                 if _cmd.name not in _keep:
                     self.tree.remove_command(_cmd.name)
-            print("[KAT] Five-command mode: "
+            print("[KAT] Command mode: "
                   + ", ".join(sorted(
                       c.name for c in self.tree.get_commands())))
         # GLOBAL registration only: every installed guild gets the

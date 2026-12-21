@@ -1,7 +1,7 @@
 """Universal one-click partner installer (V49).
 
 Reuses existing category/channels/roles by name, never deletes
-or duplicates, assigns Partner Owner to guild.owner_id, and
+or duplicates, and
 saves per-guild configuration through partner_setup.
 """
 
@@ -18,7 +18,6 @@ CHANNELS = {
     "logs": "📜・kat-logs",
 }
 ROLES = {
-    "owner": "👑・PARTNER OWNER",
     "administrator": "🛡️・PARTNER ADMIN",
     "moderator": "🔨・PARTNER MOD",
     "verified": "💎・KAT VERIFIED",
@@ -130,7 +129,7 @@ async def install(pool, *, guild, actor_id, progress=None):
     try:
         await channel_objs["logs"].set_permissions(
             everyone, view_channel=False)
-        for key in ("owner", "administrator", "moderator"):
+        for key in ("administrator", "moderator"):
             await channel_objs["logs"].set_permissions(
                 role_objs[key], view_channel=True,
                 send_messages=True)
@@ -143,14 +142,6 @@ async def install(pool, *, guild, actor_id, progress=None):
         pass  # partial failure: repair can re-run safely
     await mark("Configuring permissions")
 
-    owner = guild.get_member(guild.owner_id)
-    if owner is not None and role_objs["owner"] not in owner.roles:
-        try:
-            await owner.add_roles(
-                role_objs["owner"],
-                reason="KAT Market partner owner")
-        except Exception:
-            pass
 
     config = await partner_setup.save_setup(
         pool, guild_id=guild.id, actor_id=actor_id,

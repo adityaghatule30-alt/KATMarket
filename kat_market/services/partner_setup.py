@@ -11,7 +11,7 @@ import secrets
 
 CHANNEL_KEYS = ("announcements", "notifications", "logs",
                 "verification")
-ROLE_KEYS = ("owner", "administrator", "moderator",
+ROLE_KEYS = ("administrator", "moderator",
              "verified", "member")
 
 
