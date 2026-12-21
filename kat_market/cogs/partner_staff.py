@@ -332,5 +332,71 @@ class PartnerStaff(commands.Cog):
             f"on {permission.upper()}.", ephemeral=True)
 
 
+    # V47: five-command mode removes /middleman and /security,
+    # so their staff actions live under /staff, delegating to
+    # the original cog callbacks (same services, permission
+    # keys, registry and alert behaviour — no drift).
+    async def _delegate(self, interaction, cog_name, method,
+                        *args):
+        cog = self.bot.get_cog(cog_name)
+        if cog is None:
+            await interaction.response.send_message(
+                "⚠️ That module is not loaded.", ephemeral=True)
+            return
+        await getattr(cog, method).callback(cog, interaction,
+                                            *args)
+
+    @staff.command(
+        name="middleman-application",
+        description="Staff: approve/reject a middleman application.")
+    @app_commands.guild_only()
+    async def middleman_application(
+        self, interaction: discord.Interaction,
+        application_id: int, approve: bool, reason: str,
+    ):
+        await self._delegate(
+            interaction, "Middleman", "staff_application",
+            application_id, approve, reason)
+
+    @staff.command(
+        name="middleman-offer",
+        description="Staff: offer/re-offer a middleman deal.")
+    @app_commands.guild_only()
+    async def middleman_offer(
+        self, interaction: discord.Interaction, deal_id: int,
+    ):
+        await self._delegate(
+            interaction, "Middleman", "offer", deal_id)
+
+    @staff.command(
+        name="middleman-suspend",
+        description="Staff: emergency suspend/unsuspend a middleman.")
+    @app_commands.guild_only()
+    async def middleman_suspend(
+        self, interaction: discord.Interaction,
+        user: discord.User, suspended: bool, reason: str,
+    ):
+        await self._delegate(
+            interaction, "Middleman", "staff_suspend",
+            user, suspended, reason)
+
+    @staff.command(
+        name="security-decide",
+        description="Staff: move a scam case through investigation.")
+    @app_commands.guild_only()
+    @app_commands.choices(status=[
+        app_commands.Choice(name=s.replace("_", " ").title(),
+                           value=s)
+        for s in ("UNDER_INVESTIGATION", "CONFIRMED",
+                  "REJECTED", "CLEARED")
+    ])
+    async def security_decide(
+        self, interaction: discord.Interaction, case_id: int,
+        status: app_commands.Choice[str], reason: str,
+    ):
+        await self._delegate(
+            interaction, "Security", "staff_decide",
+            case_id, status, reason)
+
 async def setup(bot):
     await bot.add_cog(PartnerStaff(bot))

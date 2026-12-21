@@ -184,7 +184,7 @@ class KATMarket(commands.Bot):
 
         await self.change_presence(
             activity=discord.Game(
-                name="KAT Market | /setup"
+                name="KAT Market | /kat"
             )
         )
 

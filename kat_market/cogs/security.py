@@ -58,6 +58,62 @@ def case_line(row) -> str:
     )
 
 
+async def _submit_report_with_evidence(interaction, fields, files):
+    """Shared upload + submit path for both report modals."""
+    from kat_market.cogs.marketplace import read_uploaded_image
+    uploaded = []
+    evidence = []
+    try:
+        for index, attachment in enumerate(files or []):
+            data, content_type, extension = \
+                await read_uploaded_image(attachment)
+            key = (
+                f"security/{interaction.guild_id}/"
+                f"{interaction.user.id}/"
+                f"{secrets.token_hex(6)}/{index}.{extension}")
+            await upload_object(
+                object_key=key, data=data,
+                content_type=content_type)
+            uploaded.append(key)
+            evidence.append({
+                "bucket_name": get_bucket_name(),
+                "object_key": key,
+                "original_filename": attachment.filename,
+                "content_type": content_type,
+                "file_size_bytes": len(data),
+            })
+        report = await submit_report(
+            get_pool(), guild_id=interaction.guild_id,
+            reporter_discord_id=interaction.user.id,
+            evidence=evidence, **fields)
+    except ValueError as error:
+        for key in uploaded:
+            try:
+                await delete_object(object_key=key)
+            except Exception:
+                pass
+        await interaction.followup.send(
+            f"⚠️ {error}", ephemeral=True)
+        return
+    except Exception:
+        logger.exception("Scam report submission failed.")
+        for key in uploaded:
+            try:
+                await delete_object(object_key=key)
+            except Exception:
+                pass
+        await interaction.followup.send(
+            "⚠️ Could not submit. Run the migration and try again.",
+            ephemeral=True)
+        return
+    await interaction.followup.send(
+        f"🛡️ Report received. **Case #{report['id']}** is now "
+        "**Reported**. A report alone does not prove guilt — "
+        "staff will investigate privately. Your identity stays "
+        "hidden from the accused and the public.",
+        ephemeral=True)
+
+
 class ReportEvidenceModal(KATModal, title="Scam Report Evidence"):
     evidence = discord.ui.Label(
         text="Evidence screenshots (optional, private)",
@@ -73,59 +129,60 @@ class ReportEvidenceModal(KATModal, title="Scam Report Evidence"):
 
     async def on_submit(self, interaction: discord.Interaction):
         await safe_defer(interaction, ephemeral=True, thinking=True)
-        from kat_market.cogs.marketplace import read_uploaded_image
-        uploaded = []
-        evidence = []
-        try:
-            files = self.evidence.component.values or []
-            for index, attachment in enumerate(files):
-                data, content_type, extension = \
-                    await read_uploaded_image(attachment)
-                key = (
-                    f"security/{interaction.guild_id}/"
-                    f"{interaction.user.id}/"
-                    f"{secrets.token_hex(6)}/{index}.{extension}")
-                await upload_object(
-                    object_key=key, data=data,
-                    content_type=content_type)
-                uploaded.append(key)
-                evidence.append({
-                    "bucket_name": get_bucket_name(),
-                    "object_key": key,
-                    "original_filename": attachment.filename,
-                    "content_type": content_type,
-                    "file_size_bytes": len(data),
-                })
-            report = await submit_report(
-                get_pool(), guild_id=interaction.guild_id,
-                reporter_discord_id=interaction.user.id,
-                evidence=evidence, **self.fields)
-        except ValueError as error:
-            for key in uploaded:
-                try:
-                    await delete_object(object_key=key)
-                except Exception:
-                    pass
-            await interaction.followup.send(
-                f"⚠️ {error}", ephemeral=True)
-            return
-        except Exception:
-            logger.exception("Scam report submission failed.")
-            for key in uploaded:
-                try:
-                    await delete_object(object_key=key)
-                except Exception:
-                    pass
-            await interaction.followup.send(
-                "⚠️ Could not submit. Run the migration and try again.",
-                ephemeral=True)
-            return
-        await interaction.followup.send(
-            f"🛡️ Report received. **Case #{report['id']}** is now "
-            "**Reported**. A report alone does not prove guilt — "
-            "staff will investigate privately. Your identity stays "
-            "hidden from the accused and the public.",
-            ephemeral=True)
+        await _submit_report_with_evidence(
+            interaction, self.fields,
+            self.evidence.component.values or [])
+
+
+class ReportFormModal(KATModal, title="🛡️ Report a Scam"):
+    """Dashboard entry (V47): five-command mode removes
+    /security, so /kat → Security opens this after a category
+    pick. Same fields and private evidence as the old command."""
+
+    description = discord.ui.TextInput(
+        label="What happened?",
+        style=discord.TextStyle.paragraph, max_length=1000)
+    accused = discord.ui.TextInput(
+        label="Accused (@mention or Discord ID, optional)",
+        required=False, max_length=40)
+    ingame_name = discord.ui.TextInput(
+        label="Accused in-game name (optional)",
+        required=False, max_length=80)
+    ingame_id = discord.ui.TextInput(
+        label="Accused in-game ID (optional)",
+        required=False, max_length=40)
+    evidence = discord.ui.Label(
+        text="Evidence screenshots (optional, private)",
+        component=discord.ui.FileUpload(
+            custom_id="kat:security:report-form-evidence",
+            min_values=0, max_values=5, required=False),
+    )
+
+    def __init__(self, category):
+        super().__init__()
+        self.category = category
+
+    async def on_submit(self, interaction: discord.Interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
+        raw = str(self.accused.value or "").strip()
+        if raw.startswith("<@") and raw.endswith(">"):
+            raw = raw[2:-1].lstrip("!")
+        fields = {
+            "category": self.category,
+            "description": str(self.description.value),
+            "accused_discord_id": (
+                int(raw) if raw.isdigit() else None),
+            "accused_username": (
+                raw if raw and not raw.isdigit() else None),
+            "ingame_name": (
+                str(self.ingame_name.value).strip() or None),
+            "ingame_id": (
+                str(self.ingame_id.value).strip() or None),
+            "related_listing_id": None,
+        }
+        await _submit_report_with_evidence(
+            interaction, fields,
+            self.evidence.component.values or [])
 
 
 class Security(commands.Cog):

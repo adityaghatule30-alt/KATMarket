@@ -199,3 +199,11 @@ CategoryMenu). Five-command mode removes /market, so before
 this the dashboard could browse but never sell. No new fields;
 evidence upload and staff approval unchanged. Regression
 tests in tests/test_dashboard_sell.py.
+
+## V47 Orphaned flows + V48 Partner Setup (2026-12-21)
+V47: middleman/security-report/catalogue/AI wired into /kat,
+staff actions under /staff, guide fixed.
+V48: partner activation codes (hashed, guild-bound, 24h,
+single-use, migration 0035), /set partner-activate/setup/
+dashboard/status/disable, AUTO SETUP creates/reuses channels
++ roles, completion %, activity logs, approval DMs code.

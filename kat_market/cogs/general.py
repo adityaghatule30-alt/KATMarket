@@ -41,15 +41,13 @@ class General(commands.Cog):
     async def help_cmd(self, interaction: discord.Interaction):
         await interaction.response.send_message(
             "**KAT Market**\n"
-            "\u2022 `/market` \u2014 buy & sell cars, skins, property, "
-            "businesses\n"
-            "\u2022 `/profile` \u2014 your KAT profile\n"
-            "\u2022 `/community hub` \u2014 donations, tickets, help\n"
-            "\u2022 `/network search` \u2014 listings across connected "
-            "servers\n"
-            "\u2022 `/ask` \u2014 chat with KAT AI\n"
+            "\u2022 `/kat` \u2014 everything: Marketplace (sell & "
+            "browse), Middleman, Coins, Shop, Events, Network, "
+            "Security, KAT LIFE\n"
+            "\u2022 `/kat` \u2192 Help \u2192 Ask KAT AI\n"
             "\u2022 `/guide` \u2014 getting started\n"
-            "Admins: `/setup` configures this server.",
+            "Staff: `/staff` \u00b7 Admins: `/set` configures "
+            "this server.",
             ephemeral=True)
 
     @app_commands.command(
@@ -59,12 +57,15 @@ class General(commands.Cog):
     async def guide(self, interaction: discord.Interaction):
         await interaction.response.send_message(
             "**Getting started**\n"
-            "1. `/market` -> pick a category -> Sell or Search.\n"
+            "1. `/kat` -> Marketplace -> Sell an Item, or "
+            "browse a category.\n"
             "2. Staff verify your listing; licence/evidence "
             "stays private.\n"
-            "3. Approved listings go public; share across "
-            "servers with `/network share`.\n"
-            "4. Need help? `/community ticket` or `/help`.",
+            "3. Approved listings go public and appear in "
+            "`/kat` -> KAT Network.\n"
+            "4. Big deal? `/kat` -> Middleman. Scam? `/kat` "
+            "-> Security -> Report a Scam.\n"
+            "5. Need help? `/kat` -> Help -> Ask KAT AI.",
             ephemeral=True)
 
     # -------------------------

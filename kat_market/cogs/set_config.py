@@ -6,7 +6,7 @@ from discord.ext import commands
 
 from kat_market import ui
 from kat_market.database.connection import get_pool
-from kat_market.services import central_admin
+from kat_market.services import central_admin, partner_setup
 from kat_market.services.multi_server import is_global_owner
 from kat_market.utils.interactions import (
     KATView, safe_defer, safe_edit_original, safe_error)
@@ -56,6 +56,105 @@ class ChannelSelectView(KATView):
             interaction, embed=ui.success(
                 f"{self.label} → {resolved.mention}",
                 "Saved." + warning), view=None)
+
+
+class PartnerSetupView(KATView):
+    """Partner setup dashboard with AUTO SETUP (V48)."""
+
+    def __init__(self):
+        super().__init__(timeout=600)
+
+    @discord.ui.button(label="AUTO SETUP", emoji="⚙️",
+                       style=discord.ButtonStyle.success)
+    async def auto_setup(self, interaction, button):
+        await safe_defer(interaction, ephemeral=True)
+        if not _is_admin(interaction):
+            return await safe_error(
+                interaction, embed=ui.error("Admins only"))
+        guild = interaction.guild
+        me = guild.me
+        if not (me.guild_permissions.manage_channels
+                and me.guild_permissions.manage_roles):
+            return await safe_edit_original(
+                interaction, embed=ui.error(
+                    "Missing bot permissions",
+                    "Give KAT **Manage Channels** and "
+                    "**Manage Roles**, then tap AUTO SETUP "
+                    "again. Nothing was changed."))
+        wanted_channels = {
+            "announcements": "kat-announcements",
+            "notifications": "kat-notifications",
+            "logs": "kat-partner-logs",
+            "verification": "kat-verification"}
+        wanted_roles = {
+            "owner": "KAT Partner Owner",
+            "administrator": "KAT Partner Admin",
+            "moderator": "KAT Partner Moderator",
+            "verified": "KAT Verified",
+            "notification": "KAT Notifications"}
+        channels, roles, created = {}, {}, []
+        for key, name in wanted_channels.items():
+            existing = discord.utils.get(
+                guild.text_channels, name=name)
+            channel = existing or await guild.create_text_channel(
+                name, reason="KAT Partner auto setup")
+            if not existing:
+                created.append(f"#{name}")
+            channels[key] = str(channel.id)
+        for key, name in wanted_roles.items():
+            existing = discord.utils.get(guild.roles, name=name)
+            role = existing or await guild.create_role(
+                name=name, reason="KAT Partner auto setup")
+            if not existing:
+                created.append(f"@{name}")
+            roles[key] = str(role.id)
+        try:
+            config = await partner_setup.save_setup(
+                get_pool(), guild_id=interaction.guild_id,
+                actor_id=interaction.user.id,
+                channels=channels, roles=roles)
+        except ValueError as exc:
+            return await safe_edit_original(
+                interaction, embed=ui.error("Auto setup", str(exc)))
+        pct = partner_setup.completion_percent(config)
+        await safe_edit_original(
+            interaction, embed=ui.success(
+                "⚙️ Partner Auto Setup complete",
+                f"Setup: **{pct}%**\n"
+                + ("Created: " + ", ".join(created)
+                   if created else
+                   "Reused existing channels/roles — "
+                   "nothing overwritten.")),
+            view=PartnerSetupView())
+
+    @discord.ui.button(label="Refresh", emoji="🔄")
+    async def refresh(self, interaction, button):
+        await safe_defer(interaction, ephemeral=True)
+        config = await partner_setup.get_config(
+            get_pool(), guild_id=interaction.guild_id)
+        await safe_edit_original(
+            interaction,
+            embed=_partner_embed(interaction, config),
+            view=PartnerSetupView())
+
+
+def _partner_embed(interaction, config):
+    if not config:
+        return ui.info(
+            "🤝 Partner Server",
+            "Not activated. Apply via `/kat` → Help → "
+            "Apply for Server, get approved, then run "
+            "`/set partner-activate code:<code>`.")
+    pct = partner_setup.completion_percent(config)
+    return ui.embed(
+        "🤝 Partner Dashboard",
+        f"Server: **{interaction.guild.name}** "
+        f"(`{interaction.guild_id}`)\n"
+        f"Status: **{config['status']}**\n"
+        f"Setup completion: **{pct}%**\n"
+        f"Activated: {config.get('activated_at') or '—'}\n"
+        "Tap ⚙️ AUTO SETUP to create/reuse recommended "
+        "channels and roles.")
 
 
 class SetConfig(commands.Cog):
@@ -239,6 +338,89 @@ class SetConfig(commands.Cog):
             actor_discord_id=interaction.user.id)
         await safe_edit_original(interaction, 
             embed=ui.success(f"{section.upper()} cleared"))
+
+    @group.command(name="partner-activate",
+                   description="Activate partner system with code")
+    @app_commands.guild_only()
+    async def partner_activate(self, interaction, code: str):
+        await safe_defer(interaction, ephemeral=True)
+        if not await self._guard(interaction):
+            return
+        try:
+            await partner_setup.activate(
+                get_pool(), guild_id=interaction.guild_id,
+                code=code, actor_id=interaction.user.id)
+        except ValueError as exc:
+            return await safe_edit_original(
+                interaction,
+                embed=ui.error("Activation failed", str(exc)))
+        config = await partner_setup.get_config(
+            get_pool(), guild_id=interaction.guild_id)
+        await safe_edit_original(
+            interaction,
+            embed=ui.success(
+                "🤝 Partner activated!",
+                "Now open `/set partner-setup` and tap "
+                "⚙️ AUTO SETUP."),
+            view=PartnerSetupView())
+
+    @group.command(name="partner-setup",
+                   description="Partner setup dashboard")
+    @app_commands.guild_only()
+    async def partner_setup_cmd(self, interaction):
+        await safe_defer(interaction, ephemeral=True)
+        if not await self._guard(interaction):
+            return
+        config = await partner_setup.get_config(
+            get_pool(), guild_id=interaction.guild_id)
+        await safe_edit_original(
+            interaction,
+            embed=_partner_embed(interaction, config),
+            view=PartnerSetupView())
+
+    @group.command(name="partner-dashboard",
+                   description="Partner status dashboard")
+    @app_commands.guild_only()
+    async def partner_dashboard(self, interaction):
+        await safe_defer(interaction, ephemeral=True)
+        config = await partner_setup.get_config(
+            get_pool(), guild_id=interaction.guild_id)
+        await safe_edit_original(
+            interaction,
+            embed=_partner_embed(interaction, config),
+            view=PartnerSetupView())
+
+    @group.command(name="partner-status",
+                   description="Partner partnership status")
+    @app_commands.guild_only()
+    async def partner_status_cmd(self, interaction):
+        await safe_defer(interaction, ephemeral=True)
+        config = await partner_setup.get_config(
+            get_pool(), guild_id=interaction.guild_id)
+        await safe_edit_original(
+            interaction,
+            embed=_partner_embed(interaction, config),
+            view=PartnerSetupView())
+
+    @group.command(name="partner-disable",
+                   description="Disable partnership (admin)")
+    @app_commands.guild_only()
+    async def partner_disable(self, interaction):
+        await safe_defer(interaction, ephemeral=True)
+        if not await self._guard(interaction):
+            return
+        try:
+            await partner_setup.set_status(
+                get_pool(), guild_id=interaction.guild_id,
+                actor_id=interaction.user.id, status="DISABLED")
+        except ValueError as exc:
+            return await safe_edit_original(
+                interaction, embed=ui.error("Disable", str(exc)))
+        await safe_edit_original(
+            interaction, embed=ui.info(
+                "Partnership disabled",
+                "Configuration and history are preserved. "
+                "KAT admins can re-enable it."))
 
 
 async def setup(bot):

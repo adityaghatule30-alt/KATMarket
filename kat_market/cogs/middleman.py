@@ -101,6 +101,154 @@ class OfferView(KATView):
         await self.cog._accept(interaction, self.deal_id)
 
 
+def parse_user_id(raw):
+    """Accept a Discord mention (<@123>/<@!123>) or a raw ID."""
+    text = str(raw or "").strip()
+    if text.startswith("<@") and text.endswith(">"):
+        text = text[2:-1].lstrip("!")
+    if not text.isdigit():
+        raise ValueError(
+            "Enter the seller as a mention (@name) or Discord ID.")
+    return int(text)
+
+
+class RequestDealModal(KATModal, title="🤝 Request a Middleman"):
+    """Dashboard entry (V47): five-command mode removes
+    /middleman, so /kat opens this. Same service calls as the
+    old command; fees/deposits stay gated in the service."""
+
+    seller = discord.ui.TextInput(
+        label="Seller (@mention or Discord ID)", max_length=40)
+    amount = discord.ui.TextInput(
+        label="Deal amount (optional)", required=False,
+        max_length=20)
+    listing_id = discord.ui.TextInput(
+        label="Listing ID (optional)", required=False,
+        max_length=20)
+
+    def __init__(self, cog=None):
+        super().__init__()
+        self.cog = cog
+
+    async def on_submit(self, interaction: discord.Interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
+        try:
+            seller_id = parse_user_id(self.seller.value)
+            amount = (int(str(self.amount.value).replace(",", ""))
+                      if str(self.amount.value or "").strip()
+                      else None)
+            listing_id = (
+                int(str(self.listing_id.value).strip())
+                if str(self.listing_id.value or "").strip()
+                else None)
+            deal = await request_deal(
+                get_pool(), guild_id=interaction.guild_id,
+                buyer_discord_id=interaction.user.id,
+                seller_discord_id=seller_id, amount=amount,
+                listing_id=listing_id)
+            offer = await offer_deal(
+                get_pool(), guild_id=interaction.guild_id,
+                deal_id=deal["id"])
+        except (ValueError, TypeError) as error:
+            await interaction.followup.send(
+                f"⚠️ {error}", ephemeral=True)
+            return
+        if offer is None:
+            await interaction.followup.send(
+                f"🤝 Deal #{deal['id']} requested. No middleman "
+                "is available right now — staff can re-offer it "
+                "with `/staff middleman-offer`.", ephemeral=True)
+            return
+        if self.cog is not None:
+            await self.cog._send_offer(interaction, deal, offer)
+        await interaction.followup.send(
+            f"🤝 Deal #{deal['id']} requested and offered to an "
+            "available middleman.", ephemeral=True)
+
+
+class DealActionModal(KATModal, title="Middleman Deal"):
+    """Confirm / dispute / cancel by deal ID (V47 dashboard)."""
+
+    deal_id = discord.ui.TextInput(
+        label="Deal ID", max_length=20)
+    detail = discord.ui.TextInput(
+        label="Your role (confirm) or reason",
+        placeholder="buyer / seller / middleman / staff, "
+                    "or why you dispute/cancel",
+        max_length=300)
+
+    def __init__(self, action, cog=None):
+        super().__init__(title={
+            "confirm": "✅ Confirm Deal",
+            "dispute": "⚠️ Dispute Deal",
+            "cancel": "❌ Cancel Deal",
+        }[action])
+        self.action = action
+        self.cog = cog
+
+    async def on_submit(self, interaction: discord.Interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
+        try:
+            deal_id = int(str(self.deal_id.value).strip())
+        except (ValueError, TypeError):
+            await interaction.followup.send(
+                "⚠️ Deal ID must be a number.", ephemeral=True)
+            return
+        detail = str(self.detail.value or "").strip()
+        try:
+            if self.action == "confirm":
+                role = detail.lower()
+                if role not in ("buyer", "seller", "middleman",
+                                "staff"):
+                    raise ValueError(
+                        "Role must be buyer, seller, middleman "
+                        "or staff.")
+                if role == "staff" and (
+                        self.cog is None
+                        or not await self.cog._is_staff(
+                            interaction)):
+                    await interaction.followup.send(
+                        "⛔ Staff confirmation requires staff "
+                        "permission.", ephemeral=True)
+                    return
+                deal = await confirm_deal(
+                    get_pool(), guild_id=interaction.guild_id,
+                    deal_id=deal_id,
+                    actor_discord_id=interaction.user.id,
+                    role=role)
+                await interaction.followup.send(
+                    f"✅ {role.title()} confirmation recorded. "
+                    f"Deal #{deal_id}: **{deal['status']}**"
+                    + (" — verified sale recorded."
+                       if deal["status"] == "COMPLETED" else
+                       " — waiting for remaining confirmations."),
+                    ephemeral=True)
+            elif self.action == "dispute":
+                await dispute_deal(
+                    get_pool(), guild_id=interaction.guild_id,
+                    deal_id=deal_id,
+                    actor_discord_id=interaction.user.id,
+                    reason=detail)
+                await interaction.followup.send(
+                    "⚠️ Deal disputed. Staff supervision "
+                    "requested; do not complete payment until "
+                    "staff resolve it.", ephemeral=True)
+            else:
+                staff = bool(self.cog is not None
+                             and await self.cog._is_staff(
+                                 interaction))
+                await cancel_deal(
+                    get_pool(), guild_id=interaction.guild_id,
+                    deal_id=deal_id,
+                    actor_discord_id=interaction.user.id,
+                    reason=detail, staff=staff)
+                await interaction.followup.send(
+                    "✅ Deal cancelled.", ephemeral=True)
+        except ValueError as error:
+            await interaction.followup.send(
+                f"⚠️ {error}", ephemeral=True)
+
+
 class Middleman(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -221,7 +369,7 @@ class Middleman(commands.Cog):
             await interaction.followup.send(
                 f"🤝 Deal #{deal['id']} requested. No middleman is "
                 "available right now — staff can re-offer it with "
-                "`/middleman offer`.", ephemeral=True)
+                "`/staff middleman-offer`.", ephemeral=True)
             return
         await self._send_offer(interaction, deal, offer)
         await interaction.followup.send(
@@ -327,7 +475,7 @@ class Middleman(commands.Cog):
                     f"<@{deal['seller_discord_id']}>, middleman "
                     f"<@{deal['middleman_discord_id']}>. "
                     "Complete the deal here. Everyone confirms with "
-                    "`/middleman confirm`; staff confirm last. "
+                    "`/kat` → Middleman → Confirm Deal; staff confirm last. "
                     "KAT never holds or transfers real money.")
                 ticket_note = f" Ticket: {channel.mention}."
                 async with get_pool().acquire() as connection:
@@ -338,7 +486,7 @@ class Middleman(commands.Cog):
                 logger.exception("Deal ticket creation failed.")
                 ticket_note = (
                     " Ticket creation failed and is queued for "
-                    "staff retry (/middleman staff-ticket-retry).")
+                    "staff retry.")
                 try:
                     async with get_pool().acquire() as connection:
                         await connection.execute(

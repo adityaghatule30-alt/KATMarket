@@ -106,11 +106,36 @@ class AccessControl(commands.Cog):
             return await safe_respond(
                 interaction, embed=ui.error("Cannot decide",
                                             str(exc)))
+        note = ""
+        if approve:
+            from kat_market.services import partner_setup
+            app = await get_pool().fetchrow(
+                "SELECT * FROM server_applications WHERE id=$1",
+                application_id)
+            if app:
+                code = await partner_setup.issue_activation_code(
+                    get_pool(), guild_id=app["guild_id"],
+                    application_id=application_id,
+                    actor_id=interaction.user.id)
+                try:
+                    user = await interaction.client.fetch_user(
+                        int(app["applicant_discord_id"]))
+                    await user.send(
+                        "🎉 Your KAT Market partnership was "
+                        "approved!\nActivation code: "
+                        f"`{code}`\nRun in your server: "
+                        "`/set partner-activate code:" + code +
+                        "`\nCode is bound to your server, "
+                        "single-use, expires in 24 hours.")
+                    note = "\nActivation code DM'd to applicant."
+                except Exception:
+                    note = ("\n⚠️ Could not DM applicant. "
+                            f"Code (share privately): `{code}`")
         await safe_respond(
             interaction,
             embed=ui.success("Application decided",
                              f"KAT-APP-{application_id:06d}: "
-                             f"{status}"))
+                             f"{status}" + note))
 
     @app_commands.command(
         name="owner-delegate",

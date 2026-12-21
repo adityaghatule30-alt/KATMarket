@@ -115,6 +115,42 @@ async def sell_menu(interaction):
         view=MarketView(), ephemeral=True)
 
 
+async def catalogue_menu(interaction):
+    """Open the existing vehicle catalogue from /kat (V47);
+    /catalogue-dashboard is removed in five-command mode."""
+    await interaction.response.send_message(
+        embed=ui.embed(
+            "🚗 Vehicle Catalogue",
+            "Add, browse and manage reference vehicles."),
+        view=CatalogueView(), ephemeral=True)
+
+
+class AskAiModal(KATModal, title="🤖 Ask KAT AI"):
+    """Dashboard entry (V47): /ask is removed in five-command
+    mode and mentions need the Message Content intent, so this
+    reuses the same read-only ask_kat service."""
+
+    question = discord.ui.TextInput(
+        label="Your question", style=discord.TextStyle.paragraph,
+        max_length=500)
+
+    async def on_submit(self, interaction):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
+        from kat_market.ai.companion import ask_kat
+        try:
+            reply = await ask_kat(
+                get_pool(), guild_id=interaction.guild_id,
+                user_discord_id=interaction.user.id,
+                channel_id=interaction.channel_id,
+                question=str(self.question.value))
+        except ValueError as error:
+            await interaction.followup.send(
+                f"🤖 {error}", ephemeral=True)
+            return
+        await interaction.followup.send(
+            reply[:1900], ephemeral=True)
+
+
 async def my_listings(interaction):
     pool = get_pool()
     cars = await pool.fetch(
@@ -433,8 +469,8 @@ async def guide_view(interaction):
         "2️⃣ Selling? Licence screenshot stays private — "
         "only staff see it.\n"
         "3️⃣ Staff approve before any listing goes public.\n"
-        "4️⃣ Use a verified middleman for big deals.\n"
-        "5️⃣ Report scams in 🛡️ Security — a report is not "
+        "4️⃣ Big deal? 🤝 Middleman → Request a Middleman.\n"
+        "5️⃣ Report scams in 🛡️ Security → Report a Scam — a report is not "
         "proof; only staff-confirmed cases are public.\n\n"
         "🎁 Claim Daily Reward in KAT Coins every day to "
         "grow your streak!")
@@ -562,6 +598,7 @@ class MainView(KATView):
              ("Other Items", "📦", lambda i: browse_category(i, "OTHER", "Other Items")),
              ("Search", "🔍", lambda i: i.response.send_modal(SearchModal())),
              ("Wishlist", "❤️", wishlist),
+             ("Catalogue", "🚗", catalogue_menu),
              ("My Listings", "📋", my_listings)])
 
     @discord.ui.button(label="My Profile", emoji="👤", row=0)
@@ -602,6 +639,17 @@ class MainView(KATView):
                 "🛍️ KAT Coins Shop",
                 "\n".join(lines) + "\n\nSelect an item below:"),
             view=ShopView(products))
+
+    @discord.ui.button(label="Middleman", emoji="🤝", row=1)
+    async def middleman(self, interaction, button):
+        await safe_edit_message(
+            interaction,
+            embed=ui.embed(
+                "🤝 Middleman",
+                "Request a verified middleman for a deal, apply "
+                "to become one, or manage your deal. KAT never "
+                "holds or transfers real money."),
+            view=MiddlemanView())
 
     @discord.ui.button(label="Events", emoji="🎉", row=1)
     async def events(self, interaction, button):
@@ -671,6 +719,7 @@ class MainView(KATView):
             interaction, "📚 Help",
             "Open → Select → Fill → Preview → Confirm → Done.",
             [("Guide", "📖", guide_view),
+             ("Ask KAT AI", "🤖", lambda i: i.response.send_modal(AskAiModal())),
              ("Find a Record", "🔍", lambda i: i.response.send_modal(FindModal())),
              ("Apply for Server", "🌐", lambda i: i.response.send_modal(ApplyModal()))])
 
@@ -856,7 +905,99 @@ class EventsView(BackView):
             view=EventsView())
 
 
+class MiddlemanView(BackView):
+    """Member middleman entry points (V47). Staff actions live
+    under /staff middleman-*; fees/deposits stay gated."""
+
+    def _cog(self, interaction):
+        return interaction.client.get_cog("Middleman")
+
+    @discord.ui.button(label="Request a Middleman", emoji="🤝",
+                       style=discord.ButtonStyle.success)
+    async def request(self, interaction, button):
+        from kat_market.cogs.middleman import RequestDealModal
+        await interaction.response.send_modal(
+            RequestDealModal(self._cog(interaction)))
+
+    @discord.ui.button(label="Apply to be Middleman", emoji="📝")
+    async def apply(self, interaction, button):
+        from kat_market.cogs.middleman import ApplyModal
+        await interaction.response.send_modal(ApplyModal())
+
+    @discord.ui.button(label="Go Available", emoji="🟢")
+    async def available(self, interaction, button):
+        await self._set_availability(interaction, True)
+
+    @discord.ui.button(label="Go Unavailable", emoji="⚪")
+    async def unavailable(self, interaction, button):
+        await self._set_availability(interaction, False)
+
+    async def _set_availability(self, interaction, available):
+        await safe_defer(interaction, ephemeral=True, thinking=True)
+        from kat_market.services.middleman import set_availability
+        try:
+            await set_availability(
+                get_pool(), guild_id=interaction.guild_id,
+                user_discord_id=interaction.user.id,
+                available=available)
+        except ValueError as error:
+            await interaction.followup.send(
+                f"⚠️ {error}", ephemeral=True)
+            return
+        await interaction.followup.send(
+            "🟢 You are available for deals." if available
+            else "⚪ You are unavailable.", ephemeral=True)
+
+    @discord.ui.button(label="Confirm Deal", emoji="✅")
+    async def confirm(self, interaction, button):
+        from kat_market.cogs.middleman import DealActionModal
+        await interaction.response.send_modal(
+            DealActionModal("confirm", self._cog(interaction)))
+
+    @discord.ui.button(label="Dispute Deal", emoji="⚠️")
+    async def dispute(self, interaction, button):
+        from kat_market.cogs.middleman import DealActionModal
+        await interaction.response.send_modal(
+            DealActionModal("dispute", self._cog(interaction)))
+
+    @discord.ui.button(label="Cancel Deal", emoji="❌")
+    async def cancel(self, interaction, button):
+        from kat_market.cogs.middleman import DealActionModal
+        await interaction.response.send_modal(
+            DealActionModal("cancel", self._cog(interaction)))
+
+
+class ReportCategoryView(BackView):
+    """Pick a scam category, then the report form opens."""
+
+    def __init__(self):
+        super().__init__()
+        from kat_market.services.security import SCAM_CATEGORIES
+        select = discord.ui.Select(
+            placeholder="What kind of scam?",
+            options=[discord.SelectOption(label=c, value=c)
+                     for c in SCAM_CATEGORIES])
+        select.callback = self._selected
+        self.add_item(select)
+
+    async def _selected(self, interaction):
+        from kat_market.cogs.security import ReportFormModal
+        await interaction.response.send_modal(
+            ReportFormModal(interaction.data["values"][0]))
+
+
 class SecurityAlertsView(BackView):
+    @discord.ui.button(label="Report a Scam", emoji="📝",
+                       style=discord.ButtonStyle.danger)
+    async def report(self, interaction, button):
+        await safe_edit_message(
+            interaction,
+            embed=ui.embed(
+                "🛡️ Report a Scam",
+                "Pick a category. Your report and evidence stay "
+                "private to staff — a report alone does not "
+                "prove guilt."),
+            view=ReportCategoryView())
     @discord.ui.button(label="Subscribe to Scammer Alerts",
                        emoji="🚨",
                        style=discord.ButtonStyle.success)
