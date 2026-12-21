@@ -48,17 +48,440 @@ class BackView(KATView):
 
 
 class SectionView(BackView):
+    """Buttons run real in-dashboard handlers (V45) — no dead
+    hints pointing at removed shortcut commands."""
+
     def __init__(self, buttons):
         super().__init__()
-        for label, emoji, hint in buttons:
+        for label, emoji, handler in buttons:
             btn = discord.ui.Button(label=label, emoji=emoji)
 
-            async def callback(interaction, hint=hint):
-                await interaction.response.send_message(
-                    hint, ephemeral=True)
+            async def callback(interaction, handler=handler):
+                await handler(interaction)
 
             btn.callback = callback
             self.add_item(btn)
+
+
+async def show(interaction, title, body, view=None):
+    await safe_defer(interaction, ephemeral=False, thinking=False)
+    await safe_edit_original(
+        interaction, embed=ui.embed(title, body[:3900]),
+        view=view or BackView())
+
+
+def _money(value):
+    return f"${int(value or 0):,}"
+
+
+async def browse_category(interaction, category, label):
+    pool = get_pool()
+    if category == "CAR":
+        rows = await pool.fetch(
+            "SELECT id, car_name AS title, asking_price, "
+            "seller_discord_id FROM vehicle_listings "
+            "WHERE guild_id=$1 AND status='APPROVED' "
+            "ORDER BY id DESC LIMIT 15",
+            str(interaction.guild_id))
+    else:
+        rows = await pool.fetch(
+            "SELECT id, title, asking_price, seller_discord_id "
+            "FROM marketplace_listings WHERE guild_id=$1 "
+            "AND category=$2 AND status='APPROVED' "
+            "ORDER BY id DESC LIMIT 15",
+            str(interaction.guild_id), category)
+    lines = [
+        f"**#{r['id']} {r['title']}** — {_money(r['asking_price'])}"
+        f" • seller <@{r['seller_discord_id']}>"
+        for r in rows]
+    await show(interaction, f"🛒 {label}",
+               "\n".join(lines) or
+               "No approved listings yet. Be the first seller!")
+
+
+async def my_listings(interaction):
+    pool = get_pool()
+    cars = await pool.fetch(
+        "SELECT id, car_name AS title, asking_price, status "
+        "FROM vehicle_listings WHERE guild_id=$1 "
+        "AND seller_discord_id=$2 ORDER BY id DESC LIMIT 10",
+        str(interaction.guild_id), str(interaction.user.id))
+    others = await pool.fetch(
+        "SELECT id, title, asking_price, status, category "
+        "FROM marketplace_listings WHERE guild_id=$1 "
+        "AND seller_discord_id=$2 ORDER BY id DESC LIMIT 10",
+        str(interaction.guild_id), str(interaction.user.id))
+    lines = [f"🚗 **#{r['id']} {r['title']}** — "
+             f"{_money(r['asking_price'])} • {r['status']}"
+             for r in cars]
+    lines += [f"📦 **#{r['id']} {r['title']}** ({r['category']})"
+              f" — {_money(r['asking_price'])} • {r['status']}"
+              for r in others]
+    await show(interaction, "📋 My Listings",
+               "\n".join(lines) or "You have no listings yet.")
+
+
+async def wishlist(interaction):
+    rows = await get_pool().fetch(
+        "SELECT query_text, max_price, expires_at FROM "
+        "wishlist_entries WHERE guild_id=$1 "
+        "AND user_discord_id=$2 AND status='ACTIVE' "
+        "ORDER BY id DESC LIMIT 15",
+        str(interaction.guild_id), str(interaction.user.id))
+    lines = [f"❤️ **{r['query_text']}**"
+             + (f" — max {_money(r['max_price'])}"
+                if r["max_price"] else "")
+             for r in rows]
+    await show(interaction, "❤️ Wishlist",
+               "\n".join(lines) or
+               "Wishlist is empty. Search the catalogue and "
+               "add a vehicle you want.")
+
+
+class SearchModal(KATModal, title="🔍 Search KAT Market"):
+    query = discord.ui.TextInput(
+        label="What are you looking for?",
+        placeholder="e.g. BMW", max_length=80)
+
+    async def on_submit(self, interaction):
+        q = str(self.query.value).strip()
+        pool = get_pool()
+        cars = await pool.fetch(
+            "SELECT id, car_name AS title, asking_price FROM "
+            "vehicle_listings WHERE guild_id=$1 "
+            "AND status='APPROVED' AND car_name ILIKE $2 "
+            "LIMIT 10", str(interaction.guild_id), f"%{q}%")
+        others = await pool.fetch(
+            "SELECT id, title, asking_price FROM "
+            "marketplace_listings WHERE guild_id=$1 "
+            "AND status='APPROVED' AND title ILIKE $2 LIMIT 10",
+            str(interaction.guild_id), f"%{q}%")
+        lines = [f"**#{r['id']} {r['title']}** — "
+                 f"{_money(r['asking_price'])}"
+                 for r in list(cars) + list(others)]
+        await show(interaction, f"🔍 Results for “{q}”",
+                   "\n".join(lines) or "No matches found.")
+
+
+async def profile_card(interaction):
+    from kat_market.services.profile import profile_data
+    data = await profile_data(
+        get_pool(), guild_id=interaction.guild_id,
+        user_discord_id=interaction.user.id)
+    w, st = data["wallet"], data["stats"]
+    body = (
+        f"🪙 Balance: **{ui.coins(w.get('balance') or 0)}**\n"
+        f"⭐ XP: {w.get('xp') or 0} • "
+        f"🤝 Reputation: {w.get('reputation') or 0}\n"
+        f"📋 Active listings: {st['active_listings']}\n"
+        f"✅ Verified sales: {st['verified_sales']} • "
+        f"purchases: {st['verified_purchases']}\n"
+        f"🎉 Events attended: {st['events_attended']} • "
+        f"hosted: {st['events_hosted']}\n"
+        f"❤️ Wishlist: {st['wishlist']} • "
+        f"🎒 Inventory items: {st['inventory_items']}")
+    if data["badges"]:
+        body += "\n🏅 Badges: " + ", ".join(data["badges"])
+    await show(interaction,
+               f"👤 {interaction.user.display_name}", body)
+
+
+async def inventory_view(interaction):
+    from kat_market.services.economy import inventory
+    rows = await inventory(
+        get_pool(), guild_id=interaction.guild_id,
+        user_discord_id=interaction.user.id)
+    lines = [f"🎒 **{r.get('item_name') or r.get('product_key')}"
+             f"** ×{r.get('quantity') or 1}" for r in rows]
+    await show(interaction, "🎒 Inventory",
+               "\n".join(lines) or
+               "Empty. Visit the Shop to spend KAT Coins!")
+
+
+async def achievements_view(interaction):
+    from kat_market.services import experience
+    from kat_market.services.profile import profile_data
+    data = await profile_data(
+        get_pool(), guild_id=interaction.guild_id,
+        user_discord_id=interaction.user.id)
+    await experience.check_achievements(
+        get_pool(), guild_id=interaction.guild_id,
+        user_discord_id=interaction.user.id, stats=data["stats"])
+    rows = await experience.achievements(
+        get_pool(), guild_id=interaction.guild_id,
+        user_discord_id=interaction.user.id)
+    lines = [
+        f"{'🏆' if r.get('unlocked_at') else '🔒'} "
+        f"**{r.get('name') or r['achievement_key']}**"
+        for r in rows]
+    await show(interaction, "🏅 Achievements",
+               "\n".join(lines) or "No achievements yet.")
+
+
+class CustomiseModal(KATModal, title="🎨 Customise Profile"):
+    title_text = discord.ui.TextInput(
+        label="Profile title (optional)", required=False,
+        max_length=60)
+    about = discord.ui.TextInput(
+        label="About me (optional)", required=False,
+        style=discord.TextStyle.paragraph, max_length=300)
+
+    async def on_submit(self, interaction):
+        from kat_market.services.profile import update_customisation
+        await safe_defer(interaction, ephemeral=False)
+        try:
+            await update_customisation(
+                get_pool(), guild_id=interaction.guild_id,
+                user_discord_id=interaction.user.id,
+                title=str(self.title_text.value) or None,
+                about_me=str(self.about.value) or None)
+        except ValueError as exc:
+            return await safe_edit_original(
+                interaction, embed=ui.error("Customise", str(exc)),
+                view=BackView())
+        await safe_edit_original(
+            interaction,
+            embed=ui.success("Profile updated 🎨",
+                             "Your customisation is saved."),
+            view=BackView())
+
+
+async def daily_claim(interaction):
+    from kat_market.services.economy import claim_daily
+    await safe_defer(interaction, ephemeral=False, thinking=False)
+    try:
+        result = await claim_daily(
+            get_pool(), guild_id=interaction.guild_id,
+            user_discord_id=interaction.user.id)
+    except ValueError as exc:
+        return await safe_edit_original(
+            interaction,
+            embed=ui.info("🎁 Daily Reward", str(exc)),
+            view=BackView())
+    wallet = await get_wallet(
+        get_pool(), guild_id=interaction.guild_id,
+        user_discord_id=interaction.user.id)
+    await safe_edit_original(
+        interaction,
+        embed=ui.success(
+            "🎁 Daily Reward claimed!",
+            f"+**{ui.coins(result['amount'])}**\n"
+            f"🔥 Streak: {result['streak']} day(s)\n"
+            f"🪙 New balance: **{ui.coins(wallet['balance'])}**"),
+        view=BackView())
+
+
+class TransferModal(KATModal, title="💸 Transfer KAT Coins"):
+    receiver = discord.ui.TextInput(
+        label="Receiver Discord user ID",
+        placeholder="Right-click user → Copy User ID",
+        max_length=25)
+    amount = discord.ui.TextInput(
+        label="Amount of KAT Coins", placeholder="e.g. 50",
+        max_length=12)
+
+    async def on_submit(self, interaction):
+        from kat_market.services.economy import transfer
+        import secrets as _secrets
+        await safe_defer(interaction, ephemeral=False)
+        try:
+            receiver_id = int(str(self.receiver.value).strip())
+            amount = int(str(self.amount.value).replace(",", ""))
+            await transfer(
+                get_pool(), guild_id=interaction.guild_id,
+                sender_id=interaction.user.id,
+                receiver_id=receiver_id, amount=amount,
+                idempotency_key=(
+                    f"dash:{interaction.user.id}:"
+                    f"{_secrets.token_hex(8)}"))
+        except (ValueError, TypeError) as exc:
+            return await safe_edit_original(
+                interaction,
+                embed=ui.error("Transfer failed", str(exc)),
+                view=BackView())
+        await safe_edit_original(
+            interaction,
+            embed=ui.success(
+                "💸 Transfer complete",
+                f"Sent **{ui.coins(amount)}** to "
+                f"<@{receiver_id}>."),
+            view=BackView())
+
+
+async def coin_history(interaction):
+    from kat_market.services.economy import ledger_history
+    rows = await ledger_history(
+        get_pool(), guild_id=interaction.guild_id,
+        user_discord_id=interaction.user.id)
+    lines = [
+        f"{'➕' if int(r['amount']) >= 0 else '➖'} "
+        f"**{int(r['amount']):,}** • {r['entry_type']}"
+        + (f" • {r['note']}" if r.get("note") else "")
+        for r in rows]
+    await show(interaction, "🧾 Coin History",
+               "\n".join(lines) or "No transactions yet.")
+
+
+async def notif_prefs(interaction):
+    from kat_market.services import notifications as notif
+    prefs = await notif.preferences(
+        get_pool(), guild_id=interaction.guild_id,
+        user_discord_id=interaction.user.id)
+    lines = [f"{'🔔' if v['discord_dm'] else '🔕'} {k}"
+             for k, v in prefs.items()]
+    await show(interaction, "🔔 Notification Preferences",
+               "\n".join(lines))
+
+
+async def notif_history(interaction):
+    from kat_market.services import notifications as notif
+    rows = await notif.history(
+        get_pool(), user_discord_id=interaction.user.id)
+    lines = [f"📬 **{r.get('title') or 'Notification'}** — "
+             f"{r.get('delivery_status') or ''}" for r in rows]
+    await show(interaction, "📬 Notification History",
+               "\n".join(lines) or "No notifications yet.")
+
+
+async def network_browse(interaction):
+    from kat_market.services import network as net
+    rows = await net.search(get_pool(), limit=15)
+    lines = [f"🌐 **{r['title']}** — {_money(r['asking_price'])}"
+             f" • {r.get('origin_guild_name') or 'partner'}"
+             for r in rows]
+    await show(interaction, "🌐 KAT Network",
+               "\n".join(lines) or
+               "No network listings yet. Servers must join "
+               "and share listings first.")
+
+
+class NetworkSearchModal(KATModal, title="🔎 Network Search"):
+    query = discord.ui.TextInput(
+        label="Search all connected servers", max_length=80)
+
+    async def on_submit(self, interaction):
+        from kat_market.services import network as net
+        rows = await net.search(
+            get_pool(), query=str(self.query.value).strip())
+        lines = [f"🌐 **{r['title']}** — "
+                 f"{_money(r['asking_price'])}" for r in rows]
+        await show(interaction, "🔎 Network Results",
+                   "\n".join(lines) or "No matches found.")
+
+
+async def my_inquiries(interaction):
+    from kat_market.services import network as net
+    rows = await net.list_inquiries(
+        get_pool(), discord_id=interaction.user.id)
+    lines = [f"📨 **{r.get('title') or r.get('public_id')}** — "
+             f"{r.get('status')}" for r in rows]
+    await show(interaction, "📨 My Inquiries",
+               "\n".join(lines) or "No inquiries yet.")
+
+
+async def quests_view(interaction):
+    pool = get_pool()
+    rows = await pool.fetch(
+        "SELECT q.title, q.target_count, q.xp_reward, "
+        "COALESCE(p.progress,0) AS progress FROM life_quests q "
+        "LEFT JOIN life_quest_progress p "
+        "ON p.quest_key=q.quest_key AND p.guild_id=$1 "
+        "AND p.discord_user_id=$2 "
+        "AND p.period_key=TO_CHAR(NOW(),'YYYY-MM-DD') "
+        "WHERE q.is_enabled=TRUE ORDER BY q.quest_key",
+        str(interaction.guild_id), str(interaction.user.id))
+    lines = [f"🎯 **{r['title']}** — {r['progress']}/"
+             f"{r['target_count']} • +{r['xp_reward']} XP"
+             for r in rows]
+    await show(interaction, "🎯 Daily Quests",
+               "\n".join(lines) or "No quests configured.")
+
+
+async def leaderboards_view(interaction):
+    rows = await get_pool().fetch(
+        "SELECT discord_user_id, balance, xp FROM coin_wallets "
+        "WHERE guild_id=$1 ORDER BY xp DESC, balance DESC "
+        "LIMIT 10", str(interaction.guild_id))
+    lines = [f"{i+1}. <@{r['discord_user_id']}> — "
+             f"⭐ {r['xp'] or 0} XP • {ui.coins(r['balance'])}"
+             for i, r in enumerate(rows)]
+    await show(interaction, "📊 Leaderboard",
+               "\n".join(lines) or "No members ranked yet.")
+
+
+async def guide_view(interaction):
+    await show(
+        interaction, "📖 KAT Guide",
+        "**Trade safely:**\n"
+        "1️⃣ Browse Marketplace or Network listings.\n"
+        "2️⃣ Selling? Licence screenshot stays private — "
+        "only staff see it.\n"
+        "3️⃣ Staff approve before any listing goes public.\n"
+        "4️⃣ Use a verified middleman for big deals.\n"
+        "5️⃣ Report scams in 🛡️ Security — a report is not "
+        "proof; only staff-confirmed cases are public.\n\n"
+        "🎁 Claim Daily Reward in KAT Coins every day to "
+        "grow your streak!")
+
+
+class FindModal(KATModal, title="🔍 Find a Record"):
+    record_id = discord.ui.TextInput(
+        label="Record ID",
+        placeholder="e.g. KAT-DEAL-000001", max_length=40)
+
+    async def on_submit(self, interaction):
+        rid = str(self.record_id.value).strip().upper()
+        row = None
+        try:
+            row = await get_pool().fetchrow(
+                "SELECT * FROM central_records WHERE "
+                "public_id=$1", rid)
+        except Exception:
+            row = None
+        if not row:
+            return await show(
+                interaction, "🔍 Find a Record",
+                f"No public record found for `{rid}`.")
+        await show(
+            interaction, f"🔍 {rid}",
+            f"Type: {row.get('record_type')}\n"
+            f"Status: {row.get('status')}\n"
+            f"{row.get('title') or ''}")
+
+
+class ApplyModal(KATModal, title="🌐 Apply Your Server"):
+    server_name = discord.ui.TextInput(
+        label="Your Discord server name", max_length=100)
+    reason = discord.ui.TextInput(
+        label="Why join KAT Market?",
+        style=discord.TextStyle.paragraph, max_length=500)
+
+    async def on_submit(self, interaction):
+        from kat_market.services.access_control import (
+            apply_for_server)
+        await safe_defer(interaction, ephemeral=False)
+        try:
+            row = await apply_for_server(
+                get_pool(),
+                applicant_discord_id=interaction.user.id,
+                applicant_username=str(interaction.user),
+                guild_id=interaction.guild_id,
+                guild_name=str(self.server_name.value),
+                description=str(self.reason.value),
+                purpose="Join KAT Market network")
+            app = row["id"] if isinstance(row, dict) else row
+        except Exception as exc:
+            return await safe_edit_original(
+                interaction,
+                embed=ui.error("Application failed", str(exc)),
+                view=BackView())
+        await safe_edit_original(
+            interaction,
+            embed=ui.success(
+                "🌐 Application submitted!",
+                f"Application ID: `{app}`\n"
+                "The Global Creator will review it."),
+            view=BackView())
 
 
 class ShopView(BackView):
@@ -115,24 +538,24 @@ class MainView(KATView):
             interaction, "🛒 Marketplace",
             "Choose a category. Selling is guided step-by-step; "
             "licence evidence stays private.",
-            [("Cars", "🚗", "Open `/market` → Cars → Sell a Car."),
-             ("Skins", "👕", "Open `/market` → Skins."),
-             ("Houses", "🏠", "Open `/market` → Houses & Apartments."),
-             ("Businesses", "🏬", "Open `/market` → Businesses."),
-             ("Other Items", "📦", "Open `/market` → Other Items."),
-             ("Search", "🔍", "Use `/network search` or category search."),
-             ("Wishlist", "❤️", "Use `/wishlist list`."),
-             ("My Listings", "📋", "Use `/market` → My Listings.")])
+            [("Cars", "🚗", lambda i: browse_category(i, "CAR", "Cars")),
+             ("Skins", "👕", lambda i: browse_category(i, "SKIN", "Skins")),
+             ("Houses", "🏠", lambda i: browse_category(i, "PROPERTY", "Houses & Apartments")),
+             ("Businesses", "🏬", lambda i: browse_category(i, "BUSINESS", "Businesses")),
+             ("Other Items", "📦", lambda i: browse_category(i, "OTHER", "Other Items")),
+             ("Search", "🔍", lambda i: i.response.send_modal(SearchModal())),
+             ("Wishlist", "❤️", wishlist),
+             ("My Listings", "📋", my_listings)])
 
     @discord.ui.button(label="My Profile", emoji="👤", row=0)
     async def profile(self, interaction, button):
         await self._section(
             interaction, "👤 My Profile",
             "Your gaming identity card.",
-            [("Profile Card", "🐱", "Open `/profile`."),
-             ("Inventory", "🎒", "Open `/inventory`."),
-             ("Achievements", "🏅", "Open `/achievements`."),
-             ("Customise", "🎨", "Use `/profile-customise`.")])
+            [("Profile Card", "🐱", profile_card),
+             ("Inventory", "🎒", inventory_view),
+             ("Achievements", "🏅", achievements_view),
+             ("Customise", "🎨", lambda i: i.response.send_modal(CustomiseModal()))])
 
     @discord.ui.button(label="KAT Coins", emoji="🪙", row=0)
     async def coins(self, interaction, button):
@@ -144,9 +567,9 @@ class MainView(KATView):
             interaction, "🪙 KAT Coins",
             f"Balance: **{ui.coins(wallet['balance'])}**\n"
             f"🔥 Streak: {wallet.get('daily_streak') or 0}",
-            [("Daily Reward", "🎁", "Claim with `/daily`."),
-             ("Transfer", "💸", "Use `/coins transfer`."),
-             ("History", "🧾", "Use `/notifications history`.")])
+            [("Daily Reward", "🎁", daily_claim),
+             ("Transfer", "💸", lambda i: i.response.send_modal(TransferModal())),
+             ("History", "🧾", coin_history)])
 
     @discord.ui.button(label="Shop", emoji="🛍️",
                        style=discord.ButtonStyle.success, row=1)
@@ -178,18 +601,17 @@ class MainView(KATView):
         await self._section(
             interaction, "📬 Notifications",
             "Control your DMs.",
-            [("Preferences", "🔔",
-              "Open `/notifications preferences`."),
-             ("History", "📬", "Open `/notifications history`.")])
+            [("Preferences", "🔔", notif_prefs),
+             ("History", "📬", notif_history)])
 
     @discord.ui.button(label="KAT Network", emoji="🌐", row=2)
     async def network(self, interaction, button):
         await self._section(
             interaction, "🌐 KAT Network",
             "Listings across connected servers.",
-            [("Browse", "🔍", "Use `/network browse`."),
-             ("Search", "🔎", "Use `/network search`."),
-             ("My Inquiries", "📨", "Use `/network inquiries`.")])
+            [("Browse", "🌐", network_browse),
+             ("Search", "🔎", lambda i: i.response.send_modal(NetworkSearchModal())),
+             ("My Inquiries", "📨", my_inquiries)])
 
     @discord.ui.button(label="Community & Help", emoji="💜", row=2)
     async def community(self, interaction, button):
@@ -222,23 +644,18 @@ class MainView(KATView):
             "Daily quests, weekly challenges, seasons, "
             "collections and leaderboards. Browse. Play. "
             "Trade. Collect. Compete. Repeat.",
-            [("Daily Quests", "🎯",
-              "Browse 5 listings, view 3 catalogue cars, "
-              "wishlist a vehicle, read the safety guide."),
-             ("Achievements", "🏆",
-              "Use `/achievements` (or dashboard)."),
-             ("Leaderboards", "📊",
-              "Verified trades and contributions only.")])
+            [("Daily Quests", "🎯", quests_view),
+             ("Achievements", "🏆", achievements_view),
+             ("Leaderboards", "📊", leaderboards_view)])
 
     @discord.ui.button(label="Help", emoji="📚", row=2)
     async def help_section(self, interaction, button):
         await self._section(
             interaction, "📚 Help",
             "Open → Select → Fill → Preview → Confirm → Done.",
-            [("Guide", "📖", "Open `/guide`."),
-             ("Find a Record", "🔍",
-              "Use `/find record_id:KAT-DEAL-000001`."),
-             ("Apply for Server", "🌐", "Use `/apply`.")])
+            [("Guide", "📖", guide_view),
+             ("Find a Record", "🔍", lambda i: i.response.send_modal(FindModal())),
+             ("Apply for Server", "🌐", lambda i: i.response.send_modal(ApplyModal()))])
 
 
 class AddVehicleModal(KATModal,

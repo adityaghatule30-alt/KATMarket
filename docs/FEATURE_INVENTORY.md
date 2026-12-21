@@ -182,3 +182,12 @@ disabled/no prices until creator configures.
 ## V44 KAT LIFE (2026-12-21)
 Quests/progress/seasons/collections tables (0034), seeded
 daily quests, /kat KAT LIFE section. No loot boxes.
+
+## V45 Dashboard buttons work (2026-12-21)
+Every /kat section button runs a real in-dashboard handler:
+daily claim, transfer modal, coin history, category browse,
+search modal, wishlist, my listings, profile, inventory,
+achievements, customise modal, notification prefs/history,
+network browse/search/inquiries, quests, leaderboards,
+guide, find modal, apply modal. No dead command hints.
+Verified 17 handlers against disposable PostgreSQL.
