@@ -57,6 +57,8 @@ class KATMarket(commands.Bot):
         if (_os.getenv("KAT_MESSAGE_CONTENT_INTENT") == "1"
                 or _os.getenv("KAT_AI_MENTION_MODE") == "1"):
             intents.message_content = True
+        print("[KAT] V44.2 message_content intent:",
+              "ON" if intents.message_content else "OFF")
 
         super().__init__(
             command_prefix=".",
