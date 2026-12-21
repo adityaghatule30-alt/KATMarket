@@ -398,5 +398,66 @@ class PartnerStaff(commands.Cog):
             interaction, "Security", "staff_decide",
             case_id, status, reason)
 
+    @staff.command(
+        name="admin-redeem",
+        description="Redeem single-use admin invitation code.")
+    @app_commands.guild_only()
+    async def admin_redeem(self, interaction, code: str):
+        await safe_defer(interaction, ephemeral=True)
+        from kat_market.services import admin_redeem as ar
+        import os as _os
+        try:
+            await ar.redeem(
+                get_pool(), code=code,
+                user_id=interaction.user.id,
+                guild_id=interaction.guild_id)
+        except (PermissionError, ValueError) as exc:
+            return await interaction.followup.send(
+                f"⛔ {exc}", ephemeral=True)
+        guild = interaction.guild
+        role = None
+        configured = _os.getenv("KAT_ADMIN_ROLE_ID", "").strip()
+        if configured.isdigit():
+            role = guild.get_role(int(configured))
+        if role is None:
+            role = discord.utils.get(
+                guild.roles, name="KAT Market Admin")
+        if role is None:
+            if not guild.me.guild_permissions.manage_roles:
+                return await interaction.followup.send(
+                    "✅ Code redeemed, but bot lacks Manage "
+                    "Roles to assign the admin role. Grant it, "
+                    "then ask owner to re-issue.", ephemeral=True)
+            role = await guild.create_role(
+                name="KAT Market Admin",
+                permissions=discord.Permissions.none(),
+                reason="KAT admin invitation redemption")
+        member = guild.get_member(interaction.user.id)
+        if member is not None and role not in member.roles:
+            await member.add_roles(
+                role, reason="KAT admin invitation redemption")
+        await interaction.followup.send(
+            f"✅ Admin invitation redeemed. {role.mention} "
+            "assigned (no Administrator permission granted).",
+            ephemeral=True)
+
+    @staff.command(
+        name="admin-revoke",
+        description="Owner: revoke unredeemed admin invitation.")
+    @app_commands.guild_only()
+    async def admin_revoke(self, interaction):
+        await safe_defer(interaction, ephemeral=True)
+        from kat_market.services import admin_redeem as ar
+        try:
+            await ar.revoke(
+                get_pool(), actor_id=interaction.user.id)
+        except PermissionError as exc:
+            return await interaction.followup.send(
+                f"⛔ {exc}", ephemeral=True)
+        await interaction.followup.send(
+            "✅ Unredeemed admin invitation revoked.",
+            ephemeral=True)
+
+
 async def setup(bot):
     await bot.add_cog(PartnerStaff(bot))

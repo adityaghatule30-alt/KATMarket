@@ -224,3 +224,8 @@ cookie, initial code via tools/generate_admin_code.py only.
 Design tokens primary/secondary/background/card/text/muted,
 ui.card/status_indicator/PaginationView/ConfirmView, premium
 main + partner dashboards, UI guide updated.
+
+## V52 Admin Invitation Code (2026-12-21)
+Single-use hashed invitation (0037), /staff admin-redeem
+bound to owner ID + main guild, assigns KAT Market Admin
+role without Administrator, /staff admin-revoke owner-only.
