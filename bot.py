@@ -48,7 +48,14 @@ class KATMarket(commands.Bot):
         # AND enabled in the Discord Developer Portal. /ask works
         # without it.
         import os as _os
-        if _os.getenv("KAT_AI_MENTION_MODE") == "1" or True:  # dot commands need it
+        # Privileged intent: requesting it before it is enabled
+        # in the Developer Portal crashes startup
+        # (PrivilegedIntentsRequired). Opt in explicitly with
+        # KAT_MESSAGE_CONTENT_INTENT=1 after enabling it in the
+        # portal; slash commands work without it, while
+        # .owner dot commands and AI mention mode need it.
+        if (_os.getenv("KAT_MESSAGE_CONTENT_INTENT") == "1"
+                or _os.getenv("KAT_AI_MENTION_MODE") == "1"):
             intents.message_content = True
 
         super().__init__(
