@@ -215,6 +215,21 @@ class MainView(KATView):
                 "DMs for confirmed cases."),
             view=SecurityAlertsView())
 
+    @discord.ui.button(label="KAT LIFE", emoji="🎮", row=3)
+    async def kat_life(self, interaction, button):
+        await self._section(
+            interaction, "🎮 KAT LIFE",
+            "Daily quests, weekly challenges, seasons, "
+            "collections and leaderboards. Browse. Play. "
+            "Trade. Collect. Compete. Repeat.",
+            [("Daily Quests", "🎯",
+              "Browse 5 listings, view 3 catalogue cars, "
+              "wishlist a vehicle, read the safety guide."),
+             ("Achievements", "🏆",
+              "Use `/achievements` (or dashboard)."),
+             ("Leaderboards", "📊",
+              "Verified trades and contributions only.")])
+
     @discord.ui.button(label="Help", emoji="📚", row=2)
     async def help_section(self, interaction, button):
         await self._section(

@@ -178,3 +178,7 @@ no bulk DM ads.
 ## V43 Commercial Revenue (2026-12-21)
 Plans + revenue_ledger + server_subscriptions (0033),
 disabled/no prices until creator configures.
+
+## V44 KAT LIFE (2026-12-21)
+Quests/progress/seasons/collections tables (0034), seeded
+daily quests, /kat KAT LIFE section. No loot boxes.
