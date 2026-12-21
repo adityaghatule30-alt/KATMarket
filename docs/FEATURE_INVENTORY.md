@@ -213,3 +213,9 @@ Activation auto-installs: category, 5 exact channels, 5 exact
 roles, log/read-only permissions, Partner Owner role to
 guild.owner_id, progress checklist embed, /set partner-repair
 restores missing resources without duplicates.
+
+## V50 Owner Admin Web Auth (2026-12-21)
+/admin/login + dashboard + api/stats + rotate + logout
+(aiohttp, migration 0036). Only env KAT_OWNER_DISCORD_ID,
+hashed codes/sessions, rate limit 5/15min, HttpOnly SameSite
+cookie, initial code via tools/generate_admin_code.py only.
