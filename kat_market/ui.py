@@ -110,3 +110,96 @@ def greeting():
 
 def empty_state(kind="generic"):
     return EMPTY_STATES.get(kind, EMPTY_STATES["generic"])
+
+# --- V51 premium design system tokens ---
+PRIMARY = discord.Colour(0x8B5CF6)
+SECONDARY = discord.Colour(0xA78BFA)
+BACKGROUND = discord.Colour(0x171321)
+CARD = discord.Colour(0x211B35)
+TEXT = discord.Colour(0xFFFFFF)
+MUTED_TEXT = discord.Colour(0xB8AEC9)
+SUCCESS = GREEN
+WARNING = AMBER
+ERROR = RED
+
+STATUS_ICONS = {
+    "ACTIVE": "🟢", "APPROVED": "🟢", "COMPLETED": "🟢",
+    "PENDING": "🟡", "PENDING_REVIEW": "🟡", "PROCESSING": "🟡",
+    "REJECTED": "🔴", "SUSPENDED": "🔴", "REVOKED": "🔴",
+    "DISABLED": "⚫", "EXPIRED": "⚫", "SOLD": "🔵",
+}
+
+
+def status_indicator(status):
+    key = str(status or "").upper()
+    return f"{STATUS_ICONS.get(key, '⚪')} {key.title() if key else 'Unknown'}"
+
+
+def card(title, description=None, fields=None, thumbnail=None,
+         image=None, colour=PRIMARY, author=None):
+    """Premium card embed: author, fields, footer, thumbnail."""
+    result = embed(title, description, colour,
+                   thumbnail=thumbnail, image=image)
+    result.set_author(name=author or "🐱 KAT Market")
+    for name, value, inline in (fields or [])[:25]:
+        result.add_field(name=name, value=str(value)[:1024],
+                         inline=inline)
+    return result
+
+
+class PaginationView(discord.ui.View):
+    """Reusable pager for long lists (mobile friendly)."""
+
+    def __init__(self, title, lines, per_page=8, timeout=300):
+        super().__init__(timeout=timeout)
+        self.title = title
+        self.lines = list(lines)
+        self.per_page = per_page
+        self.page = 0
+
+    def page_embed(self):
+        items, page, pages = paginate(
+            self.lines, self.page, self.per_page)
+        self.page = page
+        return card(
+            self.title,
+            "\n".join(items) or "Nothing here yet.",
+            fields=[("Page", f"{page + 1} / {pages}", True)])
+
+    @discord.ui.button(label="◀ Prev",
+                       style=discord.ButtonStyle.secondary)
+    async def prev(self, interaction, button):
+        self.page = max(0, self.page - 1)
+        await interaction.response.edit_message(
+            embed=self.page_embed(), view=self)
+
+    @discord.ui.button(label="Next ▶",
+                       style=discord.ButtonStyle.secondary)
+    async def next(self, interaction, button):
+        _, _, pages = paginate(
+            self.lines, self.page, self.per_page)
+        self.page = min(pages - 1, self.page + 1)
+        await interaction.response.edit_message(
+            embed=self.page_embed(), view=self)
+
+
+class ConfirmView(discord.ui.View):
+    """Confirmation dialog for destructive actions."""
+
+    def __init__(self, on_confirm, timeout=120):
+        super().__init__(timeout=timeout)
+        self.on_confirm = on_confirm
+
+    @discord.ui.button(label="Confirm",
+                       style=discord.ButtonStyle.danger)
+    async def confirm(self, interaction, button):
+        self.stop()
+        await self.on_confirm(interaction)
+
+    @discord.ui.button(label="Cancel",
+                       style=discord.ButtonStyle.secondary)
+    async def cancel(self, interaction, button):
+        self.stop()
+        await interaction.response.edit_message(
+            embed=info("Cancelled", "No changes were made."),
+            view=None)

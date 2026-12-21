@@ -148,15 +148,19 @@ def _partner_embed(interaction, config):
             "Apply for Server, get approved, then run "
             "`/set partner-activate code:<code>`.")
     pct = partner_setup.completion_percent(config)
-    return ui.embed(
+    bar = "▰" * (pct // 10) + "▱" * (10 - pct // 10)
+    return ui.card(
         "🤝 Partner Dashboard",
-        f"Server: **{interaction.guild.name}** "
-        f"(`{interaction.guild_id}`)\n"
-        f"Status: **{config['status']}**\n"
-        f"Setup completion: **{pct}%**\n"
-        f"Activated: {config.get('activated_at') or '—'}\n"
-        "Tap ⚙️ AUTO SETUP to create/reuse recommended "
-        "channels and roles.")
+        "Tap ⚙️ AUTO SETUP / REPAIR to create or restore "
+        "recommended channels and roles.",
+        fields=[
+            ("Server", f"**{interaction.guild.name}**", True),
+            ("Server ID", f"`{interaction.guild_id}`", True),
+            ("Status", ui.status_indicator(config["status"]),
+             True),
+            ("Setup", f"{bar} **{pct}%**", False),
+            ("Activated",
+             str(config.get("activated_at") or "—"), True)])
 
 
 class SetConfig(commands.Cog):

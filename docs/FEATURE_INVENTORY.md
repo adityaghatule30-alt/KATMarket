@@ -219,3 +219,8 @@ restores missing resources without duplicates.
 (aiohttp, migration 0036). Only env KAT_OWNER_DISCORD_ID,
 hashed codes/sessions, rate limit 5/15min, HttpOnly SameSite
 cookie, initial code via tools/generate_admin_code.py only.
+
+## V51 Premium UI/UX (2026-12-21)
+Design tokens primary/secondary/background/card/text/muted,
+ui.card/status_indicator/PaginationView/ConfirmView, premium
+main + partner dashboards, UI guide updated.

@@ -1,9 +1,8 @@
-# UI Component Guide (V34)
-Palette: Deep Purple, Royal Violet, Soft Lavender, Charcoal,
-Gold, Green success, Amber warning, Red error, Blue info.
-Builders in kat_market/ui.py: embed/success/error/warning/
-info/dashboard/listing_card/xp_bar/coins/paginate.
-Buttons: primary=violet actions, success=green confirm,
-danger=red destructive, secondary=navigation. Mobile-first:
-short labels, max ~10 buttons/page, Back/Home everywhere.
-Professional wording for money/security/disputes.
+# KAT UI Design System (V51)
+Primary #8B5CF6, Secondary #A78BFA, Background #171321,
+Card #211B35, Text #FFFFFF, Muted #B8AEC9, Success green,
+Warning amber, Error red. Reusable: ui.card(), ui.embed(),
+ui.success/error/warning/info, ui.status_indicator(),
+ui.PaginationView, ui.ConfirmView, ui.paginate(), ui.xp_bar().
+Ephemeral for private data; confirm destructive actions;
+paginate long lists; mobile-readable fields.

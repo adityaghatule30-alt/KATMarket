@@ -23,12 +23,19 @@ def main_embed(user):
         "What are we doing today?",
         thumbnail=user.display_avatar.url if user.display_avatar
         else None)
-    result.add_field(name="🛒 Trade", value="Marketplace • Shop",
-                     inline=True)
-    result.add_field(name="🎮 Play", value="Events • Network",
-                     inline=True)
-    result.add_field(name="💜 Community",
-                     value="Support • Security", inline=True)
+    result.set_author(name="🐱 KAT Market • Premium")
+    result.add_field(
+        name="🛒 Trade",
+        value="Marketplace • Sell • Shop • Coins", inline=True)
+    result.add_field(
+        name="🎮 Play",
+        value="Events • KAT LIFE • Network", inline=True)
+    result.add_field(
+        name="💜 Community",
+        value="Middleman • Security • Donations", inline=True)
+    result.add_field(
+        name="Status", value="🟢 All systems ready",
+        inline=False)
     return result
 
 
