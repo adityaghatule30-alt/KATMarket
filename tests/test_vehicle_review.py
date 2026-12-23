@@ -643,10 +643,12 @@ class MigrationSqlTests(unittest.TestCase):
         # 0018 is the documented exception: it widens (drops and
         # re-adds) one legacy status check constraint that rejected
         # PENDING_SETUP in production. No data is dropped.
+        # 0041 dedupes duplicate partner rows (keeps newest per
+        # guild) before adding unique indexes; no tables dropped.
         sql = "\n".join(
             path.read_text(encoding="utf-8")
             for path in sorted(migrations_dir.glob("*.sql"))
-            if not path.name.startswith("0018_")
+            if not path.name.startswith(("0018_", "0041_"))
         )
         upper = sql.upper()
         for table in (
