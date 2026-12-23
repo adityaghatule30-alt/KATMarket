@@ -153,6 +153,40 @@ class PartnerStaff(commands.Cog):
 
 
     @staff.command(
+        name="leave-all-servers",
+        description="Bot owner: bot leaves ALL servers.")
+    @app_commands.guild_only()
+    async def leave_all_servers(self, interaction,
+                                confirm: bool = False):
+        await safe_defer(interaction, ephemeral=True)
+        from kat_market.services.permissions import is_bot_owner
+        if not is_bot_owner(interaction.user.id):
+            return await interaction.followup.send(
+                "⛔ Bot owner only.", ephemeral=True)
+        guilds = list(interaction.client.guilds)
+        if not confirm:
+            names = "\n".join(
+                f"• {g.name} (`{g.id}`)" for g in guilds)
+            return await interaction.followup.send(
+                f"Bot is in {len(guilds)} server(s):\n{names}\n"
+                "Run again with `confirm:True` to leave ALL. "
+                "Database data is NOT deleted.",
+                ephemeral=True)
+        left = []
+        for guild in guilds:
+            try:
+                await guild.leave()
+                left.append(guild.name)
+            except Exception:
+                pass
+        try:
+            await interaction.user.send(
+                f"👋 Bot left {len(left)} server(s): "
+                + ", ".join(left))
+        except Exception:
+            pass
+
+    @staff.command(
         name="redeem",
         description="Redeem single-use admin invitation code.")
     @app_commands.guild_only()

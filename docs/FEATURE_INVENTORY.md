@@ -291,3 +291,7 @@ Schema-aware insert fills partner_guild_id when present.
 ## V64 Legacy Required Columns (2026-12-23)
 Activation fills any NOT NULL no-default legacy columns
 (display_name from guild name, IDs, typed defaults).
+
+## V65 Leave All Servers (2026-12-23)
+/admin leave-all-servers bot-owner only, confirm step,
+data preserved.
