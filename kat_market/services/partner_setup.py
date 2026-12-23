@@ -236,3 +236,28 @@ async def set_status(pool, *, guild_id, actor_id, status):
         await _log(conn, guild_id, actor_id,
                    f"STATUS_{status}")
     return dict(row)
+
+
+async def reset_all_applications(pool):
+    """Owner reset: clear applications/codes, partners back
+    to PENDING_ACTIVATION. User/listing data untouched."""
+    counts = {}
+    async with pool.acquire() as conn:
+        async with conn.transaction():
+            for table in ("server_applications",
+                          "partner_activation_codes"):
+                exists = await conn.fetchval(
+                    "SELECT to_regclass($1) IS NOT NULL",
+                    f"public.{table}")
+                if exists:
+                    result = await conn.execute(
+                        f"DELETE FROM {table}")
+                    counts[table] = int(
+                        result.rsplit(" ", 1)[-1])
+            result = await conn.execute(
+                "UPDATE partner_configurations SET "
+                "status='PENDING_ACTIVATION', "
+                "activated_at=NULL, updated_at=NOW()")
+            counts["partner_configurations_reset"] = int(
+                result.rsplit(" ", 1)[-1])
+    return counts

@@ -187,6 +187,32 @@ class PartnerStaff(commands.Cog):
             pass
 
     @staff.command(
+        name="reset-applications",
+        description="Bot owner: reset ALL applications.")
+    @app_commands.guild_only()
+    async def reset_applications(self, interaction,
+                                 confirm: bool = False):
+        await safe_defer(interaction, ephemeral=True)
+        from kat_market.services.permissions import is_bot_owner
+        if not is_bot_owner(interaction.user.id):
+            return await interaction.followup.send(
+                "⛔ Bot owner only.", ephemeral=True)
+        if not confirm:
+            return await interaction.followup.send(
+                "⚠️ This deletes ALL server applications + "
+                "activation codes and sets partners back to "
+                "PENDING_ACTIVATION. Listings/users untouched. "
+                "Run again with `confirm:True`.",
+                ephemeral=True)
+        from kat_market.services import partner_setup
+        counts = await partner_setup.reset_all_applications(
+            get_pool())
+        await interaction.followup.send(
+            f"🧹 Applications reset: {counts}. "
+            "Servers can apply fresh with /applyforbot.",
+            ephemeral=True)
+
+    @staff.command(
         name="redeem",
         description="Redeem single-use admin invitation code.")
     @app_commands.guild_only()
