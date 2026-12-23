@@ -27,7 +27,7 @@
 <main id="main">
 <section class="hero" style="padding:4rem 0 2.5rem"><div class="wrap">
 <p class="eyebrow">Features</p><h1 style="max-width:52rem">Everything KAT Market does</h1>
-<p class="lead">One bot, the full ecosystem — marketplace, security, coins, events, network and 140+ commands.</p></div></section><section class="section" id="features" aria-labelledby="features-heading">
+<p class="lead">One bot, the full ecosystem — role panels, marketplace, security, coins, events, network, rules assistant and KAT LIFE.</p></div></section><section class="section" id="features" aria-labelledby="features-heading">
   <div class="wrap">
     <div class="section-head reveal">
       <p class="kicker">Core offerings</p>
@@ -39,7 +39,7 @@
         <div class="icon" aria-hidden="true">🛡️</div>
         <h3>Staff-Approved Marketplace</h3>
         <p>Sellers submit with private evidence. Staff approve or reject with one click — only verified listings go public, and licence screenshots never do.</p>
-        <span class="tag">/sell · /market</span>
+        <span class="tag">/kat · /market</span>
       </article>
       <article class="card reveal">
         <div class="icon" aria-hidden="true">🌐</div>
@@ -105,9 +105,13 @@
       <article class="card reveal"><h3>❤️ Catalogue &amp; Wishlist</h3><p>Vehicle catalogue with aliases and price history. Wishlist alerts DM you when your item gets verified.</p><span class="tag">/wishlist</span></article>
       <article class="card reveal"><h3>🔔 Smart Notifications</h3><p>DM alerts for offers, approvals, wishlist matches, deals and security — with per-category preferences.</p><span class="tag">/notifications</span></article>
       <article class="card reveal"><h3>🤖 KAT AI</h3><p>Transparent AI assistant answering from public listings and catalogue only. Never approves, never touches private data.</p><span class="tag">/ask</span></article>
-      <article class="card reveal"><h3>👑 Owner Access Control</h3><p>Server owners apply and are authorised by the Global Creator. Delegated staff can never seize ownership.</p><span class="tag">/apply · /owner</span></article>
-      <article class="card reveal"><h3>🧑‍💼 Staff Center</h3><p>Analytics on verified sales only, audit search, hierarchy-safe appointments and partner verification.</p><span class="tag">/staff</span></article>
+      <article class="card reveal"><h3>👑 Partner Activation</h3><p>Apply with /applyforbot, get approved, activate with a single-use DM code. Already active servers are told they're already online.</p><span class="tag">/applyforbot · /activatebot</span></article>
+      <article class="card reveal"><h3>🎛️ Administration Panel</h3><p>Partner owners manage channels, roles, notifications and repair from one GUI panel. Main admins get /katcontrol with live counts.</p><span class="tag">/administration · /katcontrol</span></article>
       <article class="card reveal"><h3>🛠️ Errors &amp; Fixes Support</h3><p>Permanent report IDs, status tracking and DM updates until you confirm the fix.</p><span class="tag">/support</span></article>
+      <article class="card reveal"><h3>📚 Server Rules Assistant</h3><p>Ask rule questions in plain words; answers come from your server's own rules with the punishment attached. Leaks and unverified news never auto-publish.</p><span class="tag">/kat → Help</span></article>
+      <article class="card reveal"><h3>🐈 KAT LIFE Quests</h3><p>Quests, seasons and streaks rewarding verified activity — no spam farming, no pay-to-win.</p><span class="tag">/kat → KAT LIFE</span></article>
+      <article class="card reveal"><h3>🏗️ Auto Market Setup</h3><p>/market setup builds the KAT MARKET category and channels, reuses existing ones, and /market repair fixes gaps. Never deletes your channels.</p><span class="tag">/market setup · repair</span></article>
+      <article class="card reveal"><h3>💜 Premium &amp; Donations</h3><p>Premium listings and UPI donations are built in, kept separate from coins and revenue. Prices stay off until the owner sets them.</p><span class="tag">Owner-configured</span></article>
       <article class="card reveal"><h3>📲 WhatsApp Alerts</h3><p>Official WhatsApp Cloud API notifications with opt-in and approved templates. Inactive until configured.</p><span class="tag">Opt-in only</span></article>
     </div>
   </div>
@@ -115,27 +119,21 @@
   <div class="wrap">
     <div class="section-head reveal">
       <p class="kicker">Command explorer</p>
-      <h2 id="commands-heading">140+ commands. Start with these.</h2>
+      <h2 id="commands-heading">10 commands. Four panels. That's it.</h2>
       <p>Search the highlights — the full list lives in the docs.</p>
     </div>
-    <input class="cmd-search" id="cmd-search" type="search" placeholder="Search commands… try “sell”, “coins”, “security”" aria-label="Search commands">
+    <input class="cmd-search" id="cmd-search" type="search" placeholder="Search commands… try “kat”, “market”, “apply”" aria-label="Search commands">
     <div class="cmd-grid" id="cmd-grid">
-      <div class="cmd"><code>/setup</code><p>One-click server onboarding</p></div>
-      <div class="cmd"><code>/sell</code><p>Submit a listing for staff review</p></div>
-      <div class="cmd"><code>/market</code><p>Browse verified listings</p></div>
-      <div class="cmd"><code>/find</code><p>Look up any KAT record ID</p></div>
-      <div class="cmd"><code>/daily</code><p>Claim daily KAT Coins</p></div>
-      <div class="cmd"><code>/shop</code><p>Spend coins on perks &amp; badges</p></div>
-      <div class="cmd"><code>/security report</code><p>Report a scammer privately</p></div>
-      <div class="cmd"><code>/middleman</code><p>Safe deals with approved middlemen</p></div>
-      <div class="cmd"><code>/wishlist</code><p>Get DM'd when your item lists</p></div>
-      <div class="cmd"><code>/events</code><p>Giveaways, auctions &amp; car meets</p></div>
-      <div class="cmd"><code>/profile</code><p>Your trader card, XP &amp; reputation</p></div>
-      <div class="cmd"><code>/ask</code><p>KAT AI answers from public listings</p></div>
-      <div class="cmd"><code>/middleman apply</code><p>Become a verified middleman</p></div>
-      <div class="cmd"><code>/apply</code><p>Apply to run KAT Market in your server</p></div>
-      <div class="cmd"><code>/security scammers</code><p>Confirmed scammer list</p></div>
-      <div class="cmd"><code>/network share</code><p>Share a listing to partner servers</p></div>
+      <div class="cmd"><code>/kat</code><p>Player panel: market, coins, events, help</p></div>
+      <div class="cmd"><code>/market</code><p>Open, setup or repair your market</p></div>
+      <div class="cmd"><code>/administration</code><p>Partner owner/admin panel</p></div>
+      <div class="cmd"><code>/realcash</code><p>Approved middlemen panel</p></div>
+      <div class="cmd"><code>/katcontrol</code><p>Main KAT admins only</p></div>
+      <div class="cmd"><code>/applyforbot</code><p>Apply for partner activation</p></div>
+      <div class="cmd"><code>/activatebot</code><p>Activate with your DM code</p></div>
+      <div class="cmd"><code>/guide</code><p>How KAT Market works</p></div>
+      <div class="cmd"><code>/set</code><p>Server configuration</p></div>
+      <div class="cmd"><code>/admin</code><p>Main-server admin actions</p></div>
     </div>
     <p class="cmd-empty" id="cmd-empty">No match in the highlights — check the <a href="docs.html">full command docs</a>.</p>
   </div>

@@ -38,14 +38,14 @@
 <section class="hero" id="home">
   <div class="wrap hero-grid">
     <div>
-      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Live for Grand Mobile RP · Server 2</p>
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Live for Grand Mobile RP · Now with role panels</p>
       <h1 id="hero-heading">Trade cars, skins &amp; houses — <span class="hl">without getting scammed.</span></h1>
-      <p class="lead">KAT Market is the staff-approved marketplace bot for Grand Mobile RP. Every listing is verified by staff, every deal gets a permanent record ID, and known scammers get flagged across every connected server — plus a private real-money market and middleman-protected deals.</p>
+      <p class="lead">KAT Market is the staff-approved marketplace bot for Grand Mobile RP. Every listing is verified by staff, every deal gets a permanent record ID, and known scammers get flagged across every connected server — plus role-based panels for players, partner admins and middlemen, a private real-money market and middleman-protected deals.</p>
       <div class="hero-ctas">
         <a class="btn btn-primary js-invite" href="https://discord.com/oauth2/authorize?client_id=1583500246388965542&amp;permissions=2147609680&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener">➕ Add KAT Market to your server</a>
         <a class="btn btn-discord js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">💬 Join our Discord</a>
       </div>
-      <p class="hero-note">Free to add · <strong>Least-privilege permissions</strong> (no Administrator) · One-click <strong>/setup</strong></p>
+      <p class="hero-note">Free to add · <strong>Least-privilege permissions</strong> (no Administrator) · Partner activation + one-click <strong>/market setup</strong></p>
     </div>
 
     <div class="mock" aria-label="Example KAT Market listing">
@@ -99,9 +99,9 @@
       <p>No invented user counts. These come straight from the running codebase.</p>
     </div>
     <div class="metrics">
-      <div class="metric reveal"><div class="num">140+</div><div class="lbl">Slash commands</div></div>
+      <div class="metric reveal"><div class="num">4</div><div class="lbl">Role panels</div></div>
       <div class="metric reveal"><div class="num">5</div><div class="lbl">Listing categories</div></div>
-      <div class="metric reveal"><div class="num">19</div><div class="lbl">Bot modules</div></div>
+      <div class="metric reveal"><div class="num">10</div><div class="lbl">Slash commands, button-first</div></div>
       <div class="metric reveal"><div class="num">24/7</div><div class="lbl">Permanent record IDs</div></div>
     </div>
   </div>
@@ -121,6 +121,22 @@
     </div>
   </div>
 </section>
+
+<section class="section" id="whats-new" aria-labelledby="whats-new-heading">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">What's new</p>
+      <h2 id="whats-new-heading">The ecosystem update is here</h2>
+      <p>Role panels, partner activation, auto-setup channels, a server-rules assistant and KAT LIFE quests.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card reveal"><h3>🎛️ Role panels</h3><p><code>/kat</code> players · <code>/administration</code> partner admins · <code>/realcash</code> approved middlemen · <code>/katcontrol</code> main admins. Everyone sees only their panel.</p></article>
+      <article class="card reveal"><h3>📚 Ask Server Rules</h3><p>Players ask rule questions in plain words and get answers from your server's own rules — punishment included.</p></article>
+      <article class="card reveal"><h3>🐈 KAT LIFE</h3><p>Quests and seasons that reward real activity — daily goals, streaks and community challenges.</p></article>
+    </div>
+  </div>
+</section>
+
 <!-- CATEGORIES -->
 <section class="section" id="categories" aria-labelledby="categories-heading">
   <div class="wrap">
@@ -149,9 +165,9 @@
     </div>
     <div class="steps">
       <div class="step reveal"><h3>Add the bot</h3><p>Click <strong>Add Bot</strong> and pick your server. Least-privilege permissions — no Administrator needed.</p></div>
-      <div class="step reveal"><h3>Run one command</h3><p>Type <code>/setup</code> and KAT Market creates its channels, panels and review queues for you.</p></div>
-      <div class="step reveal"><h3>Assign your staff</h3><p>Pick reviewer roles with <code>/market_staff_setup</code>. Permissions fail closed — no role, no access.</p></div>
-      <div class="step reveal"><h3>Open the market</h3><p>Members tap <strong>Sell</strong>, staff approve with one click, verified listings go live instantly.</p></div>
+      <div class="step reveal"><h3>Apply for partnership</h3><p>Run <code>/applyforbot</code> in your server. No invite link asked — server details are collected automatically.</p></div>
+      <div class="step reveal"><h3>Activate with your code</h3><p>On approval you get a single-use activation code by DM. Run <code>/activatebot</code> — already active? It tells you you're already online.</p></div>
+      <div class="step reveal"><h3>Open the market</h3><p>Run <code>/market setup</code> and KAT Market builds its category and channels, reusing what already exists. <code>/market repair</code> fixes gaps anytime.</p></div>
     </div>
     <p style="margin-top:2rem" class="reveal">
       <a class="btn btn-primary js-invite" href="https://discord.com/oauth2/authorize?client_id=1583500246388965542&amp;permissions=2147609680&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener">➕ Add KAT Market now</a>
@@ -165,8 +181,8 @@
   <div class="wrap">
     <div class="section-head reveal">
       <p class="kicker">Commands</p>
-      <h2 id="commands-heading">140+ commands, button-first</h2>
-      <p>Most things are one tap. Explore the searchable command highlights on the features page.</p>
+      <h2 id="commands-heading">10 commands. Four panels. Button-first.</h2>
+      <p>Most things are one tap. Players use /kat, partner admins /administration, middlemen /realcash, main admins /katcontrol. Explore them on the features page.</p>
     </div>
     <p class="reveal"><a class="btn btn-primary" href="features.html#commands">Explore commands</a>
     <a class="btn btn-ghost" href="docs.html">Full documentation</a></p>
@@ -224,7 +240,7 @@
     </div>
     <details class="reveal"><summary>Is KAT Market free?</summary><p>Yes. Adding the bot and running the marketplace is free. KAT Coins are earned in-server; coin purchase pricing is not enabled.</p></details>
     <details class="reveal"><summary>Does the bot need Administrator?</summary><p>No. The invite link requests only the permissions the bot actually uses — view/send messages, embeds, attachments, manage messages and channels for setup, and slash commands.</p></details>
-    <details class="reveal"><summary>How do I get KAT Market in my server?</summary><p>Click <strong>Add Bot</strong>, choose your server, then run <code>/setup</code>. Server owners are registered through the <code>/apply</code> flow approved by the Global Creator.</p></details>
+    <details class="reveal"><summary>How do I get KAT Market in my server?</summary><p>Click <strong>Add Bot</strong>, run <code>/applyforbot</code> in your server, and on approval activate with your DM code via <code>/activatebot</code>. Then <code>/market setup</code> builds your market channels automatically.</p></details>
     <details class="reveal"><summary>What if someone scams me?</summary><p>Use <code>/security report</code> with your evidence. Staff investigate; confirmed scammers are flagged publicly and across partner servers. Use a middleman for big deals.</p></details>
     <details class="reveal"><summary>Can I trade for real money?</summary><p>The private real-money market is built for staff-verified sellers with middleman-protected deals and Guarantee Fund collateral. It activates only after owner approval and legal, payment and game-rule review — until then it stays gated off, and anyone claiming otherwise is not KAT Market.</p></details>
     <details class="reveal"><summary>How do middleman fees work?</summary><p>The middleman system itself is live: verified middlemen, atomic assignment, private tickets and four-party confirmation. Fee and deposit models are configurable and stay inactive until the owner finalises them — no hidden charges.</p></details>
@@ -238,11 +254,11 @@
     <div class="reveal">
       <p class="kicker">Contact</p>
       <h2 id="contact-heading" style="font-size:clamp(1.8rem,3.6vw,2.6rem);margin:.4rem 0 .7rem">Talk to the KAT Market team</h2>
-      <p style="color:var(--text-2)">Fastest reply is in our Discord. Want KAT Market in your server as a partner? Join our Discord and run <code>/apply</code> — or use the form.</p>
+      <p style="color:var(--text-2)">Fastest reply is in our Discord. Want KAT Market in your server as a partner? Add the bot and run <code>/applyforbot</code> in your server — or use the form.</p>
       <div class="contact-links">
         <a class="js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">💬 Join the Discord server <span>discord.gg/jEPJ9PzMfu →</span></a>
         <a class="js-invite" href="https://discord.com/oauth2/authorize?client_id=1583500246388965542&amp;permissions=2147609680&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener">➕ Add the bot to your server <span>Invite →</span></a>
-        <a class="js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">🤝 Become a Partner Server <span>Join &amp; /apply →</span></a>
+        <a class="js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">🤝 Become a Partner Server <span>Join &amp; apply →</span></a>
         <a href="docs.html">📚 Documentation <span>Guides →</span></a>
       </div>
     </div>
@@ -263,7 +279,7 @@
   <div class="wrap">
     <div class="cta-band reveal">
       <h2 id="cta-heading">Your server's market opens today.</h2>
-      <p>Add KAT Market, run /setup, and let staff-verified trading replace screenshot chaos.</p>
+      <p>Add KAT Market, apply, activate, run /market setup — and let staff-verified trading replace screenshot chaos.</p>
       <div class="hero-ctas">
         <a class="btn btn-primary js-invite" href="https://discord.com/oauth2/authorize?client_id=1583500246388965542&amp;permissions=2147609680&amp;integration_type=0&amp;scope=bot+applications.commands" target="_blank" rel="noopener">➕ Add KAT Market to your server</a>
         <a class="btn btn-discord js-server" href="https://discord.gg/jEPJ9PzMfu" target="_blank" rel="noopener">💬 Join our Discord</a>
