@@ -92,12 +92,42 @@ async def resolve_text_channel(
     channel = guild.get_channel(int(channel_id))
 
     if channel is None:
-        channel = await guild.fetch_channel(int(channel_id))
-
-    if not isinstance(channel, discord.TextChannel):
-        raise ValueError("A configured marketplace channel is not a text channel.")
-
+        try:
+            channel = await guild.fetch_channel(int(channel_id))
+        except discord.NotFound:
+            channel = None
+    if channel is None:
+        # Stale binding (channel deleted): find by known names.
+        for wanted in ("cars", "vehicle-market",
+                       "kat-announcements", "marketplace"):
+            for candidate in guild.channels:
+                if candidate.name == wanted or \
+                        candidate.name.endswith("・" + wanted):
+                    channel = candidate
+                    break
+            if channel is not None:
+                break
+    if channel is None:
+        raise ValueError(
+            "Marketplace channel was deleted. An admin must "
+            "run /market repair, then submit again.")
+    if not isinstance(channel, (discord.TextChannel,
+                                discord.ForumChannel)):
+        raise ValueError(
+            "A configured marketplace channel is not a "
+            "text/forum channel.")
     return channel
+
+
+async def send_to_channel(channel, **kwargs):
+    """Send to text channel, or create forum thread."""
+    if isinstance(channel, discord.ForumChannel):
+        name = (kwargs.pop("content", None) or
+                "KAT Market listing")[:100]
+        thread = await channel.create_thread(
+            name=name, **kwargs)
+        return thread.message
+    return await channel.send(**kwargs)
 
 
 # ============================================================
@@ -632,7 +662,7 @@ class VehicleEvidenceModal(KATModal):
                 image_filename=car_filename,
             )
 
-            review_send = review_channel.send(
+            review_send = send_to_channel(review_channel,
                 content=f"Staff approval copy — vehicle listing **#{listing_id}**",
                 embed=review_embed,
                 files=[
@@ -643,7 +673,7 @@ class VehicleEvidenceModal(KATModal):
                 allowed_mentions=discord.AllowedMentions.none(),
             )
 
-            public_send = listings_channel.send(
+            public_send = send_to_channel(listings_channel,
                 content=f"New vehicle listing — **#{listing_id}**",
                 embed=public_embed,
                 file=discord.File(BytesIO(car_data), filename=car_filename),
