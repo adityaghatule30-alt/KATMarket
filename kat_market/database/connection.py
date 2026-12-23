@@ -37,6 +37,7 @@ async def initialize_database() -> None:
             min_size=1,
             max_size=5,
             command_timeout=30,
+            max_inactive_connection_lifetime=60,
         )
 
         # Verify the connection.
