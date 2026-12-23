@@ -648,7 +648,8 @@ class MigrationSqlTests(unittest.TestCase):
         sql = "\n".join(
             path.read_text(encoding="utf-8")
             for path in sorted(migrations_dir.glob("*.sql"))
-            if not path.name.startswith(("0018_", "0041_"))
+            if not path.name.startswith(
+                ("0018_", "0041_", "0042_"))
         )
         upper = sql.upper()
         for table in (

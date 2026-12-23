@@ -78,7 +78,8 @@ class DashboardV47Tests(unittest.IsolatedAsyncioTestCase):
         names = [c.name for c in PartnerStaff.staff.commands]
         self.assertEqual(
             sorted(names),
-            ["approve-application", "redeem", "revoke"])
+            ["approve-application", "leave-all-servers",
+             "redeem", "revoke"])
 
     def test_parse_user_id(self):
         self.assertEqual(parse_user_id("<@123>"), 123)
