@@ -11,6 +11,7 @@ from kat_market.services import partner_setup
 CATEGORY_NAME = "『 🐈 』 KAT MARKET"
 # mapping key -> (channel name, kind)
 CHANNELS = {
+    "MARKETPLACE": ("marketplace", "text"),
     "CARS": ("cars", "forum"),
     "SKINS": ("skins", "forum"),
     "HOUSES": ("houses", "forum"),
@@ -140,6 +141,30 @@ async def run_setup(pool, *, guild, actor_id):
     except Exception as exc:
         failures.append(f"mappings: {type(exc).__name__}")
 
+    # Legacy hubs preserved + mapped, never deleted.
+    for legacy_key, legacy_name in (
+            ("VEHICLE_MARKET", "vehicle-market"),
+            ("PROPERTY_MARKET", "property-market"),
+            ("ITEM_MARKET", "item-market")):
+        found = _find(guild, legacy_name)
+        if found is not None:
+            channels[legacy_key] = str(found.id)
+            reused.append(f"#{found.name} (legacy hub)")
+    # Verify readback matches real IDs.
+    verified = 0
+    try:
+        async with pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT channel_key, discord_channel_id FROM "
+                "server_channel_bindings WHERE guild_id=$1",
+                str(guild.id))
+        saved = {r["channel_key"]: str(
+            r["discord_channel_id"]) for r in rows}
+        verified = sum(
+            1 for k, v in channels.items()
+            if saved.get(k) == str(v))
+    except Exception:
+        pass
     config = await partner_setup.get_config(
         pool, guild_id=guild.id) or {}
     merged = dict(partner_setup._as_dict(
@@ -159,4 +184,5 @@ async def run_setup(pool, *, guild, actor_id):
         "failures": failures,
         "category_created": category_created,
         "channels": channels, "mapped": mapped,
+        "verified": verified,
     }

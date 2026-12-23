@@ -569,12 +569,22 @@ class MarketplaceCategories(commands.Cog):
         return "Unknown action."
 
     # ---- submission ----
-    async def _channels(self, guild):
+    async def _channels(self, guild, category=None):
         pool = get_pool()
         review_id = await get_channel_binding(
             pool, guild_id=guild.id, channel_key="MARKET_REVIEW")
-        public_id = await get_channel_binding(
-            pool, guild_id=guild.id, channel_key="MARKET_LISTINGS")
+        cat_key = {"CAR": "CARS", "SKIN": "SKINS",
+                   "PROPERTY": "HOUSES",
+                   "BUSINESS": "BUSINESSES",
+                   "OTHER": "OTHER"}.get(category or "")
+        public_id = None
+        if cat_key:
+            public_id = await get_channel_binding(
+                pool, guild_id=guild.id, channel_key=cat_key)
+        if not public_id:
+            public_id = await get_channel_binding(
+                pool, guild_id=guild.id,
+                channel_key="MARKET_LISTINGS")
         if not review_id:
             review_id = await get_channel_binding(
                 pool, guild_id=guild.id, channel_key="VEHICLE_REVIEW")
@@ -613,7 +623,7 @@ class MarketplaceCategories(commands.Cog):
                 interaction.user.id != modal.seller_id:
             return "⚠️ Submission server/member could not be verified."
         review_channel, public_channel = await self._channels(
-            interaction.guild)
+            interaction.guild, modal.category)
         if review_channel is None or public_channel is None:
             return ("⚠️ Marketplace channels are not configured. "
                     "An administrator must run /market setup first.")
