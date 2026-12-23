@@ -151,7 +151,7 @@ class KATMarket(commands.Bot):
         if _os.getenv("KAT_FIVE_COMMAND_MODE", "1") != "0":
             _keep = {"kat", "admin", "set", "guide",
                      "administration", "realcash",
-                     "katcontrol", "applyforbot", "market",
+                     "katcontrol", "applyforbot", "market", "ping",
                      "activatebot"}
             for _cmd in list(self.tree.get_commands()):
                 if _cmd.name not in _keep:
