@@ -371,9 +371,17 @@ class SetConfig(commands.Cog):
         description="Configure central review channel")
     @app_commands.guild_only()
     @app_commands.describe(
-        section="MAIN, CARS, SKINS, PROPERTIES, BUSINESSES, "
-                "OTHER, SECURITY, ESCALATION, ADMIN_NOTIFICATIONS")
-    async def admin_review(self, interaction, section: str = "MAIN"):
+        section="Cars review or Admin notifications")
+    @app_commands.choices(section=[
+        app_commands.Choice(name="🚗 Cars", value="CARS"),
+        app_commands.Choice(
+            name="🔔 Admin Notifications",
+            value="ADMIN_NOTIFICATIONS"),
+    ])
+    async def admin_review(
+            self, interaction,
+            section: app_commands.Choice[str] = None):
+        section = section.value if section else "CARS"
         await safe_defer(interaction, ephemeral=True, thinking=True)
         pool = get_pool()
         admin_guild = await central_admin.get_admin_guild(pool)
