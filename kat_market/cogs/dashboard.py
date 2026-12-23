@@ -255,6 +255,47 @@ class AskAiModal(KATModal, title="🤖 Ask KAT AI"):
             reply[:1900], ephemeral=True)
 
 
+class RulesAnswerView(KATView):
+    def __init__(self, hits):
+        super().__init__(timeout=600)
+        self.hits = hits
+
+    @discord.ui.button(label="View Original Rule",
+                       emoji="📜")
+    async def original(self, interaction, button):
+        text = "\n\n".join(
+            f"**{h['rule_number']}** {h['content']}"
+            + (f" | {h['punishment']}"
+               if h["punishment"] else "")
+            for h in self.hits) or "No rule found."
+        await interaction.response.send_message(
+            text[:1900], ephemeral=True)
+
+    @discord.ui.button(label="Ask Another Question",
+                       emoji="❓")
+    async def another(self, interaction, button):
+        await interaction.response.send_modal(
+            AskRulesModal())
+
+
+class AskRulesModal(KATModal, title="📚 Ask Server Rules"):
+    question = discord.ui.TextInput(
+        label="Your rules question",
+        style=discord.TextStyle.paragraph, max_length=500,
+        placeholder="e.g. Can I rob someone in a Green Zone?")
+
+    async def on_submit(self, interaction):
+        await safe_defer(interaction, ephemeral=True,
+                         thinking=True)
+        from kat_market.services.rules import answer_question
+        answer, hits = await answer_question(
+            get_pool(), guild_id=interaction.guild_id,
+            question=str(self.question.value))
+        await interaction.followup.send(
+            embed=ui.embed("📚 Server Rules", answer[:3900]),
+            view=RulesAnswerView(hits), ephemeral=True)
+
+
 async def my_listings(interaction):
     pool = get_pool()
     cars = await pool.fetch(
@@ -841,6 +882,7 @@ class MainView(KATView):
             "Open → Select → Fill → Preview → Confirm → Done.",
             [("Guide", "📖", guide_view),
              ("Ask KAT AI", "🤖", lambda i: i.response.send_modal(AskAiModal())),
+             ("Ask Server Rules", "📚", lambda i: i.response.send_modal(AskRulesModal())),
              ("Find a Record", "🔍", lambda i: i.response.send_modal(FindModal())),
              ("Apply for Server", "🌐", lambda i: i.response.send_modal(ApplyModal()))])
 

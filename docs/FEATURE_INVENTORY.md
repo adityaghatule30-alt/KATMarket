@@ -303,3 +303,8 @@ IDs saved to partner config, main-server separation.
 ## V67 /market Group Fix (2026-12-23)
 Merged setup/repair/open into existing /market group;
 fixes CommandAlreadyRegistered crash.
+
+## V68 Rules Assistant (2026-12-23)
+Bundled Grand RP rules, guild-scoped chunks, grounded
+answers with rule numbers/punishments, Ask Server Rules
+button, Rules Management in administration.

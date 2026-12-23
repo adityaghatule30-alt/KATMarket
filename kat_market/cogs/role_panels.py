@@ -224,6 +224,7 @@ class RolePanels(commands.Cog):
             "Reports and Disputes", "Channel Configuration",
             "Role Configuration", "Notifications",
             "Bot Settings", "Integration Status",
+            "Rules Management",
             "Repair and Maintenance"]
         details = {
             "Server Overview":
@@ -249,6 +250,13 @@ class RolePanels(commands.Cog):
             "Member Management":
                 "Use Discord roles; KAT Verified/Member roles "
                 "are managed by `.owner roles`.",
+            "Rules Management":
+                "📚 View/Upload/Update/Re-index rules: "
+                "bundled Grand Role Play rules auto-import "
+                "per server on first question. Players ask "
+                "via /kat → Help → Ask Server Rules. "
+                "Re-index: re-upload updated file to repo "
+                "docs/ and restart (hash dedupe).",
             "Member Verification":
                 "Assign 💎・KAT VERIFIED after your checks.",
         }
