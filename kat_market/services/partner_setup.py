@@ -63,6 +63,14 @@ async def activate(pool, *, guild_id, code, actor_id,
                    guild_name=None):
     async with pool.acquire() as conn:
         async with conn.transaction():
+            current = await conn.fetchval(
+                "SELECT status FROM partner_configurations "
+                "WHERE guild_id=$1", str(guild_id))
+            if current == "ACTIVE":
+                raise ValueError(
+                    "✅ This server is already active and "
+                    "online. No activation code needed — "
+                    "use /market setup or /administration.")
             row = await conn.fetchrow(
                 "SELECT * FROM partner_activation_codes WHERE "
                 "code_hash=$1 FOR UPDATE", _hash(code))
@@ -112,7 +120,7 @@ async def activate(pool, *, guild_id, code, actor_id,
                 # alongside guild_id (V63 schema-aware insert).
                 cols = await conn.fetch(
                     "SELECT column_name, data_type, "
-                    "is_nullable, column_default FROM "
+                    "is_nullable, column_default, is_identity ""FROM "
                     "information_schema.columns WHERE "
                     "table_name='partner_servers'")
                 fields = ["guild_id", "setup_by_discord_id"]
@@ -122,7 +130,9 @@ async def activate(pool, *, guild_id, code, actor_id,
                     if name in fields:
                         continue
                     if col["is_nullable"] == "YES" or \
-                            col["column_default"] is not None:
+                            col["column_default"] is not None or \
+                            col.get("is_identity") == "YES" or \
+                            name == "id":
                         continue
                     # Required legacy column: fill sensibly.
                     if name in ("partner_guild_id",):
