@@ -295,3 +295,7 @@ Activation fills any NOT NULL no-default legacy columns
 ## V65 Leave All Servers (2026-12-23)
 /admin leave-all-servers bot-owner only, confirm step,
 data preserved.
+
+## V66 /market setup+repair (2026-12-23)
+Confirmation panel, forum/text channels, duplicate-safe,
+IDs saved to partner config, main-server separation.

@@ -129,6 +129,7 @@ class KATMarket(commands.Bot):
             "kat_market.cogs.creator_panel",
             "kat_market.cogs.partner_owner",
             "kat_market.cogs.role_panels",
+            "kat_market.cogs.market_setup",
             # Staff approval buttons/commands. Loaded after the
             # marketplace cog; re-registers pending review views
             # from Neon in cog_load.
@@ -150,7 +151,7 @@ class KATMarket(commands.Bot):
         if _os.getenv("KAT_FIVE_COMMAND_MODE", "1") != "0":
             _keep = {"kat", "admin", "set", "guide",
                      "administration", "realcash",
-                     "katcontrol", "applyforbot",
+                     "katcontrol", "applyforbot", "market",
                      "activatebot"}
             for _cmd in list(self.tree.get_commands()):
                 if _cmd.name not in _keep:
