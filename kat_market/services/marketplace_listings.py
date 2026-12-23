@@ -125,7 +125,7 @@ async def create_listing_atomic(
                     guild_id, seller_discord_id, category, subcategory,
                     title, asking_price, details, status, expires_at,
                     review_channel_id, public_channel_id
-                ) VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,'PENDING',
+                ) VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,'APPROVED',
                     NOW() + ($8 || ' days')::interval, $9, $10)
                 RETURNING id
                 """,

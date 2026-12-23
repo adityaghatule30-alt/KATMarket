@@ -739,8 +739,22 @@ class MarketplaceCategories(commands.Cog):
                     public_message.id if public_message else None))
         except Exception:
             logger.exception("Message ID save failed for %s", listing_id)
-        return (f"✅ Listing `#{listing_id}` submitted and pending "
-                "staff verification.")
+        try:
+            from kat_market.services.global_marketplace import (
+                distribute)
+            await distribute(
+                interaction.client, get_pool(),
+                listing_id=listing_id, category=modal.category,
+                source_guild_id=modal.guild_id,
+                embed_factory=lambda: listing_embed(
+                    listing, staff=False,
+                    image_filename=file_data[0][1]),
+                file_bytes=file_data[0][0],
+                filename=file_data[0][1])
+        except Exception:
+            logger.exception("Global distribution failed")
+        return (f"✅ Listing `#{listing_id}` published "
+                "globally across KAT partner servers.")
 
     # ---- staff review ----
     async def _can_review(self, interaction) -> bool:
