@@ -78,6 +78,117 @@ class ChannelSelectView(KATView):
                 "Saved." + warning), view=None)
 
 
+SECTIONS = [
+    ("🚗 Cars", "VEHICLE_LISTINGS"),
+    ("👕 Skins", "SKIN_LISTINGS"),
+    ("🏠 Houses", "PROPERTY_LISTINGS"),
+    ("🏢 Businesses", "BUSINESS_LISTINGS"),
+    ("📦 Other Items", "OTHER_LISTINGS"),
+    ("🛟 Support", "SUPPORT_TICKETS"),
+    ("🎉 Events", "EVENTS"),
+    ("📢 Advertisements", "ADVERTISEMENT_PUBLICATION"),
+    ("💎 Donations", "DONATION_ANNOUNCEMENTS"),
+    ("🔐 Security", "SECURITY_REPORTS"),
+    ("📣 Announcements", "ANNOUNCEMENTS"),
+    ("🔔 Notifications", "NOTIFICATIONS"),
+    ("📋 Information", "INFORMATION"),
+    ("📜 Logs", "LOGS"),
+    ("🛒 Buy Requests", "BUY_REQUESTS"),
+    ("✅ Completed Deals", "COMPLETED_DEALS"),
+]
+
+
+class ChannelManagerView(KATView):
+    def __init__(self):
+        super().__init__(timeout=600)
+        select = discord.ui.Select(
+            placeholder="Choose a section to configure",
+            options=[discord.SelectOption(label=label,
+                                          value=key)
+                     for label, key in SECTIONS])
+        select.callback = self._chosen
+        self.add_item(select)
+
+    async def _chosen(self, interaction):
+        await safe_defer(interaction, thinking=False)
+        if not _is_admin(interaction):
+            return await safe_error(
+                interaction, embed=ui.error("Admins only"))
+        key = interaction.data["values"][0]
+        label = next(l for l, k in SECTIONS if k == key)
+        current = (await central_admin.bindings(
+            get_pool(), interaction.guild_id)).get(key)
+        await safe_edit_original(
+            interaction,
+            embed=ui.embed(
+                f"⚙️ {label} channel",
+                f"Current: "
+                f"{f'<#{current}>' if current else 'MISSING'}"
+                "\nPick a channel from this server:"),
+            view=ChannelSelectView(key, label))
+
+    @discord.ui.button(label="Refresh", emoji="🔄", row=1)
+    async def refresh(self, interaction, button):
+        await safe_defer(interaction, thinking=False)
+        await safe_edit_original(
+            interaction, embed=manager_embed(),
+            view=ChannelManagerView())
+
+    @discord.ui.button(label="View All Mappings",
+                       emoji="📋", row=1)
+    async def mappings(self, interaction, button):
+        await safe_defer(interaction, thinking=False)
+        current = await central_admin.bindings(
+            get_pool(), interaction.guild_id)
+        lines = [
+            f"{label}: "
+            f"{f'<#{current[key]}>' if current.get(key) else 'MISSING'}"
+            for label, key in SECTIONS]
+        await safe_edit_original(
+            interaction,
+            embed=ui.embed("📋 Channel Mappings",
+                           "\n".join(lines)),
+            view=ChannelManagerView())
+
+    @discord.ui.button(label="Repair Channels",
+                       emoji="🛠️", row=2)
+    async def repair(self, interaction, button):
+        await safe_defer(interaction, thinking=True)
+        from kat_market.services import market_setup
+        try:
+            result = await market_setup.run_setup(
+                get_pool(), guild=interaction.guild,
+                actor_id=interaction.user.id)
+            text = (f"Created {len(result['created'])}, "
+                    f"reused {len(result['reused'])}, "
+                    f"mappings {result.get('mapped', 0)}.")
+        except Exception as exc:
+            text = f"Repair failed: {exc}"
+        await safe_edit_original(
+            interaction,
+            embed=ui.embed("🛠️ Repair Channels", text),
+            view=ChannelManagerView())
+
+    @discord.ui.button(label="Back to Administration",
+                       emoji="🏠", row=2)
+    async def back(self, interaction, button):
+        await safe_defer(interaction, thinking=False)
+        await safe_edit_original(
+            interaction,
+            embed=ui.embed(
+                "🏠 Administration",
+                "Use `/administration` for the full panel."),
+            view=None)
+
+
+def manager_embed():
+    return ui.embed(
+        "⚙️ KAT CHANNEL MANAGER",
+        "Configure where KAT features and marketplace "
+        "listings appear in your server.\n"
+        "Admin review stays on the main KAT server.")
+
+
 INSTALL_STEPS = [
     "Activation verified", "Server identified",
     "Owner identified", "Creating category",
@@ -218,32 +329,15 @@ class SetConfig(commands.Cog):
             embed=embed)
 
     @group.command(name="channels",
-                   description="Configure a channel for a section")
+                   description="Open KAT Channel Manager")
     @app_commands.guild_only()
-    @app_commands.describe(
-        section="CARS, SKINS, HOUSES, BUSINESSES, OTHER, "
-                "SUPPORT, EVENTS, ADVERTISEMENTS, DONATIONS, "
-                "SECURITY, PARTNER, NOTIFICATIONS")
-    async def channels(self, interaction, section: str):
+    async def channels(self, interaction):
         await safe_defer(interaction, ephemeral=True, thinking=True)
         if not await self._guard(interaction):
             return
-        mapping = {**central_admin.MARKETPLACE_CHANNELS,
-                   **central_admin.COMMUNITY_CHANNELS}
-        key = mapping.get(section.upper())
-        if not key:
-            return await safe_edit_original(interaction, 
-                embed=ui.error(
-                    "Unknown section",
-                    "Choose: " + ", ".join(mapping)))
-        current = (await central_admin.bindings(
-            get_pool(), interaction.guild_id)).get(key)
-        await safe_edit_original(interaction, 
-            embed=ui.embed(
-                f"⚙️ {section.upper()} channel",
-                f"Current: {f'<#{current}>' if current else 'MISSING'}"
-                "\nPick a text channel from this server:"),
-            view=ChannelSelectView(key, section.upper()))
+        await safe_edit_original(
+            interaction, embed=manager_embed(),
+            view=ChannelManagerView())
 
     @group.command(
         name="admin-server",

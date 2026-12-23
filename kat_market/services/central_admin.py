@@ -30,7 +30,11 @@ ALL_CHANNEL_KEYS = tuple(
     set(MARKETPLACE_CHANNELS.values())
     | set(COMMUNITY_CHANNELS.values())
     | set(REVIEW_CHANNELS.values())
-    | {"MARKETPLACE_LISTINGS", "VEHICLE_REVIEW"})
+    | {"MARKETPLACE_LISTINGS", "VEHICLE_REVIEW",
+       "CARS", "SKINS", "HOUSES", "BUSINESSES",
+       "OTHER", "BUY_REQUESTS", "COMPLETED_DEALS",
+       "ANNOUNCEMENTS", "NOTIFICATIONS",
+       "INFORMATION", "SUPPORT", "LOGS"})
 
 
 async def _audit(conn, guild_id, actor, action, details):
