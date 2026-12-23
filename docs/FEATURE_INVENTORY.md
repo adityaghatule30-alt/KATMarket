@@ -270,3 +270,8 @@ filter; Back+Home on subpages only.
 KAT_MAIN_GUILD_ID + KAT_BOT_OWNER_ID env support;
 main guild needs no application/activation; bot owner
 full katcontrol + staff-permission bypass. IDs env-only.
+
+## V60 Central Authorization (2026-12-23)
+services/permissions.py hierarchy; /set, multi-server,
+network checks use it; bot owner bypass; auth diagnostics
+logged (IDs only, no secrets).

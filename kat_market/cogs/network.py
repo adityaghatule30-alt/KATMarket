@@ -23,12 +23,8 @@ CATEGORY_CHANNELS = {
 
 
 def _is_admin(interaction) -> bool:
-    member = interaction.user
-    return bool(interaction.guild
-                and isinstance(member, discord.Member)
-                and (member.guild_permissions.administrator
-                     or member.guild_permissions.manage_guild
-                     or member.id == interaction.guild.owner_id))
+    from kat_market.services.permissions import check_admin
+    return check_admin(interaction, "/network")
 
 
 async def _deny(interaction, message):

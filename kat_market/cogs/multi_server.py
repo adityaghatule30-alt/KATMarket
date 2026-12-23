@@ -14,13 +14,8 @@ from kat_market.utils.interactions import (
 
 
 def _is_admin(interaction: discord.Interaction) -> bool:
-    member = interaction.user
-    return bool(
-        interaction.guild
-        and isinstance(member, discord.Member)
-        and (member.guild_permissions.administrator
-             or member.guild_permissions.manage_guild
-             or member.id == interaction.guild.owner_id))
+    from kat_market.services.permissions import check_admin
+    return check_admin(interaction, "/set-multi")
 
 
 async def _deny(interaction, message):

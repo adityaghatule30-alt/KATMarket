@@ -14,7 +14,8 @@ from kat_market.utils.interactions import (
 
 
 def _is_admin(interaction):
-    return interaction.user.guild_permissions.administrator
+    from kat_market.services.permissions import check_admin
+    return check_admin(interaction, "/set")
 
 
 class ChannelSelectView(KATView):

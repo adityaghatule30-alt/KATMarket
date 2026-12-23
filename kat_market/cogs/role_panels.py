@@ -27,6 +27,10 @@ def _is_server_admin(interaction) -> bool:
 
 
 def _is_kat_admin(interaction) -> bool:
+    from kat_market.services.permissions import (
+        check_admin, is_bot_owner)
+    if is_bot_owner(interaction.user.id):
+        return check_admin(interaction, "/katcontrol")
     if is_global_creator(interaction.user.id):
         return True
     role_id = os.getenv("KAT_ADMIN_ROLE_ID", "").strip()

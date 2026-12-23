@@ -2,8 +2,15 @@
 import asyncio
 import os
 
-os.environ["KAT_MAIN_GUILD_ID"] = "111222333"
-os.environ["KAT_BOT_OWNER_ID"] = "444555666"
+os.environ.setdefault("KAT_MAIN_GUILD_ID", "111222333")
+os.environ.setdefault("KAT_BOT_OWNER_ID", "444555666")
+
+import pytest
+
+@pytest.fixture(autouse=True)
+def _env(monkeypatch):
+    monkeypatch.setenv("KAT_MAIN_GUILD_ID", "111222333")
+    monkeypatch.setenv("KAT_BOT_OWNER_ID", "444555666")
 
 from kat_market.services.access_control import (
     is_global_creator, is_main_guild, main_guild_id)
