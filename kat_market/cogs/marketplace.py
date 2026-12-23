@@ -403,7 +403,23 @@ class VehicleEvidenceModal(KATModal):
             seller_id = str(interaction.user.id)
 
             # Verify this server is registered and currently allowed.
+            # Main server + ACTIVE partners auto-authorise (V72).
+            from kat_market.services.permissions import (
+                is_main_server)
             async with pool.acquire() as connection:
+                partner_status = await connection.fetchval(
+                    "SELECT status FROM partner_configurations "
+                    "WHERE guild_id=$1", guild_id)
+                if is_main_server(guild_id) or \
+                        partner_status == "ACTIVE":
+                    await connection.execute(
+                        "UPDATE connected_servers SET "
+                        "server_status='ACTIVE', updated_at=NOW() "
+                        "WHERE guild_id=$1", guild_id)
+                    await connection.execute(
+                        "UPDATE server_access_control SET "
+                        "access_status='ACTIVE' WHERE guild_id=$1",
+                        guild_id)
                 server = await connection.fetchrow(
                     """
                     SELECT
