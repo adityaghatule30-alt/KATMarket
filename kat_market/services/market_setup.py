@@ -12,18 +12,18 @@ CATEGORY_NAME = "『 🐈 』 KAT MARKET"
 # mapping key -> (channel name, kind)
 CHANNELS = {
     "MARKETPLACE": ("marketplace", "text"),
-    "CARS": ("cars", "forum"),
-    "SKINS": ("skins", "forum"),
-    "HOUSES": ("houses", "forum"),
-    "BUSINESSES": ("businesses", "forum"),
-    "OTHER": ("other", "forum"),
-    "BUY_REQUESTS": ("buy-requests", "forum"),
-    "COMPLETED_DEALS": ("completed-deals", "text"),
-    "ANNOUNCEMENTS": ("kat-announcements", "text"),
-    "NOTIFICATIONS": ("kat-notifications", "text"),
-    "INFORMATION": ("kat-information", "text"),
-    "SUPPORT": ("kat-support", "text"),
-    "LOGS": ("kat-logs", "private"),
+    "CARS": ("🚗・cars", "forum"),
+    "SKINS": ("👕・skins", "forum"),
+    "HOUSES": ("🏠・houses", "forum"),
+    "BUSINESSES": ("🏢・businesses", "forum"),
+    "OTHER": ("📦・other", "forum"),
+    "BUY_REQUESTS": ("🔎・buy-requests", "forum"),
+    "COMPLETED_DEALS": ("✅・completed-deals", "text"),
+    "ANNOUNCEMENTS": ("📢・announcements", "text"),
+    "NOTIFICATIONS": ("🔔・notifications", "text"),
+    "INFORMATION": ("📖・information", "text"),
+    "SUPPORT": ("🎫・support", "text"),
+    "LOGS": ("🔒・logs", "private"),
 }
 # Existing listing service keys, bound to same channels.
 LEGACY_KEYS = {
@@ -41,9 +41,11 @@ READ_ONLY = {"ANNOUNCEMENTS", "NOTIFICATIONS", "INFORMATION",
 
 
 def _find(guild, name):
+    bare = name.split("・")[-1]
+    aliases = {name, bare, "kat-" + bare}
     for channel in guild.channels:
-        if channel.name == name or \
-                channel.name.endswith("・" + name):
+        if channel.name in aliases or \
+                channel.name.endswith("・" + bare):
             return channel
     return None
 
