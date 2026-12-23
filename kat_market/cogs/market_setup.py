@@ -35,12 +35,14 @@ class ConfirmView(discord.ui.View):
                                             str(exc)))
         await safe_respond(
             interaction, embed=ui.success(
-                "KAT Market setup complete 🐈",
+                "🐈 KAT Market Setup Complete!",
                 f"Created: {len(result['created'])} "
                 f"({', '.join(result['created']) or 'none'})\n"
                 f"Reused: {len(result['reused'])}\n"
                 f"Category created: "
                 f"{'yes' if result['category_created'] else 'no (reused)'}\n"
+                f"Mappings configured: {result.get('mapped', 0)}\n"
+                "Listing routing: enabled ✅\n"
                 f"Failures: "
                 f"{', '.join(result['failures']) or 'none'}"))
 

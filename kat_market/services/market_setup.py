@@ -1,25 +1,42 @@
-"""Automatic marketplace section setup (V66).
+"""Automatic marketplace setup + channel routing (V73).
 
 Creates/reuses category + channels, forum where supported,
-saves IDs into partner configuration. Never deletes.
+registers per-guild mappings in server_channel_bindings and
+partner configuration. Never deletes unrelated channels.
 """
 import discord
 
 from kat_market.services import partner_setup
 
 CATEGORY_NAME = "『 🐈 』 KAT MARKET"
-# key -> (name, kind) kind: text | forum
+# mapping key -> (channel name, kind)
 CHANNELS = {
-    "announcements": ("kat-announcements", "text"),
-    "marketplace": ("marketplace", "forum"),
-    "vehicle_market": ("vehicle-market", "forum"),
-    "property_market": ("property-market", "forum"),
-    "item_market": ("item-market", "forum"),
-    "buy_requests": ("buy-requests", "forum"),
-    "notifications": ("kat-notifications", "text"),
-    "support": ("kat-support", "text"),
+    "CARS": ("cars", "forum"),
+    "SKINS": ("skins", "forum"),
+    "HOUSES": ("houses", "forum"),
+    "BUSINESSES": ("businesses", "forum"),
+    "OTHER": ("other", "forum"),
+    "BUY_REQUESTS": ("buy-requests", "forum"),
+    "COMPLETED_DEALS": ("completed-deals", "text"),
+    "ANNOUNCEMENTS": ("kat-announcements", "text"),
+    "NOTIFICATIONS": ("kat-notifications", "text"),
+    "INFORMATION": ("kat-information", "text"),
+    "SUPPORT": ("kat-support", "text"),
+    "LOGS": ("kat-logs", "private"),
 }
-READ_ONLY = {"announcements", "notifications"}
+# Existing listing service keys, bound to same channels.
+LEGACY_KEYS = {
+    "CARS": "VEHICLE_LISTINGS",
+    "SKINS": "SKIN_LISTINGS",
+    "HOUSES": "PROPERTY_LISTINGS",
+    "BUSINESSES": "BUSINESS_LISTINGS",
+    "OTHER": "OTHER_LISTINGS",
+    "ANNOUNCEMENTS": "PARTNER_ANNOUNCEMENTS",
+    "NOTIFICATIONS": "GENERAL_NOTIFICATIONS",
+    "SUPPORT": "SUPPORT_TICKETS",
+}
+READ_ONLY = {"ANNOUNCEMENTS", "NOTIFICATIONS", "INFORMATION",
+             "COMPLETED_DEALS"}
 
 
 def _find(guild, name):
@@ -64,6 +81,12 @@ async def run_setup(pool, *, guild, actor_id):
                 overwrites[guild.default_role] = \
                     discord.PermissionOverwrite(
                         send_messages=False)
+            if kind == "private":
+                overwrites[guild.default_role] = \
+                    discord.PermissionOverwrite(
+                        view_channel=False)
+                overwrites[me] = discord.PermissionOverwrite(
+                    view_channel=True, send_messages=True)
             if kind == "forum" and hasattr(
                     guild, "create_forum"):
                 try:
@@ -86,11 +109,37 @@ async def run_setup(pool, *, guild, actor_id):
         except Exception as exc:
             failures.append(f"{name}: {type(exc).__name__}")
 
+    # Register mappings (per-guild, isolated).
+    mapped = 0
+    try:
+        async with pool.acquire() as conn:
+            for key, channel_id in channels.items():
+                for binding_key in {key, LEGACY_KEYS.get(key)}:
+                    if not binding_key:
+                        continue
+                    await conn.execute(
+                        "INSERT INTO server_channel_bindings "
+                        "(guild_id, channel_key, "
+                        "discord_channel_id, channel_type, "
+                        "is_required, configured_by_discord_id) "
+                        "VALUES ($1,$2,$3,'TEXT',FALSE,$4) "
+                        "ON CONFLICT (guild_id, channel_key) "
+                        "DO UPDATE SET discord_channel_id="
+                        "EXCLUDED.discord_channel_id, "
+                        "configured_by_discord_id="
+                        "EXCLUDED.configured_by_discord_id, "
+                        "updated_at=NOW()",
+                        str(guild.id), binding_key,
+                        str(channel_id), str(actor_id))
+                mapped += 1
+    except Exception as exc:
+        failures.append(f"mappings: {type(exc).__name__}")
+
     config = await partner_setup.get_config(
         pool, guild_id=guild.id) or {}
     merged = dict(partner_setup._as_dict(
         config.get("channels")))
-    merged.update(channels)
+    merged.update({k.lower(): v for k, v in channels.items()})
     merged["category"] = str(category.id)
     try:
         await partner_setup.save_setup(
@@ -98,11 +147,11 @@ async def run_setup(pool, *, guild, actor_id):
             channels=merged)
     except ValueError:
         failures.append(
-            "channel IDs not saved to partner config "
-            "(main server / not activated)")
+            "partner config not saved (main server / "
+            "not activated); channel mappings still saved")
     return {
         "created": created, "reused": reused,
         "failures": failures,
         "category_created": category_created,
-        "channels": channels,
+        "channels": channels, "mapped": mapped,
     }

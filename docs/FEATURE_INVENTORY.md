@@ -308,3 +308,7 @@ fixes CommandAlreadyRegistered crash.
 Bundled Grand RP rules, guild-scoped chunks, grounded
 answers with rule numbers/punishments, Ask Server Rules
 button, Rules Management in administration.
+
+## V73 Market Setup Routing (2026-12-23)
+12 channels, per-guild mappings incl legacy listing keys,
+private kat-logs, duplicate-safe repair.
