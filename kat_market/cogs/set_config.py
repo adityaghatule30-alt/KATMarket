@@ -43,6 +43,16 @@ class ChannelSelectView(KATView):
         # Resolve + verify channel belongs to this guild.
         resolved = interaction.guild.get_channel(int(channel))
         if resolved is None:
+            try:
+                resolved = await interaction.client.fetch_channel(
+                    int(channel))
+            except Exception:
+                resolved = None
+            if resolved is not None and getattr(
+                    resolved, "guild_id", None) != \
+                    interaction.guild_id:
+                resolved = None
+        if resolved is None:
             return await safe_error(
                 interaction, embed=ui.error(
                     "Channel not in this server",
