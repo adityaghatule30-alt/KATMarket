@@ -21,7 +21,7 @@ SESSION_TTL = 900
 
 
 def root_guild_id():
-    raw = os.getenv("KAT_ROOT_GUILD_ID") or os.getenv("GUILD_ID")
+    raw = (os.getenv("KAT_MAIN_GUILD_ID") or os.getenv("KAT_ROOT_GUILD_ID")) or os.getenv("GUILD_ID")
     return int(raw) if raw and raw.isdigit() else None
 
 

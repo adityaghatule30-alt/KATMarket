@@ -12,7 +12,8 @@ from kat_market import ui
 from kat_market.database.connection import get_pool
 from kat_market.services import partner_setup
 from kat_market.services.access_control import (
-    apply_for_server, decide_application, is_global_creator)
+    apply_for_server, decide_application, is_global_creator,
+    is_main_guild, main_guild_id)
 from kat_market.utils.interactions import safe_defer, safe_respond
 
 
@@ -163,8 +164,7 @@ class ReviewView(discord.ui.View):
 
 
 async def _post_application(interaction, app) -> bool:
-    root_id = os.getenv("KAT_ROOT_GUILD_ID",
-                        os.getenv("GUILD_ID", ""))
+    root_id = main_guild_id()
     channel = None
     chan_id = os.getenv("KAT_APPLICATIONS_CHANNEL_ID", "")
     if chan_id.isdigit():
@@ -206,6 +206,8 @@ class RolePanels(commands.Cog):
                     "Server owner / Manage Server only."))
         config = await partner_setup.get_config(
             get_pool(), guild_id=interaction.guild_id)
+        if is_main_guild(interaction.guild_id):
+            config = {"status": "ACTIVE"}
         if not config or config.get("status") != "ACTIVE":
             return await safe_respond(
                 interaction, embed=ui.error(
@@ -221,7 +223,10 @@ class RolePanels(commands.Cog):
             "Repair and Maintenance"]
         details = {
             "Server Overview":
-                f"{interaction.guild.name} • ACTIVE partner",
+                f"{interaction.guild.name} • "
+                + ("MAIN KAT SERVER"
+                   if is_main_guild(interaction.guild_id)
+                   else "ACTIVE partner"),
             "Channel Configuration":
                 "Use `.owner channels` / `.owner channels repair`",
             "Role Configuration":
@@ -367,6 +372,11 @@ class RolePanels(commands.Cog):
         description="Apply to add KAT Market to your server")
     @app_commands.guild_only()
     async def applyforbot(self, interaction):
+        if is_main_guild(interaction.guild_id):
+            return await interaction.response.send_message(
+                "👑 This is the MAIN KAT SERVER — no "
+                "application or activation required.",
+                ephemeral=True)
         if not _is_server_admin(interaction):
             return await interaction.response.send_message(
                 "⛔ Server owner / Manage Server only.",
@@ -379,6 +389,11 @@ class RolePanels(commands.Cog):
     @app_commands.guild_only()
     async def activatebot(self, interaction, code: str):
         await safe_defer(interaction, ephemeral=True)
+        if is_main_guild(interaction.guild_id):
+            return await safe_respond(
+                interaction, embed=ui.success(
+                    "MAIN KAT SERVER 👑",
+                    "No activation required here."))
         if not _is_server_admin(interaction):
             return await safe_respond(
                 interaction, embed=ui.error(

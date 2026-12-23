@@ -265,6 +265,10 @@ async def has_permission(pool, *, guild_id, user_id, role_ids,
         return False
     if is_administrator:
         return True
+    from kat_market.services.access_control import (
+        is_global_creator)
+    if is_global_creator(user_id):
+        return True
     role_id_strings = [str(r) for r in role_ids]
     try:
         async with pool.acquire() as connection:

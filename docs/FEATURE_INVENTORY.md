@@ -265,3 +265,8 @@ Stage 2, config-gated, not live.
 One category select, Sell/Search, Wishlist/My Listings,
 Home rows; catalogue via Cars page; search category
 filter; Back+Home on subpages only.
+
+## V59 Ownership Settings (2026-12-23)
+KAT_MAIN_GUILD_ID + KAT_BOT_OWNER_ID env support;
+main guild needs no application/activation; bot owner
+full katcontrol + staff-permission bypass. IDs env-only.

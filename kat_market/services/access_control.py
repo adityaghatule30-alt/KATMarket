@@ -24,12 +24,28 @@ def normalize_discord_id(value) -> str:
 def global_creator_ids() -> set:
     ids = set()
     for raw in (os.getenv("KAT_GLOBAL_OWNER_IDS", ""),
-                os.getenv("KAT_OWNER_DISCORD_ID", "")):
+                os.getenv("KAT_OWNER_DISCORD_ID", ""),
+                os.getenv("KAT_BOT_OWNER_ID", "")):
         for part in raw.replace(";", ",").split(","):
             normalized = normalize_discord_id(part)
             if normalized:
                 ids.add(normalized)
     return ids
+
+
+def main_guild_id() -> str:
+    for name in ("KAT_MAIN_GUILD_ID", "KAT_ROOT_GUILD_ID",
+                 "GUILD_ID"):
+        value = normalize_discord_id(os.getenv(name, ""))
+        if value:
+            return value
+    return ""
+
+
+def is_main_guild(guild_id) -> bool:
+    main = main_guild_id()
+    return bool(main) and \
+        normalize_discord_id(guild_id) == main
 
 
 def is_global_creator(user_discord_id) -> bool:

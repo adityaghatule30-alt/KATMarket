@@ -19,7 +19,7 @@ def _hash(code):
 
 
 def main_guild_id():
-    raw = (os.getenv("KAT_ROOT_GUILD_ID")
+    raw = ((os.getenv("KAT_MAIN_GUILD_ID") or os.getenv("KAT_ROOT_GUILD_ID"))
            or os.getenv("GUILD_ID") or "").strip()
     return raw or None
 
