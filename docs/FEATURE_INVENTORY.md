@@ -245,3 +245,10 @@ owner role. Confirmations for remove/reset.
 ID normalization (<@id>, quotes), distinct config vs
 unauthorized errors with attempted ID, startup owner-ID
 diagnostic (masked).
+
+## V56 Backblaze B2 Storage (2026-12-23)
+object_storage.py: B2 primary (B2_* env, boto3 S3 API),
+legacy Neon fallback, exists/signed-url (never evidence),
+size+MIME validation, unique keys, no-overwrite,
+migration 0039 stored_files metadata, upload_file().
+Live B2 connectivity NOT tested (no credentials used).
