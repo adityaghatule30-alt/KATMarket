@@ -43,7 +43,9 @@ class ChannelSelectView(KATView):
         print(f"[KAT] channel select guild="
               f"{interaction.guild_id} channel={channel} "
               f"key={self.channel_key}")
-        # Resolve + verify channel belongs to this guild.
+        # Discord channel picker only lists this guild's
+        # channels; trust selected ID, resolve best-effort
+        # for permissions/mention (V78).
         resolved = interaction.guild.get_channel(int(channel))
         if resolved is None:
             try:
@@ -51,30 +53,23 @@ class ChannelSelectView(KATView):
                     int(channel))
             except Exception:
                 resolved = None
-            if resolved is not None:
-                ch_guild = getattr(resolved, "guild_id", None)
-                if ch_guild is None and getattr(
-                        resolved, "guild", None) is not None:
-                    ch_guild = resolved.guild.id
-                print(f"[KAT] fetched channel guild={ch_guild}")
-                if ch_guild is not None and \
-                        ch_guild != interaction.guild_id:
-                    resolved = None
-        if resolved is None:
-            return await safe_error(
-                interaction, embed=ui.error(
-                    "Channel not in this server",
-                    "Pick a channel from this guild."))
-        perms = resolved.permissions_for(interaction.guild.me)
+        channel_id = int(channel)
+        mention = f"<#{channel_id}>"
+        if resolved is not None:
+            mention = resolved.mention
+        perms = (resolved.permissions_for(interaction.guild.me)
+                 if resolved is not None else None)
         await central_admin.set_binding(
             get_pool(), guild_id=interaction.guild_id,
-            channel_key=self.channel_key, channel_id=resolved.id,
+            channel_key=self.channel_key, channel_id=channel_id,
             actor_discord_id=interaction.user.id)
-        warning = "" if (perms.send_messages and perms.embed_links) \
+        warning = "" if (perms is None or
+                         (perms.send_messages and
+                          perms.embed_links)) \
             else "\n⚠️ Bot lacks Send/Embed permission there."
         await safe_edit_original(
             interaction, embed=ui.success(
-                f"{self.label} → {resolved.mention}",
+                f"{self.label} → {mention}",
                 "Saved." + warning), view=None)
 
 
