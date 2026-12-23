@@ -107,10 +107,24 @@ async def activate(pool, *, guild_id, code, actor_id):
                 "SELECT EXISTS (SELECT 1 FROM partner_servers "
                 "WHERE guild_id=$1)", str(guild_id))
             if not exists:
+                # Legacy schema has partner_guild_id NOT NULL
+                # alongside guild_id (V63 schema-aware insert).
+                cols = await conn.fetch(
+                    "SELECT column_name FROM "
+                    "information_schema.columns WHERE "
+                    "table_name='partner_servers'")
+                names = {r["column_name"] for r in cols}
+                fields = ["guild_id", "setup_by_discord_id"]
+                values = [str(guild_id), str(actor_id)]
+                if "partner_guild_id" in names:
+                    fields.append("partner_guild_id")
+                    values.append(str(guild_id))
+                placeholders = ",".join(
+                    f"${i + 1}" for i in range(len(values)))
                 await conn.execute(
-                    "INSERT INTO partner_servers (guild_id, "
-                    "setup_by_discord_id) VALUES ($1,$2)",
-                    str(guild_id), str(actor_id))
+                    "INSERT INTO partner_servers ("
+                    + ",".join(fields) + ") VALUES ("
+                    + placeholders + ")", *values)
             await _log(conn, guild_id, actor_id, "ACTIVATED")
     return True
 

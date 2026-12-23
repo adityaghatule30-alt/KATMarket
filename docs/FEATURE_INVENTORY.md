@@ -284,3 +284,6 @@ safe_error never raises.
 ## V62 Activation Without ON CONFLICT (2026-12-23)
 partner_setup upserts via UPDATE/INSERT; migration 0042
 retries unique indexes. Works on legacy tables.
+
+## V63 Legacy partner_servers Insert (2026-12-23)
+Schema-aware insert fills partner_guild_id when present.
