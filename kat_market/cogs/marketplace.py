@@ -94,7 +94,8 @@ async def resolve_text_channel(
     if channel is None:
         try:
             channel = await guild.fetch_channel(int(channel_id))
-        except discord.NotFound:
+        except (discord.NotFound, discord.Forbidden,
+                discord.HTTPException):
             channel = None
     if channel is None:
         # Stale binding (channel deleted): find by known names.
@@ -109,8 +110,18 @@ async def resolve_text_channel(
                 break
     if channel is None:
         raise ValueError(
-            "Marketplace channel was deleted. An admin must "
-            "run /market repair, then submit again.")
+            "⚠️ Your listing information has been saved, "
+            "but KAT couldn't publish it because the "
+            "marketplace channel is unavailable. Please "
+            "contact a server administrator to run "
+            "/market repair, then retry.")
+    ch_guild = getattr(channel, "guild_id", None)
+    if ch_guild is None and getattr(channel, "guild", None):
+        ch_guild = channel.guild.id
+    if ch_guild is not None and ch_guild != guild.id:
+        raise ValueError(
+            "Configured channel belongs to another server. "
+            "An admin must run /market repair.")
     if not isinstance(channel, (discord.TextChannel,
                                 discord.ForumChannel)):
         raise ValueError(
