@@ -44,11 +44,16 @@ async def issue_activation_code(pool, *, guild_id, application_id,
                 "($1,$2,$3,NOW()+INTERVAL '24 hours',$4)",
                 str(guild_id), application_id, _hash(code),
                 str(bound_user_id) if bound_user_id else None)
-            await conn.execute(
-                "INSERT INTO partner_configurations (guild_id) "
-                "VALUES ($1) ON CONFLICT (guild_id) DO UPDATE "
-                "SET status='PENDING_ACTIVATION', "
-                "updated_at=NOW()", str(guild_id))
+            updated = await conn.execute(
+                "UPDATE partner_configurations SET "
+                "status='PENDING_ACTIVATION', updated_at=NOW() "
+                "WHERE guild_id=$1", str(guild_id))
+            if updated.endswith(" 0"):
+                await conn.execute(
+                    "INSERT INTO partner_configurations "
+                    "(guild_id, status) VALUES "
+                    "($1,'PENDING_ACTIVATION')",
+                    str(guild_id))
             await _log(conn, guild_id, actor_id, "CODE_ISSUED",
                        {"application_id": application_id})
     return code
@@ -83,19 +88,29 @@ async def activate(pool, *, guild_id, code, actor_id):
                 "UPDATE partner_activation_codes SET "
                 "used_at=NOW(), used_by_discord_id=$2 "
                 "WHERE id=$1", row["id"], str(actor_id))
-            await conn.execute(
-                "INSERT INTO partner_configurations (guild_id, "
-                "status, activated_at, activated_by_discord_id) "
-                "VALUES ($1,'ACTIVE',NOW(),$2) "
-                "ON CONFLICT (guild_id) DO UPDATE SET "
+            # No ON CONFLICT: legacy production tables may
+            # lack a unique constraint on guild_id (V62).
+            updated = await conn.execute(
+                "UPDATE partner_configurations SET "
                 "status='ACTIVE', activated_at=NOW(), "
-                "activated_by_discord_id=$2, updated_at=NOW()",
+                "activated_by_discord_id=$2, updated_at=NOW() "
+                "WHERE guild_id=$1",
                 str(guild_id), str(actor_id))
-            await conn.execute(
-                "INSERT INTO partner_servers (guild_id, "
-                "setup_by_discord_id) VALUES ($1,$2) "
-                "ON CONFLICT (guild_id) DO NOTHING",
-                str(guild_id), str(actor_id))
+            if updated.endswith(" 0"):
+                await conn.execute(
+                    "INSERT INTO partner_configurations "
+                    "(guild_id, status, activated_at, "
+                    "activated_by_discord_id) VALUES "
+                    "($1,'ACTIVE',NOW(),$2)",
+                    str(guild_id), str(actor_id))
+            exists = await conn.fetchval(
+                "SELECT EXISTS (SELECT 1 FROM partner_servers "
+                "WHERE guild_id=$1)", str(guild_id))
+            if not exists:
+                await conn.execute(
+                    "INSERT INTO partner_servers (guild_id, "
+                    "setup_by_discord_id) VALUES ($1,$2)",
+                    str(guild_id), str(actor_id))
             await _log(conn, guild_id, actor_id, "ACTIVATED")
     return True
 
