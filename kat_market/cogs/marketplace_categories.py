@@ -587,8 +587,24 @@ class MarketplaceCategories(commands.Cog):
                 return None
             channel = guild.get_channel(int(channel_id))
             return channel if isinstance(
-                channel, discord.TextChannel) else None
-        return resolve(review_id), resolve(public_id)
+                channel, (discord.TextChannel,
+                          discord.ForumChannel)) else None
+        review = resolve(review_id)
+        public = resolve(public_id)
+        if public is None:
+            for wanted in ("cars", "marketplace",
+                           "vehicle-market"):
+                for candidate in guild.channels:
+                    if candidate.name == wanted or \
+                            candidate.name.endswith(
+                                "・" + wanted):
+                        public = candidate
+                        break
+                if public is not None:
+                    break
+        if review is None:
+            review = public
+        return review, public
 
     async def submit_listing(self, interaction, modal: UploadModal):
         from kat_market.cogs.marketplace import read_uploaded_image
@@ -600,7 +616,7 @@ class MarketplaceCategories(commands.Cog):
             interaction.guild)
         if review_channel is None or public_channel is None:
             return ("⚠️ Marketplace channels are not configured. "
-                    "An administrator must run /market_setup first.")
+                    "An administrator must run /market setup first.")
         uploads = []
         for f in modal.main_upload.values or []:
             uploads.append((f, "LISTING_SCREENSHOT", True))
@@ -675,7 +691,8 @@ class MarketplaceCategories(commands.Cog):
         ]
         review_message = public_message = None
         try:
-            review_message = await review_channel.send(
+            from kat_market.cogs.marketplace import send_to_channel
+            review_message = await send_to_channel(review_channel,
                 content=f"Staff review — listing **#{listing_id}**",
                 embed=listing_embed(
                     listing, staff=True,
@@ -683,7 +700,7 @@ class MarketplaceCategories(commands.Cog):
                 files=review_files, view=ReviewView(listing_id),
                 allowed_mentions=discord.AllowedMentions.none())
             if len(file_data) > 10:
-                await review_channel.send(
+                await send_to_channel(review_channel,
                     f"Private evidence (continued) for #{listing_id}:",
                     files=[
                         discord.File(BytesIO(data), filename=name)
@@ -692,7 +709,7 @@ class MarketplaceCategories(commands.Cog):
         except discord.HTTPException:
             logger.exception("Review post failed for %s", listing_id)
         try:
-            public_message = await public_channel.send(
+            public_message = await send_to_channel(public_channel,
                 content=f"New listing — **#{listing_id}**",
                 embed=listing_embed(
                     listing, image_filename=file_data[0][1]),
