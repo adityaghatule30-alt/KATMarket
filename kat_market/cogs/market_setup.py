@@ -52,70 +52,50 @@ class ConfirmView(discord.ui.View):
             view=None)
 
 
-class MarketSetup(commands.Cog):
-    def __init__(self, bot):
-        self.bot = bot
-
-    market = app_commands.Group(
-        name="market", description="KAT Market server setup.")
-
-    async def _guard(self, interaction) -> bool:
-        if not check_admin(interaction, "/market"):
-            await safe_respond(
-                interaction, embed=ui.error(
-                    "No access",
-                    "Server owner / Manage Server / partner "
-                    "admins only."))
-            return False
-        if is_main_server(interaction.guild_id):
-            if is_bot_owner(interaction.user.id):
-                return True
-            await safe_respond(
-                interaction, embed=ui.error(
-                    "Main server",
-                    "Main KAT server setup is bot-owner only; "
-                    "it is not treated as a partner server."))
-            return False
-        config = await partner_setup.get_config(
-            get_pool(), guild_id=interaction.guild_id)
-        if not config or config.get("status") != "ACTIVE":
-            await safe_respond(
-                interaction, embed=ui.error(
-                    "Not activated",
-                    "Server must be an approved, activated "
-                    "KAT partner first: `/applyforbot` → "
-                    "`/activatebot`."))
-            return False
-        return True
-
-    async def _panel(self, interaction):
-        await safe_defer(interaction, ephemeral=True)
-        if not await self._guard(interaction):
-            return
+async def _guard(interaction) -> bool:
+    if not check_admin(interaction, "/market"):
         await safe_respond(
-            interaction,
-            embed=ui.embed(
-                "KAT Market Server Setup",
-                "KAT will create and configure its "
-                "marketplace section in your server.\n"
-                "Existing channels are reused, nothing is "
-                "deleted."),
-            view=ConfirmView(interaction.user.id))
+            interaction, embed=ui.error(
+                "No access",
+                "Server owner / Manage Server / partner "
+                "admins only."))
+        return False
+    if is_main_server(interaction.guild_id):
+        if is_bot_owner(interaction.user.id):
+            return True
+        await safe_respond(
+            interaction, embed=ui.error(
+                "Main server",
+                "Main KAT server setup is bot-owner only; "
+                "it is not treated as a partner server."))
+        return False
+    config = await partner_setup.get_config(
+        get_pool(), guild_id=interaction.guild_id)
+    if not config or config.get("status") != "ACTIVE":
+        await safe_respond(
+            interaction, embed=ui.error(
+                "Not activated",
+                "Server must be an approved, activated "
+                "KAT partner first: `/applyforbot` → "
+                "`/activatebot`."))
+        return False
+    return True
 
-    @market.command(
-        name="setup",
-        description="Auto-create KAT Market channels.")
-    @app_commands.guild_only()
-    async def setup_cmd(self, interaction):
-        await self._panel(interaction)
 
-    @market.command(
-        name="repair",
-        description="Recreate missing KAT Market channels.")
-    @app_commands.guild_only()
-    async def repair_cmd(self, interaction):
-        await self._panel(interaction)
+async def show_setup_panel(interaction):
+    await safe_defer(interaction, ephemeral=True)
+    if not await _guard(interaction):
+        return
+    await safe_respond(
+        interaction,
+        embed=ui.embed(
+            "KAT Market Server Setup",
+            "KAT will create and configure its "
+            "marketplace section in your server.\n"
+            "Existing channels are reused, nothing is "
+            "deleted."),
+        view=ConfirmView(interaction.user.id))
 
 
 async def setup(bot):
-    await bot.add_cog(MarketSetup(bot))
+    pass  # commands live in marketplace cog /market group

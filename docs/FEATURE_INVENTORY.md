@@ -299,3 +299,7 @@ data preserved.
 ## V66 /market setup+repair (2026-12-23)
 Confirmation panel, forum/text channels, duplicate-safe,
 IDs saved to partner config, main-server separation.
+
+## V67 /market Group Fix (2026-12-23)
+Merged setup/repair/open into existing /market group;
+fixes CommandAlreadyRegistered crash.

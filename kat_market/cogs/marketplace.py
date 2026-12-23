@@ -1028,12 +1028,15 @@ class Marketplace(commands.Cog):
     # /market
     # --------------------------------------------------------
 
-    @app_commands.command(
-        name="market",
+    market = app_commands.Group(
+        name="market", description="KAT Market.")
+
+    @market.command(
+        name="open",
         description="Open KAT Market.",
     )
     @app_commands.guild_only()
-    async def market(
+    async def market_open(
         self,
         interaction: discord.Interaction,
     ):
@@ -1256,6 +1259,25 @@ class Marketplace(commands.Cog):
                 "Please check the bot permissions and try again.",
                 ephemeral=True,
             )
+
+
+    @market.command(
+        name="setup",
+        description="Auto-create KAT Market channels.")
+    @app_commands.guild_only()
+    async def market_setup_cmd(self, interaction):
+        from kat_market.cogs.market_setup import (
+            show_setup_panel)
+        await show_setup_panel(interaction)
+
+    @market.command(
+        name="repair",
+        description="Recreate missing KAT Market channels.")
+    @app_commands.guild_only()
+    async def market_repair_cmd(self, interaction):
+        from kat_market.cogs.market_setup import (
+            show_setup_panel)
+        await show_setup_panel(interaction)
 
 
 async def setup(bot: commands.Bot):
