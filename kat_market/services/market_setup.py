@@ -85,8 +85,13 @@ async def run_setup(pool, *, guild, actor_id):
                 overwrites[guild.default_role] = \
                     discord.PermissionOverwrite(
                         view_channel=False)
-                overwrites[me] = discord.PermissionOverwrite(
-                    view_channel=True, send_messages=True)
+                try:
+                    overwrites[me] = \
+                        discord.PermissionOverwrite(
+                            view_channel=True,
+                            send_messages=True)
+                except TypeError:
+                    pass
             if kind == "forum" and hasattr(
                     guild, "create_forum"):
                 try:
