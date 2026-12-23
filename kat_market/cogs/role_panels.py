@@ -406,7 +406,8 @@ class RolePanels(commands.Cog):
         try:
             await partner_setup.activate(
                 get_pool(), guild_id=interaction.guild_id,
-                code=code.strip(), actor_id=interaction.user.id)
+                code=code.strip(), actor_id=interaction.user.id,
+                guild_name=interaction.guild.name)
         except ValueError as exc:
             return await safe_respond(
                 interaction, embed=ui.error("Activation failed",

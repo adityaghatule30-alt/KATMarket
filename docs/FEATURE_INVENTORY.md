@@ -287,3 +287,7 @@ retries unique indexes. Works on legacy tables.
 
 ## V63 Legacy partner_servers Insert (2026-12-23)
 Schema-aware insert fills partner_guild_id when present.
+
+## V64 Legacy Required Columns (2026-12-23)
+Activation fills any NOT NULL no-default legacy columns
+(display_name from guild name, IDs, typed defaults).

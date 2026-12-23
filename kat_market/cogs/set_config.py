@@ -356,7 +356,8 @@ class SetConfig(commands.Cog):
         try:
             await partner_setup.activate(
                 get_pool(), guild_id=interaction.guild_id,
-                code=code, actor_id=interaction.user.id)
+                code=code, actor_id=interaction.user.id,
+                guild_name=interaction.guild.name)
         except ValueError as exc:
             return await safe_edit_original(
                 interaction,

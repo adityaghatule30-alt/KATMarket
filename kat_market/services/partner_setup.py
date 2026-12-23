@@ -59,7 +59,8 @@ async def issue_activation_code(pool, *, guild_id, application_id,
     return code
 
 
-async def activate(pool, *, guild_id, code, actor_id):
+async def activate(pool, *, guild_id, code, actor_id,
+                   guild_name=None):
     async with pool.acquire() as conn:
         async with conn.transaction():
             row = await conn.fetchrow(
@@ -110,15 +111,40 @@ async def activate(pool, *, guild_id, code, actor_id):
                 # Legacy schema has partner_guild_id NOT NULL
                 # alongside guild_id (V63 schema-aware insert).
                 cols = await conn.fetch(
-                    "SELECT column_name FROM "
+                    "SELECT column_name, data_type, "
+                    "is_nullable, column_default FROM "
                     "information_schema.columns WHERE "
                     "table_name='partner_servers'")
-                names = {r["column_name"] for r in cols}
                 fields = ["guild_id", "setup_by_discord_id"]
                 values = [str(guild_id), str(actor_id)]
-                if "partner_guild_id" in names:
-                    fields.append("partner_guild_id")
-                    values.append(str(guild_id))
+                for col in cols:
+                    name = col["column_name"]
+                    if name in fields:
+                        continue
+                    if col["is_nullable"] == "YES" or \
+                            col["column_default"] is not None:
+                        continue
+                    # Required legacy column: fill sensibly.
+                    if name in ("partner_guild_id",):
+                        value = str(guild_id)
+                    elif name in ("display_name", "name",
+                                  "server_name", "title"):
+                        value = guild_name or "Partner Server"
+                    elif name.endswith("_id"):
+                        value = str(actor_id)
+                    elif col["data_type"] == "boolean":
+                        value = False
+                    elif col["data_type"] in (
+                            "integer", "bigint", "smallint",
+                            "numeric", "double precision"):
+                        value = 0
+                    elif "timestamp" in col["data_type"] or \
+                            col["data_type"] == "date":
+                        continue  # DB defaults expected
+                    else:
+                        value = ""
+                    fields.append(name)
+                    values.append(value)
                 placeholders = ",".join(
                     f"${i + 1}" for i in range(len(values)))
                 await conn.execute(
