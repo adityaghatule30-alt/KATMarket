@@ -654,7 +654,10 @@ class MarketplaceCategories(commands.Cog):
                 key = (f"market/{modal.category.lower()}/"
                        f"{modal.guild_id}/{submission_key}/"
                        f"{index}.{extension}")
-                await upload_object(key, data, content_type)
+                try:
+                    await upload_object(key, data, content_type)
+                except Exception:
+                    pass  # storage optional; Discord file publishes
                 uploaded_keys.append(key)
                 images.append({
                     "image_type": image_type,
