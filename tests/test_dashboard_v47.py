@@ -43,9 +43,16 @@ class DashboardV47Tests(unittest.IsolatedAsyncioTestCase):
             captured[title] = [label for label, _e, _h in buttons]
 
         view._section = capture
-        await view.marketplace.callback(MagicMock())
         await view.help_section.callback(MagicMock())
-        self.assertIn("Catalogue", captured["🛒 Marketplace"])
+        from kat_market.cogs.dashboard import (
+            MarketplaceBackView, MarketplaceView)
+        labels = [c.label for c in MarketplaceView().children
+                  if hasattr(c, "label")]
+        self.assertIn("Sell an Item", labels)
+        # Catalogue reachable via Cars category page (V58)
+        back_labels = [c.label for c in MarketplaceBackView(
+            show_catalogue=True).children]
+        self.assertIn("Vehicle Catalogue", back_labels)
         self.assertIn("Ask KAT AI", captured["📚 Help"])
 
     def test_middleman_view_buttons(self):
