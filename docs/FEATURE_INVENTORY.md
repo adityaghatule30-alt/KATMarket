@@ -260,3 +260,8 @@ activation codes bound to user+guild, migration 0040
 news/vehicles/AI tables, intelligence review core.
 Collectors, Cloudflare AI calls, visual search inference:
 Stage 2, config-gated, not live.
+
+## V58 Marketplace Redesign (2026-12-23)
+One category select, Sell/Search, Wishlist/My Listings,
+Home rows; catalogue via Cars page; search category
+filter; Back+Home on subpages only.

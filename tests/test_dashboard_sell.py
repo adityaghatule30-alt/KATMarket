@@ -6,7 +6,8 @@ member entry point. Sell reuses the existing MarketView panels.
 import unittest
 from unittest.mock import AsyncMock, MagicMock
 
-from kat_market.cogs.dashboard import MainView, sell_menu
+from kat_market.cogs.dashboard import (
+    MainView, MarketplaceView, sell_menu)
 from kat_market.cogs.marketplace import MarketView
 
 
@@ -25,16 +26,9 @@ class DashboardSellTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn(expected, labels)
 
     async def test_marketplace_section_includes_sell_button(self):
-        view = MainView()
-        captured = {}
-
-        async def capture(interaction, title, description, buttons):
-            captured["buttons"] = buttons
-
-        view._section = capture
-        await view.marketplace.callback(MagicMock())
-        labels = [label for label, _emoji, _handler
-                  in captured["buttons"]]
+        labels = [item.label for item in
+                  MarketplaceView().children
+                  if hasattr(item, "label")]
         self.assertIn("Sell an Item", labels)
 
 

@@ -70,6 +70,100 @@ class SectionView(BackView):
             self.add_item(btn)
 
 
+MARKET_CATEGORIES = [
+    ("CAR", "Cars", "🚗"),
+    ("SKIN", "Skins", "👕"),
+    ("PROPERTY", "Houses", "🏠"),
+    ("BUSINESS", "Businesses", "🏢"),
+    ("OTHER", "Other Items", "📦"),
+]
+
+
+def marketplace_embed():
+    result = ui.embed(
+        "🛒 Marketplace",
+        "Browse vehicles, skins, properties and other "
+        "items, or manage your own listings.")
+    result.set_footer(
+        text="🐈 KAT Market • Premium Gaming Marketplace")
+    return result
+
+
+class MarketplaceBackView(KATView):
+    """Subpage nav: Back to marketplace + Home (V58)."""
+
+    def __init__(self, show_catalogue=False):
+        super().__init__(timeout=600)
+        if show_catalogue:
+            btn = discord.ui.Button(
+                label="Vehicle Catalogue", emoji="🚗", row=0)
+
+            async def _cat(interaction):
+                await catalogue_menu(interaction)
+            btn.callback = _cat
+            self.add_item(btn)
+
+    @discord.ui.button(label="Back", emoji="⬅️", row=1)
+    async def back(self, interaction, button):
+        await interaction.response.edit_message(
+            embed=marketplace_embed(), view=MarketplaceView())
+
+    @discord.ui.button(label="Home", emoji="🏠", row=1)
+    async def home(self, interaction, button):
+        await interaction.response.edit_message(
+            embed=main_embed(interaction.user), view=MainView())
+
+
+class CategorySelect(discord.ui.Select):
+    def __init__(self):
+        super().__init__(
+            placeholder="Choose a marketplace category",
+            min_values=1, max_values=1, row=0,
+            options=[
+                discord.SelectOption(
+                    label=label, value=code, emoji=emoji)
+                for code, label, emoji in MARKET_CATEGORIES])
+
+    async def callback(self, interaction):
+        code = self.values[0]
+        label = next(
+            label for c, label, _ in MARKET_CATEGORIES
+            if c == code)
+        await browse_category(interaction, code, label)
+
+
+class MarketplaceView(KATView):
+    """Clean marketplace screen (V58): one select + rows."""
+
+    def __init__(self):
+        super().__init__(timeout=600)
+        self.add_item(CategorySelect())
+
+    @discord.ui.button(label="Sell an Item", emoji="💰",
+                       style=discord.ButtonStyle.success,
+                       row=1)
+    async def sell(self, interaction, button):
+        await sell_menu(interaction)
+
+    @discord.ui.button(label="Search", emoji="🔎", row=1)
+    async def search(self, interaction, button):
+        await interaction.response.send_modal(SearchModal())
+
+    @discord.ui.button(label="Wishlist", emoji="❤️", row=2)
+    async def wishlist_btn(self, interaction, button):
+        await wishlist(interaction)
+
+    @discord.ui.button(label="My Listings", emoji="📋",
+                       row=2)
+    async def my_listings_btn(self, interaction, button):
+        await my_listings(interaction)
+
+    @discord.ui.button(label="Home", emoji="🏠", row=3)
+    async def home(self, interaction, button):
+        await interaction.response.edit_message(
+            embed=main_embed(interaction.user), view=MainView())
+
+
 async def show(interaction, title, body, view=None):
     await safe_defer(interaction, ephemeral=False, thinking=False)
     await safe_edit_original(
@@ -101,9 +195,12 @@ async def browse_category(interaction, category, label):
         f"**#{r['id']} {r['title']}** — {_money(r['asking_price'])}"
         f" • seller <@{r['seller_discord_id']}>"
         for r in rows]
-    await show(interaction, f"🛒 {label}",
-               "\n".join(lines) or
-               "No approved listings yet. Be the first seller!")
+    await show(
+        interaction, f"🛒 {label}",
+        "\n".join(lines) or
+        "No approved listings yet. Be the first seller!",
+        view=MarketplaceBackView(
+            show_catalogue=(category == "CAR")))
 
 
 async def sell_menu(interaction):
@@ -177,7 +274,8 @@ async def my_listings(interaction):
               f" — {_money(r['asking_price'])} • {r['status']}"
               for r in others]
     await show(interaction, "📋 My Listings",
-               "\n".join(lines) or "You have no listings yet.")
+               "\n".join(lines) or "You have no listings yet.",
+               view=MarketplaceBackView())
 
 
 async def wishlist(interaction):
@@ -194,32 +292,59 @@ async def wishlist(interaction):
     await show(interaction, "❤️ Wishlist",
                "\n".join(lines) or
                "Wishlist is empty. Search the catalogue and "
-               "add a vehicle you want.")
+               "add a vehicle you want.",
+               view=MarketplaceBackView())
 
 
 class SearchModal(KATModal, title="🔍 Search KAT Market"):
     query = discord.ui.TextInput(
         label="What are you looking for?",
         placeholder="e.g. BMW", max_length=80)
+    category = discord.ui.TextInput(
+        label="Category (optional)",
+        placeholder="Cars / Skins / Houses / Businesses / Other",
+        required=False, max_length=20)
 
     async def on_submit(self, interaction):
         q = str(self.query.value).strip()
+        cat_raw = str(self.category.value or "").strip().lower()
+        cat_map = {"cars": "CAR", "car": "CAR",
+                   "skins": "SKIN", "skin": "SKIN",
+                   "houses": "PROPERTY", "house": "PROPERTY",
+                   "businesses": "BUSINESS",
+                   "business": "BUSINESS", "other": "OTHER"}
+        cat = cat_map.get(cat_raw)
         pool = get_pool()
-        cars = await pool.fetch(
-            "SELECT id, car_name AS title, asking_price FROM "
-            "vehicle_listings WHERE guild_id=$1 "
-            "AND status='APPROVED' AND car_name ILIKE $2 "
-            "LIMIT 10", str(interaction.guild_id), f"%{q}%")
-        others = await pool.fetch(
-            "SELECT id, title, asking_price FROM "
-            "marketplace_listings WHERE guild_id=$1 "
-            "AND status='APPROVED' AND title ILIKE $2 LIMIT 10",
-            str(interaction.guild_id), f"%{q}%")
+        cars = []
+        if cat in (None, "CAR"):
+            cars = await pool.fetch(
+                "SELECT id, car_name AS title, asking_price "
+                "FROM vehicle_listings WHERE guild_id=$1 "
+                "AND status='APPROVED' AND car_name ILIKE $2 "
+                "LIMIT 10", str(interaction.guild_id),
+                f"%{q}%")
+        others = []
+        if cat != "CAR":
+            if cat:
+                others = await pool.fetch(
+                    "SELECT id, title, asking_price FROM "
+                    "marketplace_listings WHERE guild_id=$1 "
+                    "AND category=$3 AND status='APPROVED' "
+                    "AND title ILIKE $2 LIMIT 10",
+                    str(interaction.guild_id), f"%{q}%", cat)
+            else:
+                others = await pool.fetch(
+                    "SELECT id, title, asking_price FROM "
+                    "marketplace_listings WHERE guild_id=$1 "
+                    "AND status='APPROVED' AND title ILIKE $2 "
+                    "LIMIT 10", str(interaction.guild_id),
+                    f"%{q}%")
         lines = [f"**#{r['id']} {r['title']}** — "
                  f"{_money(r['asking_price'])}"
                  for r in list(cars) + list(others)]
-        await show(interaction, f"🔍 Results for “{q}”",
-                   "\n".join(lines) or "No matches found.")
+        await show(interaction, f"🔎 Results for “{q}”",
+                   "\n".join(lines) or "No matches found.",
+                   view=MarketplaceBackView())
 
 
 async def profile_card(interaction):
@@ -593,20 +718,9 @@ class MainView(KATView):
     @discord.ui.button(label="Marketplace", emoji="🛒",
                        style=discord.ButtonStyle.primary, row=0)
     async def marketplace(self, interaction, button):
-        await self._section(
-            interaction, "🛒 Marketplace",
-            "Choose a category. Selling is guided step-by-step; "
-            "licence evidence stays private.",
-            [("Sell an Item", "💰", sell_menu),
-             ("Cars", "🚗", lambda i: browse_category(i, "CAR", "Cars")),
-             ("Skins", "👕", lambda i: browse_category(i, "SKIN", "Skins")),
-             ("Houses", "🏠", lambda i: browse_category(i, "PROPERTY", "Houses & Apartments")),
-             ("Businesses", "🏬", lambda i: browse_category(i, "BUSINESS", "Businesses")),
-             ("Other Items", "📦", lambda i: browse_category(i, "OTHER", "Other Items")),
-             ("Search", "🔍", lambda i: i.response.send_modal(SearchModal())),
-             ("Wishlist", "❤️", wishlist),
-             ("Catalogue", "🚗", catalogue_menu),
-             ("My Listings", "📋", my_listings)])
+        await safe_edit_message(
+            interaction, embed=marketplace_embed(),
+            view=MarketplaceView())
 
     @discord.ui.button(label="My Profile", emoji="👤", row=0)
     async def profile(self, interaction, button):
