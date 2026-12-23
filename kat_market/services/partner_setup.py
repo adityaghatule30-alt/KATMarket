@@ -27,7 +27,7 @@ async def _log(conn, guild_id, actor_id, action, details=None):
 
 
 async def issue_activation_code(pool, *, guild_id, application_id,
-                                actor_id):
+                                actor_id, bound_user_id=None):
     """Return plaintext code once; only its hash is stored."""
     code = "KAT-" + "-".join(
         secrets.token_hex(2).upper() for _ in range(3))
@@ -39,9 +39,11 @@ async def issue_activation_code(pool, *, guild_id, application_id,
                 "IS NULL", str(guild_id))
             await conn.execute(
                 "INSERT INTO partner_activation_codes (guild_id, "
-                "application_id, code_hash, expires_at) VALUES "
-                "($1,$2,$3,NOW()+INTERVAL '24 hours')",
-                str(guild_id), application_id, _hash(code))
+                "application_id, code_hash, expires_at, "
+                "bound_user_discord_id) VALUES "
+                "($1,$2,$3,NOW()+INTERVAL '24 hours',$4)",
+                str(guild_id), application_id, _hash(code),
+                str(bound_user_id) if bound_user_id else None)
             await conn.execute(
                 "INSERT INTO partner_configurations (guild_id) "
                 "VALUES ($1) ON CONFLICT (guild_id) DO UPDATE "
@@ -63,6 +65,11 @@ async def activate(pool, *, guild_id, code, actor_id):
             if row["guild_id"] != str(guild_id):
                 raise ValueError(
                     "This code is bound to a different server.")
+            bound = row.get("bound_user_discord_id") \
+                if hasattr(row, "get") else None
+            if bound and str(bound) != str(actor_id):
+                raise ValueError(
+                    "This code is bound to a different user.")
             if row["used_at"] is not None:
                 raise ValueError("This code was already used.")
             expired = await conn.fetchval(

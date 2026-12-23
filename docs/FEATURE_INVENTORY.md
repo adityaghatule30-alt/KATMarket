@@ -252,3 +252,11 @@ legacy Neon fallback, exists/signed-url (never evidence),
 size+MIME validation, unique keys, no-overwrite,
 migration 0039 stored_files metadata, upload_file().
 Live B2 connectivity NOT tested (no credentials used).
+
+## V57 Ecosystem Stage 1 (2026-12-23)
+Role panels /administration /realcash /katcontrol,
+/applyforbot modal + review buttons, /activatebot,
+activation codes bound to user+guild, migration 0040
+news/vehicles/AI tables, intelligence review core.
+Collectors, Cloudflare AI calls, visual search inference:
+Stage 2, config-gated, not live.
