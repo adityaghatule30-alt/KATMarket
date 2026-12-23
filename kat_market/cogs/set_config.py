@@ -40,6 +40,9 @@ class ChannelSelectView(KATView):
             return await safe_error(
                 interaction, embed=ui.error("Admins only"))
         channel = interaction.data["values"][0]
+        print(f"[KAT] channel select guild="
+              f"{interaction.guild_id} channel={channel} "
+              f"key={self.channel_key}")
         # Resolve + verify channel belongs to this guild.
         resolved = interaction.guild.get_channel(int(channel))
         if resolved is None:
@@ -48,10 +51,15 @@ class ChannelSelectView(KATView):
                     int(channel))
             except Exception:
                 resolved = None
-            if resolved is not None and getattr(
-                    resolved, "guild_id", None) != \
-                    interaction.guild_id:
-                resolved = None
+            if resolved is not None:
+                ch_guild = getattr(resolved, "guild_id", None)
+                if ch_guild is None and getattr(
+                        resolved, "guild", None) is not None:
+                    ch_guild = resolved.guild.id
+                print(f"[KAT] fetched channel guild={ch_guild}")
+                if ch_guild is not None and \
+                        ch_guild != interaction.guild_id:
+                    resolved = None
         if resolved is None:
             return await safe_error(
                 interaction, embed=ui.error(
