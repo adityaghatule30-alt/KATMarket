@@ -79,7 +79,7 @@ class DashboardV47Tests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             sorted(names),
             ["approve-application", "leave-all-servers",
-             "redeem", "revoke"])
+             "redeem", "reset-applications", "revoke"])
 
     def test_parse_user_id(self):
         self.assertEqual(parse_user_id("<@123>"), 123)
