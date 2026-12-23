@@ -51,3 +51,23 @@ def test_hierarchy_helpers():
     inter = fake(777, 555, admin=True)
     assert has_partner_admin_permission(777, 555, inter)
     assert not has_partner_admin_permission(777, 666, inter)
+
+
+def test_safe_edit_original_keyword_content():
+    import asyncio
+    from unittest.mock import AsyncMock, MagicMock
+    from kat_market.utils.interactions import (
+        safe_edit_original, safe_error)
+    interaction = MagicMock()
+    interaction.id = 424242001
+    interaction.edit_original_response = AsyncMock()
+    asyncio.run(safe_edit_original(interaction, "hello"))
+    interaction.edit_original_response.assert_awaited_once_with(
+        content="hello")
+    # safe_error never raises even if respond explodes
+    bad = MagicMock()
+    bad.id = 424242002
+    bad.response.is_done.return_value = True
+    bad.edit_original_response = AsyncMock(
+        side_effect=RuntimeError("boom"))
+    assert asyncio.run(safe_error(bad, "oops")) is False

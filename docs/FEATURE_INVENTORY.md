@@ -275,3 +275,8 @@ full katcontrol + staff-permission bypass. IDs env-only.
 services/permissions.py hierarchy; /set, multi-server,
 network checks use it; bot owner bypass; auth diagnostics
 logged (IDs only, no secrets).
+
+## V61 Activation + Interaction Fixes (2026-12-23)
+Migration 0041 dedupes partner tables + unique guild
+indexes; edit_original_response keyword content;
+safe_error never raises.

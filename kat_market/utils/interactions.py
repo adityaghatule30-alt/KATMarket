@@ -167,13 +167,23 @@ async def _guarded(interaction, name, coro_factory):
         raise
 
 
+def _content_kwargs(args, kwargs):
+    """discord.py edit methods are keyword-only for content."""
+    if args:
+        if len(args) > 1:
+            raise TypeError("Too many positional arguments.")
+        kwargs.setdefault("content", args[0])
+    return kwargs
+
+
 async def safe_edit_original(interaction, *args, name=None, **kwargs):
     """Edit the (deferred) original response. No ephemeral kwarg:
     visibility was fixed at defer/send time."""
     kwargs.pop("ephemeral", None)
+    kwargs = _content_kwargs(args, kwargs)
     return await _guarded(
         interaction, name,
-        lambda: interaction.edit_original_response(*args, **kwargs))
+        lambda: interaction.edit_original_response(**kwargs))
 
 
 async def safe_edit_message(interaction, *args, name=None, **kwargs):
@@ -187,9 +197,10 @@ async def safe_edit_message(interaction, *args, name=None, **kwargs):
         return await safe_edit_original(
             interaction, *args, name=name, **kwargs)
     _record_ack_latency(interaction, name)
+    kwargs = _content_kwargs(args, kwargs)
     return await _guarded(
         interaction, name,
-        lambda: interaction.response.edit_message(*args, **kwargs))
+        lambda: interaction.response.edit_message(**kwargs))
 
 
 async def safe_followup(interaction, *args, name=None, **kwargs):
@@ -247,9 +258,9 @@ async def safe_error(interaction, message=None, *, embed=None,
     try:
         await safe_respond(interaction, *args, mode=mode,
                            ephemeral=ephemeral, name=name, **kwargs)
-    except (discord.Forbidden, discord.HTTPException):
-        # Already logged by _guarded; the user simply cannot be
-        # notified (e.g. missing permissions). Do not crash callers.
+    except Exception:
+        # Error handler must never raise a second exception.
+        logger.exception("[KAT] safe_error failed")
         return False
     return True
 
