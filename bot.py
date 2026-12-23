@@ -187,6 +187,10 @@ class KATMarket(commands.Bot):
                 await self.tree.sync(guild=guild)
                 print("[KAT] Cleared stale guild-scoped command "
                       "duplicates from home guild.")
+            except discord.Forbidden:
+                print("[KAT] Guild duplicate cleanup skipped: "
+                      "missing access to home guild "
+                      "(global commands unaffected).")
             except Exception:
                 logger.exception(
                     "[KAT] Guild duplicate cleanup failed "
