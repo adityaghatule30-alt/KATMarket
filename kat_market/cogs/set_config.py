@@ -101,13 +101,22 @@ SECTIONS = [
 class ChannelManagerView(KATView):
     def __init__(self):
         super().__init__(timeout=600)
-        select = discord.ui.Select(
-            placeholder="Choose a section to configure",
+        market = discord.ui.Select(
+            placeholder="🛒 Marketplace channels",
             options=[discord.SelectOption(label=label,
                                           value=key)
-                     for label, key in SECTIONS])
-        select.callback = self._chosen
-        self.add_item(select)
+                     for label, key in SECTIONS[:5]],
+            row=0)
+        market.callback = self._chosen
+        self.add_item(market)
+        community = discord.ui.Select(
+            placeholder="💜 Community & KAT channels",
+            options=[discord.SelectOption(label=label,
+                                          value=key)
+                     for label, key in SECTIONS[5:]],
+            row=1)
+        community.callback = self._chosen
+        self.add_item(community)
 
     async def _chosen(self, interaction):
         await safe_defer(interaction, thinking=False)
@@ -127,7 +136,7 @@ class ChannelManagerView(KATView):
                 "\nPick a channel from this server:"),
             view=ChannelSelectView(key, label))
 
-    @discord.ui.button(label="Refresh", emoji="🔄", row=1)
+    @discord.ui.button(label="Refresh", emoji="🔄", row=2)
     async def refresh(self, interaction, button):
         await safe_defer(interaction, thinking=False)
         await safe_edit_original(
@@ -135,7 +144,7 @@ class ChannelManagerView(KATView):
             view=ChannelManagerView())
 
     @discord.ui.button(label="View All Mappings",
-                       emoji="📋", row=1)
+                       emoji="📋", row=2)
     async def mappings(self, interaction, button):
         await safe_defer(interaction, thinking=False)
         current = await central_admin.bindings(
@@ -151,7 +160,7 @@ class ChannelManagerView(KATView):
             view=ChannelManagerView())
 
     @discord.ui.button(label="Repair Channels",
-                       emoji="🛠️", row=2)
+                       emoji="🛠️", row=3)
     async def repair(self, interaction, button):
         await safe_defer(interaction, thinking=True)
         from kat_market.services import market_setup
@@ -170,7 +179,7 @@ class ChannelManagerView(KATView):
             view=ChannelManagerView())
 
     @discord.ui.button(label="Back to Administration",
-                       emoji="🏠", row=2)
+                       emoji="🏠", row=3)
     async def back(self, interaction, button):
         await safe_defer(interaction, thinking=False)
         await safe_edit_original(
