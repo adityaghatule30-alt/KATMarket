@@ -51,7 +51,7 @@ def parse_rules(markdown: str):
             if len(term) < 60:
                 chunks.append({
                     "category": category,
-                    "rule_number": term.strip(),
+                    "rule_number": term.strip()[:80],
                     "title": term.strip(),
                     "content": line,
                     "punishment": None,

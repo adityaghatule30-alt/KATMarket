@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS rules_chunks (
         REFERENCES rules_documents(id) ON DELETE CASCADE,
     guild_id VARCHAR(32) NOT NULL,
     category TEXT,
-    rule_number VARCHAR(24),
+    rule_number VARCHAR(80),
     title TEXT,
     content TEXT NOT NULL,
     punishment TEXT,
