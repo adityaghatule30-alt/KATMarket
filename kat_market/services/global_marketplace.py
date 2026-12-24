@@ -27,8 +27,19 @@ async def distribute(bot, pool, *, listing_id, category,
     from kat_market.cogs.marketplace import send_to_channel
     key = CAT_KEY.get(category, "OTHER")
     targets = await active_partner_guilds(pool)
+    # Main KAT server always receives global copies.
+    try:
+        from kat_market.services.access_control import (
+            main_guild_id)
+        main_id = main_guild_id()
+        if main_id and str(main_id) not in targets:
+            targets.append(str(main_id))
+    except Exception:
+        pass
     if str(source_guild_id) not in targets:
         targets.append(str(source_guild_id))
+    print(f"[KAT] global distribute listing={listing_id} "
+          f"cat={category} targets={targets}")
     results = {}
     for guild_id in targets:
         if guild_id == str(source_guild_id):
@@ -49,6 +60,13 @@ async def distribute(bot, pool, *, listing_id, category,
             guild = bot.get_guild(int(guild_id))
             channel = (guild.get_channel(int(channel_id))
                        if guild and channel_id else None)
+            if channel is None and guild is not None:
+                bare = key.lower()
+                for cand in guild.channels:
+                    if cand.name == bare or \
+                            cand.name.endswith("・" + bare):
+                        channel = cand
+                        break
             if channel is None:
                 raise RuntimeError("channel not configured")
             files = []
@@ -95,4 +113,5 @@ async def distribute(bot, pool, *, listing_id, category,
                         type(exc).__name__)
             except Exception:
                 pass
+    print(f"[KAT] global results {results}")
     return results
